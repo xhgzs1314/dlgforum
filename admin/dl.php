@@ -37,7 +37,7 @@ include("../cofd/locokie.php");
                         echo '<td>'.htmlspecialchars($row["title"]).'</td>';
                         echo '<td>';
                         $escapedContent = htmlentities($row["content"], ENT_QUOTES, 'UTF-8');
-echo '<button class="button-jump" data-content="' . $escapedContent . '">详细内容点我查看</button>';
+echo '<button class="button-jump" data-content="' . $escapedContent . '">查看</button>';
 echo '</td>';
                         echo '<td>';
                         echo '<div class="btn-group">';

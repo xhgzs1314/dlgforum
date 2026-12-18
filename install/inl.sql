@@ -11,18 +11,33 @@
  Target Server Version : 50726
  File Encoding         : 65001
 
- Date: 19/01/2025 21:39:17
+ Date: 30/01/2025 15:52:43
 */
 
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
 -- ----------------------------
+-- Table structure for bar
+-- ----------------------------
+DROP TABLE IF EXISTS `bar`;
+CREATE TABLE `bar`  (
+  `names` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `describeion` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `id` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL
+) ENGINE = MyISAM CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of bar
+-- ----------------------------
+INSERT INTO `bar` VALUES ('优秀开拓者', '唯有开创盛世之人，方得此称号', 'x01x_2');
+
+-- ----------------------------
 -- Table structure for comments
 -- ----------------------------
 DROP TABLE IF EXISTS `comments`;
 CREATE TABLE `comments`  (
-  `comment` varchar(9999) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `comment` longtext CHARACTER SET utf8 COLLATE utf8_general_ci NULL,
   `created_at` varchar(60) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `post_id` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `user_id` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
@@ -30,6 +45,10 @@ CREATE TABLE `comments`  (
   `from` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `cid` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL
 ) ENGINE = MyISAM CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of comments
+-- ----------------------------
 
 -- ----------------------------
 -- Table structure for kami
@@ -43,6 +62,10 @@ CREATE TABLE `kami`  (
 ) ENGINE = MyISAM AUTO_INCREMENT = 1 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
+-- Records of kami
+-- ----------------------------
+
+-- ----------------------------
 -- Table structure for mail
 -- ----------------------------
 DROP TABLE IF EXISTS `mail`;
@@ -52,6 +75,10 @@ CREATE TABLE `mail`  (
   `content` longtext CHARACTER SET utf8 COLLATE utf8_general_ci NULL,
   `user_for` longtext CHARACTER SET utf8 COLLATE utf8_general_ci NULL
 ) ENGINE = MyISAM CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of mail
+-- ----------------------------
 
 -- ----------------------------
 -- Table structure for messages
@@ -66,6 +93,26 @@ CREATE TABLE `messages`  (
 ) ENGINE = MyISAM AUTO_INCREMENT = 1 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
+-- Records of messages
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for notice_class
+-- ----------------------------
+DROP TABLE IF EXISTS `notice_class`;
+CREATE TABLE `notice_class`  (
+  `titlea` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `contentb` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `timei` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `fromw` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `id` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL
+) ENGINE = MyISAM CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of notice_class
+-- ----------------------------
+
+-- ----------------------------
 -- Table structure for post
 -- ----------------------------
 DROP TABLE IF EXISTS `post`;
@@ -77,8 +124,30 @@ CREATE TABLE `post`  (
   `fromer` varchar(400) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `encourage` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `likes` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
-  `poot` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL
+  `poot` int(255) NULL DEFAULT NULL,
+  `timei` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `class` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL
 ) ENGINE = MyISAM CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of post
+-- ----------------------------
+
+-- ----------------------------
+-- Table structure for post_class
+-- ----------------------------
+DROP TABLE IF EXISTS `post_class`;
+CREATE TABLE `post_class`  (
+  `id` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL,
+  `names` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `levels` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `describeion` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  PRIMARY KEY (`id`) USING BTREE
+) ENGINE = MyISAM CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of post_class
+-- ----------------------------
 
 -- ----------------------------
 -- Table structure for shop
@@ -94,6 +163,11 @@ CREATE TABLE `shop`  (
 ) ENGINE = MyISAM CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
+-- Records of shop
+-- ----------------------------
+INSERT INTO `shop` VALUES ('改名卡', '一张可以改变你的名字的卡', 100, 'changename', 'ltzy', 'gmk876');
+
+-- ----------------------------
 -- Table structure for shopspfllist
 -- ----------------------------
 DROP TABLE IF EXISTS `shopspfllist`;
@@ -103,6 +177,11 @@ CREATE TABLE `shopspfllist`  (
   `flkey` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = MyISAM AUTO_INCREMENT = 2 CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of shopspfllist
+-- ----------------------------
+INSERT INTO `shopspfllist` VALUES (1, '论坛专业', 'ltzy');
 
 -- ----------------------------
 -- Table structure for shopsplist
@@ -116,6 +195,10 @@ CREATE TABLE `shopsplist`  (
 ) ENGINE = MyISAM CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = Dynamic;
 
 -- ----------------------------
+-- Records of shopsplist
+-- ----------------------------
+
+-- ----------------------------
 -- Table structure for user
 -- ----------------------------
 DROP TABLE IF EXISTS `user`;
@@ -127,8 +210,14 @@ CREATE TABLE `user`  (
   `uname` varchar(10) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `spkcin` int(11) NULL DEFAULT NULL,
   `qddate` varchar(30) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
-  `bdmail` varchar(25) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL
+  `bdmail` varchar(25) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
+  `bars` text CHARACTER SET utf8 COLLATE utf8_general_ci NULL
 ) ENGINE = MyISAM CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of user
+-- ----------------------------
+INSERT INTO `user` VALUES ('1675291', 'user', '123456', 'https://www.keaitupian.cn/cjpic/frombd/1/253/300022973/3809984617.jpg', '熙鹤', 1784, '2025-01-28', 'admin@qq.com', '{\"x01x_2\":\"2021-1-21\"}');
 
 -- ----------------------------
 -- Table structure for users
@@ -138,5 +227,10 @@ CREATE TABLE `users`  (
   `username` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `password` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL
 ) ENGINE = MyISAM CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = Dynamic;
+
+-- ----------------------------
+-- Records of users
+-- ----------------------------
+INSERT INTO `users` VALUES ('admin', '123456');
 
 SET FOREIGN_KEY_CHECKS = 1;

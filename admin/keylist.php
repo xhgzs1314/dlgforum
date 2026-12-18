@@ -20,10 +20,12 @@ include("../cofd/locokie.php");
               <table class="table table-bordered">
                 <thead>
                   <tr>
-                    <th>ID</th>
                     <th>标题</th>
                     <th>内容</th>
-                    <th>操作/修改</th>
+                    <th>点赞数</th>
+                    <th>收藏数</th>
+                    <th>打赏数</th>
+                    <th>操作</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -33,13 +35,27 @@ include("../cofd/locokie.php");
                     if ($result->num_rows > 0) {
                       while ($row = $result->fetch_assoc()) {
                         if($row['zt'] == '1'){
+                          $encourage = $row['encourage'];
+                          $likes = $row['likes'];
+                          $poot = $row['poot'];
+                          if($encourage == null){
+                            $encourage = 0;
+                          }
+                          if($likes == null){
+                            $likes = 0;
+                          }
+                          if($poot == null){
+                            $poot = 0;
+                          }
                         echo '<tr>';
-                        echo '<td>'.$row['id'].'</td>';
-                        echo '<td>'.htmlspecialchars($row["phead"]).'</td>';
+                        echo '<td>'.$row['phead'].'</td>';
                         echo '<td>';
                         $escapedContent = htmlentities($row["pbody"], ENT_QUOTES, 'UTF-8');
-echo '<button class="button-jump" data-content="' . $escapedContent . '">详细内容点我查看</button>';
+echo '<button class="button-jump" data-content="' . $escapedContent . '">查看</button>';
 echo '</td>';
+                        echo '<td>'.$encourage.'</td>';
+                        echo '<td>'.$likes.'</td>';
+                        echo '<td>'.$poot.'</td>';
                         echo '<td>';
                         echo '<div class="btn-group">';
                         echo '<a class="btn btn-xs btn-default" href="callpost.php?delkey=' . $row["id"] . '&bt=' . urlencode($row["phead"]) . '&nr=' . urlencode($row["pbody"]) .'" title="编辑" data-toggle="tooltip"><i class="mdi mdi-pencil"></i></a>';

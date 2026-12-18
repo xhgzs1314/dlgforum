@@ -16,7 +16,7 @@ include("set.php");
                     <div id="collapseOne" class="panel-collapse collapse in" role="tabpanel" aria-labelledby="headingOne">
                     <div class="panel-body">
             <ul>
-                <li><span style="color:black">倒卖m必死,上至祖宗五十代等着烧纸，下至全家老小后辈30代出门被创死绝育</b></li>
+                <li><span style="color:black">人生无常，心平气和吧</b></li>
             </ul>
 
                     </div>

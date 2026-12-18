@@ -20,38 +20,59 @@ include("../cofd/locokie.php");
               <table class="table table-bordered">
                 <thead>
                   <tr>
-                    <th>ID</th>
+                    <th>分类</th>
                     <th>标题</th>
                     <th>内容</th>
-                    <th>操作/修改</th>
+                    <th>发布时间</th>
+                    <th>操作</th>
                   </tr>
                 </thead>
                 <tbody>
-                  <?php
-                    $sql = "SELECT * FROM post";
-                    $result = $conn->query($sql);
-                    if ($result->num_rows > 0) {
-                      while ($row = $result->fetch_assoc()) {
-                        if($row['zt'] == '0'){
-                        echo '<tr>';
-                        echo '<td>'.$row['id'].'</td>';
-                        echo '<td>'.htmlspecialchars($row["phead"]).'</td>';
-                        echo '<td>';
-                        $escapedContent = htmlentities($row["pbody"], ENT_QUOTES, 'UTF-8');
-echo '<button class="button-jump" data-content="' . $escapedContent . '">详细内容点我查看</button>';
-echo '</td>';
-                        echo '<td>';
-                        echo '<div class="btn-group">';
-                        echo '<a class="btn btn-xs btn-default" href="callsh.php?delkey=' . $row["id"] . '&zt=' . urlencode($row["fromer"]) .'&chose='.'1'.'&bt='.$row['phead'].'" title="通过" data-toggle="tooltip"><i class="mdi mdi-check"></i></a>';
-                        echo '<a class="btn btn-xs btn-default" href="callsh.php?delkey=' . $row["id"] . '&zt='.$row['fromer'].'&chose='.'0'.'&bt='.$row['phead'].'" title="不通过（删除）" data-toggle="tooltip"><i class="mdi mdi-window-close"></i></a>';
-                        echo '</div>';
-                        echo '</td>';
-                        echo '</tr>';
-                      }
-                    }
-                }
-                    echo '</tbody>';
-                  ?>
+                <?php
+$sql = "SELECT id,phead,pbody,fromer,timei,zt,class FROM post";
+$result = $conn->query($sql);
+if ($result->num_rows > 0) {
+    echo '<tbody>';
+    while ($row = $result->fetch_assoc()) {
+        if ($row['zt'] == '0') {
+          $classRoww = null;
+          if($row['class'] != 'noclass'){
+            $classSql = "SELECT names FROM post_class WHERE id = ?";
+            $classStmt = $conn->prepare($classSql);
+            $classStmt->bind_param("s", $row['class']);
+            $classStmt->execute();
+            $classResult = $classStmt->get_result();
+            $classRow = $classResult->fetch_assoc();
+            $classRoww = $classRow['names'];
+          }else{
+            $classRoww = '未分类';
+          }
+            echo '<tr>';
+            echo '<td>' . htmlspecialchars($classRoww) . '</td>'; 
+            echo '<td>' . htmlspecialchars($row["phead"]) . '</td>';
+            echo '<td>';
+            $escapedContent = htmlentities($row["pbody"], ENT_QUOTES, 'UTF-8');
+            echo '<button class="button-jump" data-content="' . $escapedContent . '">查看</button>';
+            echo '</td>';
+            echo '<td>' . htmlspecialchars($row["timei"]) . '</td>';
+            echo '<td>';
+            echo '<div class="btn-group">';
+            echo '<a class="btn btn-xs btn-default" href="callsh.php?delkey=' . $row["id"] . '&zt=' . urlencode($row["fromer"]) . '&chose=1&bt=' . $row['phead'] . '" title="通过" data-toggle="tooltip"><i class="mdi mdi-check"></i></a>';
+            echo '<a class="btn btn-xs btn-default" href="callsh.php?delkey=' . $row["id"] . '&zt=' . $row['fromer'] . '&chose=0&bt=' . $row['phead'] . '" title="不通过（删除）" data-toggle="tooltip"><i class="mdi mdi-window-close"></i></a>';
+            echo '</div>';
+            echo '</td>';
+            echo '</tr>';
+            try {
+              if ($classRoww != '未分类') {
+                  $classStmt->close();
+              }
+          } catch (Exception $e) {
+          }
+        }
+    }
+    echo '</tbody>';
+}
+?>
               </table>
             </div>
           </div>

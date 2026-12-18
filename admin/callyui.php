@@ -1,5 +1,6 @@
 <?php
 header("Content-type:text/html;charset=utf-8");
+include("../cofd/locokie.php");
 require('../cofd/common.php');
 $id=$_GET['id'];
 $name=$_POST['name'];

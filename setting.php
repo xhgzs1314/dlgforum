@@ -15,5 +15,5 @@ $setting_dexs_array = array(
 );
 
 $version_array = array(
-    'version'=>'Beta-RE 1.45.2' //基础版本信息;一般不会更改;勿动
+    'version'=>'RE&BT-V1.3.6' //基础版本信息;一般不会更改;勿动
 );

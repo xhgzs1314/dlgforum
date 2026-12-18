@@ -1,5 +1,6 @@
 <?php
 include("./set.php");
+include("../cofd/locokie.php");
 $delkey = $_GET['delkey'];
 $bt = $_GET['bt'];
 $nr = $_GET['nr'];

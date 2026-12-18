@@ -223,7 +223,7 @@ body {
         <div class="card">
           <div class="card-body">
             <div class="alert alert-info" role="alert">追光者-终将光芒万丈</div>
-            <div class="scrollable-table-container">
+            <div  style="overflow-y: scroll;height:500px"  class="scrollable-table-container">
               <table class="table table-bordered">
                 <thead>
                   <tr>
@@ -238,7 +238,7 @@ $result = $conn->query($sql);
 if ($result->num_rows > 0) {
     while ($row = $result->fetch_assoc()) {
         $userForList = $row['user_for'] ? explode('|', $row['user_for']) : [0];
-        $isVisible = in_array(0, $userForList) || in_array($currentUser, $userForList);
+        $isVisible = in_array(0, $userForList) || in_array($currentUser[0], $userForList);
         if ($isVisible) {
             echo '<tr>';
             echo '<td>'.htmlspecialchars($row["title"]).'</td>';

@@ -1,5 +1,17 @@
 <?php
 require('../cofd/safetp.php');
+require('../cofd/common.php');
+$post_classes = [];
+$sql = "SELECT id, names FROM post_class";
+$result = $conn->query($sql);
+if ($result->num_rows > 0) {
+    while ($row = $result->fetch_assoc()) {
+        $post_classes[] = $row;
+    }
+}else{
+    $post_classes = [];
+}
+$conn->close();
 ?>
 <!doctype html>
 <html lang="zxx">
@@ -28,6 +40,14 @@ require('../cofd/safetp.php');
     color: #61dafb;
     padding: 20px;
     box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+  .post-container select {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 20px;
+    border: 1px solid #cccccc;
+    border-radius: 4px;
+    font-size: 1.2em;
   }
   
   header h1 {
@@ -62,13 +82,27 @@ require('../cofd/safetp.php');
     height: 300px; 
     overflow-y: auto;
   }
-  #post-content img{
+
+
+#post-content .emoji-span img {
+  width: 1.8em; 
+  height: 1.8em; 
+  vertical-align: middle; 
+}
+#post-content img{
     max-width: 25%;
     height: auto;
   }
+#post-content .emoji-span {
+  display: inline; 
+  vertical-align: middle; 
+}
   .post-container #post-content {
     height: 200px;
     resize: vertical;
+    width: 775px;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
   }
   
   .post-container button {
@@ -76,7 +110,6 @@ require('../cofd/safetp.php');
     width: 100%;
     padding: 10px;
     background-color: #61dafb;
-    color: #282c34;
     text-decoration: none;
     border: none;
     border-radius: 4px;
@@ -142,6 +175,16 @@ require('../cofd/safetp.php');
     <div class="post-container">
       <input type="text" placeholder="输入标题" id="post-title">
       <div class="divider"></div>
+      
+      <label for="post-class">选择要发布到的板块：</label>
+      <select id="post-class">
+        <?php foreach ($post_classes as $class): ?>
+          <option value="<?php echo htmlspecialchars($class['id']); ?>" data-id="<?php echo htmlspecialchars($class['id']); ?>">
+            <?php echo htmlspecialchars($class['names']); ?>
+          </option>
+        <?php endforeach; ?>
+      </select>
+
       <div class="toolbar">
         <button id="image_place"><i class="fas fa-image"></i> 图片</button>
         <button id="video_place"><i class="fas fa-video"></i> 视频</button>
@@ -152,6 +195,22 @@ require('../cofd/safetp.php');
     </div>
   </main>
 <div id="emoji-putinthecontiner" style="display: none;">
+<?php
+        $directory = $_SERVER['DOCUMENT_ROOT'] . '/yhxplus/stable/emoji/one';
+        if (is_dir($directory)) {
+            if ($handle = opendir($directory)) {
+                while (($file = readdir($handle)) !== false) {
+                    if (pathinfo($file, PATHINFO_EXTENSION) === 'png') {
+                        echo '<img src="' . htmlspecialchars('../yhxplus/stable/emoji/one' . '/' . $file) . '" class="emoji-item" alt="' . htmlspecialchars($file) . '">';
+                    }
+                }
+                closedir($handle);
+            }
+        } else {
+            echo '<p>目录不存在！</p>';
+        }
+        ?>
+</div>
 
 <script src="/yhxplus/stable/authgame/auth1.1.js"></script>
 </body>
@@ -159,37 +218,23 @@ require('../cofd/safetp.php');
 <script>
 document.getElementById('emoji_place').addEventListener('click',function(){
   const emojiContainer = document.getElementById('emoji-putinthecontiner');
-      emojiContainer.innerHTML = ''; 
-      const container = document.createElement('div');
-      container.className = 'emoji-container';
-      for (var a = 128512; a <= 128580; a++) {
-        const emojis = '&#' + a;
-        const emojiItem = document.createElement('p');
-        emojiItem.className = 'emoji-item';
-        emojiItem.innerHTML = emojis;
-        container.appendChild(emojiItem);
-      }
-      for (var b = 129296; b <= 129488; b++) {
-        const emojis = '&#' + b;
-        const emojiItem = document.createElement('p');
-        emojiItem.className = 'emoji-item';
-        emojiItem.innerHTML = emojis;
-        container.appendChild(emojiItem);
-      }
-
-      emojiContainer.appendChild(container);
       layer.open({
         type: 1,
         title: 'Emoji',
         content: 
         emojiContainer.innerHTML,
-        area: ['300px', '300px']
+        area: ['1000px', '600px']
         ,
         success: function(layero, index){
             const emojiItems = document.querySelectorAll('.emoji-item');
             for (var i = 0; i < emojiItems.length; i++) {
               emojiItems[i].addEventListener('click', function() {
-                document.getElementById('post-content').innerHTML += this.innerHTML;
+                var placeone_img = document.createElement('img');
+                placeone_img.src = this.src;
+                var place_span = document.createElement('span');
+                place_span.className = 'emoji-span';
+                place_span.appendChild(placeone_img);
+                document.getElementById('post-content').innerHTML += place_span.outerHTML;
               });
             }
         }
@@ -223,6 +268,7 @@ function subimt_request(url, data) {
     form.setAttribute('method', 'POST');
     form.setAttribute('action', url);
     form.setAttribute('style', 'display:none;'); 
+    data['fromclass'] = document.getElementById('post-class').value;
     for (const key in data) {
         const input = document.createElement('input');
         input.setAttribute('type', 'hidden');

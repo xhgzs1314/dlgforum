@@ -15,6 +15,7 @@
 <script type="text/javascript" src="../ast/js/main.min.js"></script>
 <script src="/ast/layui/html5.min.js"></script>
 	<script src="/ast/layui/respond.min.js"></script>
+  <link rel="stylesheet" href="/ast/fontawe/css/all.css">
 <script type="text/javascript" src="../ast/js/puo.js"></script>
 	<style>
 		a{outline:0;color:#3498db;text-decoration:none;cursor:pointer}
@@ -199,7 +200,7 @@ input[type="password"]::placeholder {
     <div class="lyear-layout-container">
       <aside class="lyear-layout-sidebar">
         <div id="logo" class="sidebar-header">
-          <a href="index.php"><img src="../ast/photo/logo.png" title="熙鹤Agrt" alt="熙鹤Agrt" /></a>
+          <a href="index.php"><img src="/yhxplus/stable/emoji/one/1f604-new.png" title="熙鹤Agrt" alt="熙鹤Agrt" /></a>
         </div>
         <div class="lyear-layout-sidebar-scroll">
 
@@ -218,12 +219,26 @@ input[type="password"]::placeholder {
                 </ul>
               </li>
 			  </li>
+        <li class="nav-item nav-item-has-subnav">
+                <a href="javascript:void(0)"><i class="fas fa-rocket"></i>板块管理</a>
+                <ul class="nav nav-subnav">
+                  <li> <a href="classlist.php">板块列表</a> </li>
+				</ul>
+              </li>
               <li class="nav-item nav-item-has-subnav">
                 <a href="javascript:void(0)"><i class="mdi mdi-account-settings-variant"></i>帖子管理</a>
                 <ul class="nav nav-subnav">
                   <li> <a href="keylist.php">帖子列表</a> </li>
                 <li> <a href="keyplus.php">帖子审核</a> </li>
 				</ul>
+              </li>
+              <li class="nav-item nav-item-has-subnav">
+                <a href="javascript:void(0)"><i class="fas fa-medal"></i>勋谓管理</a>
+                <ul class="nav nav-subnav">
+                  <li> <a href="barlist.php">勋谓列表</a> </li>
+                <li> <a href="bargave.php">授予勋谓</a> </li>
+				</ul>
+              </li>
         <li class="nav-item nav-item-has-subnav">
             <li class="nav-item"> <a href="dl.php"><i class="mdi mdi-note-text"></i>公告管理</a> </li>
             <li class="nav-item"> <a href="./plugin/pay/"><i class="mdi mdi-store"></i>商品管理</a> </li> 

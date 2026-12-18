@@ -26,6 +26,7 @@ if ($result->num_rows > 0) {
     $userId = htmlspecialchars($row['id'], ENT_QUOTES, 'UTF-8');
     $userName = htmlspecialchars($row['uname'], ENT_QUOTES, 'UTF-8');
     $tximg = $row['tximg'];
+    setcookie('user_key_'.$userId,$userId, 0, '/');
     setcookie('user_key',$userId, 0, '/');
     echo "<script>sessionStorage.setItem('user', '" . $userId . "');</script>";
     echo "<script>sessionStorage.setItem('user_nm', '" . $userName . "');</script>";

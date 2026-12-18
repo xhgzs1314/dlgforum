@@ -1,3 +1,86 @@
+const __juiopl_userid_gunjol = sessionStorage.getItem('user');
+const __data_indexeddb = localforage.createInstance({
+    driver: localforage.INDEXEDDB, 
+    name: 'yhtalking_post',       
+    version: 1.0,                 
+    storeName: `yh_talk_data_${__juiopl_userid_gunjol}`,    
+    description: 'deliop'        
+});
+async function indexeddb_init(name) {
+    try {
+        const existing = await __data_indexeddb.getItem(name);
+        if (!existing) {
+            await __data_indexeddb.setItem(name, {});
+        } 
+    } catch (error) {
+        
+    }
+}
+async function indexeddb_adddata(storageName, key, value) {
+    try {
+        const storage = await __data_indexeddb.getItem(storageName);
+        if (!storage) {
+            return;
+        }
+        storage[key] = value;
+        await __data_indexeddb.setItem(storageName, storage);
+    } catch (error) {
+    }
+}
+async function indexeddb_delete_c(storageName, key) {
+    try {
+        const storage = await __data_indexeddb.getItem(storageName);
+        if (!storage) {
+            return;
+        }
+        if (key in storage) {
+            delete storage[key];
+            await __data_indexeddb.setItem(storageName, storage);
+        } 
+    } catch (error) {
+    }
+}
+
+async function indexeddb_delete(storageName) {
+    try {
+        const storage = await __data_indexeddb.getItem(storageName);
+        if (storage) {
+            await __data_indexeddb.removeItem(storageName);
+        } 
+    } catch (error) {
+    }
+}
+async function indexeddb_check(storageName, key) {
+    try {
+        const storage = await __data_indexeddb.getItem(storageName);
+        if (!storage) {
+            return { exists: false, value: -1 };
+        }
+        if (key in storage) {
+            return { exists: true, value: storage[key] };
+        } else {
+            return { exists: false, value: -1 };
+        }
+    } catch (error) {
+        return { exists: false, value: -1 };
+    }
+}
+async function indexeddb_select(storageName, key) {
+    try {
+        const storage = await __data_indexeddb.getItem(storageName);
+        if (!storage) {
+            return -1;
+        }
+        if (key in storage) {
+            return storage[key] ;
+        } else {
+            return -1 ;
+        }
+    } catch (error) {
+        return -1 ;
+    }
+}
+//--------------------------------------------------//
 if (window === window.top) {
     alert("服务器异常");
     location.href = "/ban.php";
@@ -53,7 +136,58 @@ function yh_fetchs_post(url, jsons) {
     });
 }
 
+function post_givecoin(){
+    function hexc(usserr_id,forwho,givevalues,encared){
+        yh_fetchs_post('post_coinexchange.php', {
+            userid: usserr_id,
+            forwho: forwho,
+            value: givevalues,
+            token: encared[1],
+            afx: encared[0]
+        }).then(result_t => {
+        if (result_t.type === 'success') {
+            Qmsg.success('打赏成功');
+            const oldcoin = Number(document.getElementById("span_givepostercoin").textContent);
+            const nowcoin = oldcoin + Number(givevalues);
+            document.getElementById("span_givepostercoin").textContent = nowcoin;
+        } else {
+            Qmsg.error('打赏失败：'+result_t.message);
+        }
+    });
+    }
+    var userid = sessionStorage.getItem("user");
+    var givevalue = document.getElementById("other-input").value;
+    if(poster_idd === userid){
+        Qmsg.error('不能给自己打赏');
+        return false;
+    }
+    if(givevalue === '' || givevalue === null){
+        Qmsg.error('打赏数额不能为空');
+        return false;
+    }
+    if(Number(givevalue) === 0){
+        Qmsg.error('打赏数额不能为0');
+        return false;
+    }
+    layer.confirm('你确定要打赏吗？一旦打赏将无法退还穗币哦', function(index) {
+        layer.close(index);
+        var encared = encrypt_ces();
+        if(Math.random() < 0.5){
+            auth_game.auth_new(1,2)
+            .then(result=>{
+            if(result){
+                hexc(userid,poster_idd,givevalue,encared);
+            }
+            else{
+                Qmsg.error('人机验证失败，请重试');
+            }
+            });
+        }else{
+            hexc(userid,poster_idd,givevalue,encared);
+        }
 
+    });
+}
 function postconment() {
     function hexb(usserr_id,commentvalue,post_idd,encared){
         yh_fetchs_post('postcomment.php', {
@@ -72,9 +206,13 @@ function postconment() {
     });
     }
     var usserr_id = sessionStorage.getItem("user");
-    var commentvalue = document.getElementById("comment-input").value;
+    var commentvalue = document.getElementById("comment-input").innerHTML;
     if (commentvalue === '') {
         Qmsg.error('评论不能为空');
+        return false;
+    }
+    if(commentvalue.length <20){
+        Qmsg.error('评论字数不能少于20字');
         return false;
     }
     var encared = encrypt_ces();
@@ -96,7 +234,16 @@ function postconment() {
 
 function __json_about__notshowcomments() {
     function newhtmlson(whohasdiv,iNumComment,rowComment,whofor) {
+        function escapeHtml(unsafe) {
+            return unsafe
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
         let conment_text_cont = rowComment.comment.replace(/\n/g, '<br>');
+        let zy_text = escapeHtml(conment_text_cont);
         let commentHTML = `
             <div data-cool="${rowComment.cid}" data-son="true" id="${rowComment.user_id}" class="comment">
                 <div class="comment-header">
@@ -105,7 +252,7 @@ function __json_about__notshowcomments() {
                     <span class="comment-author2">(回复->${whofor})</span>
                 </div>
                 <div class="comment-body">
-                    <div class="comment-text">${conment_text_cont}</div>
+                    <div class="comment-text">${zy_text}</div>
                     <div class="comment-date">${(rowComment.created_at)}</div>
                     <div id="comment-btn-coms" class="comment-commentlikes"><i class="fas fa-comment fa-2x"></i></div>
                     <div class="comment-likes"><i class="fas fa-thumbs-up fa-2x"></i> ${rowComment.likes}</div>
@@ -141,36 +288,80 @@ function __json_about__notshowcomments() {
                              });
         }
         var x_all_people = document.querySelectorAll('[id="comment-btn-coms"]');
-        x_all_people.forEach(function (item) {
-            item.addEventListener('click', function () {
-                const elsepare = item.parentElement.parentElement;
-                let frombyid = elsepare.getAttribute('data-cool');
-                layer.prompt({
-                    title: '回复评论',
-                    formType: 2
-                }, function (inputvalue, index) {
-                    layer.close(index);
-                    if (inputvalue === '') {
+x_all_people.forEach(function (item) {
+    item.addEventListener('click', function () {
+        const elsepare = item.parentElement.parentElement;
+        let frombyid = elsepare.getAttribute('data-cool');
+        layer.open({
+            type: 1, 
+            area: ['400px', '400px'], 
+            title: '回复评论(不少于20字)', 
+            content: `
+            <style>
+            #iframedivs_emoji img{
+                width: 30px;
+                height: 30px;
+            }
+                #replyInput .emoji-span img{
+    width: 1.8em; 
+    height: 1.8em; 
+    border: none;
+    vertical-align: middle; 
+}
+#replyInput .emoji-span img{
+    width: 1.8em; 
+    height: 1.8em; 
+    border: none;
+    vertical-align: middle; 
+}
+            </style>
+            <div id="iframedivs_emoji"></div>
+                <div style="padding: 20px;">
+                    <div id="replyInput"  contenteditable="true" style="width: 100%; overflow-y: auto;height: 120px; margin-bottom: 10px;"></div>
+                    <button id="replyBtn" style="width: 100%; padding: 10px; background-color: #007bff; color: white; border: none; cursor: pointer;">回复</button>
+                </div>
+            `,
+            success: function(layero, index) {
+                document.getElementById('iframedivs_emoji').innerHTML = document.getElementById('emoji-putinthecontiner').innerHTML;
+                document.querySelectorAll('#iframedivs_emoji .emoji-item').forEach(function (emoji) {
+                    emoji.addEventListener('click', function() {
+                        var placeone_img = document.createElement('img');
+                          placeone_img.src = this.src;
+                          var place_span = document.createElement('span');
+                          place_span.className = 'emoji-span';
+                          place_span.appendChild(placeone_img);
+                          document.getElementById('replyInput').innerHTML += place_span.outerHTML;
+                    });
+                });
+                document.getElementById('replyBtn').addEventListener('click', function() {
+                    const replyContent = document.getElementById('replyInput').innerHTML.trim();
+                    if (replyContent === '') {
                         Qmsg.error('回复内容不能为空');
                         return false;
                     }
+                    if (replyContent.length < 20) {
+                        Qmsg.error('回复字数不能少于20字');
+                        return false;
+                    }
+                    layer.close(index); 
                     var encared = encrypt_ces();
-                    if(Math.random() < 0.5){
-                    auth_game.auth_new(1,2)
-                    .then(result=>{
-                         if(result){
-                             post_fetch(inputvalue,post_idd,frombyid,encared);
-                         }else{
-                             Qmsg.error('人机验证失败，请重试');
-                         }
-                    });
-                }else{
-                    post_fetch(inputvalue,post_idd,frombyid,encared);
-                }
-
-                 });
-             }); 
+                    if (Math.random() < 0.5) {
+                        auth_game.auth_new(1, 2)
+                            .then(result => {
+                                if (result) {
+                                    post_fetch(replyContent, post_idd, frombyid, encared);
+                                } else {
+                                    Qmsg.error('人机验证失败，请重试');
+                                }
+                            });
+                    } else {
+                        post_fetch(replyContent, post_idd, frombyid, encared);
+                    }
                 });
+            }
+        });
+    });
+});
     }
     function searchandput(justjson){
         var jsonjx = (justjson);
@@ -297,10 +488,387 @@ function __json_about__notshowcomments() {
             subimt_request_t(1, search_content_beok);
         });
     }
+    function allcomment_like(){
+        function corener(ccid,callback,trues){
+            var encared = encrypt_ces();
+            if(Math.random() < 0.5) {
+                auth_game.auth_new(1,2)
+                .then(result=>{
+                    if(result){
+                        yh_fetchs_post('post_likes_decp.php',  { 
+                            cid: ccid ,
+                            status:trues,
+                            token: encared[1],
+                            afx: encared[0]
+                        }).then(result => {
+                            if (result.type === 'success') {
+                                Qmsg.success('点赞(或取消)成功');
+                                callback();
+                            } else {
+                                Qmsg.error('点赞(或取消失败)');
+                            }
+                        });
+                    }else{
+                        Qmsg.error('人机验证失败，请稍后再试');
+                    }
+                });
+            }else{
+                yh_fetchs_post('post_likes_decp.php',  { 
+                    cid: ccid ,
+                    status:trues,
+                    token: encared[1],
+                    afx: encared[0]
+                }).then(result => {
+                    if (result.type === 'success') {
+                        Qmsg.success('点赞(或取消)成功');
+                        callback();
+                    } else {
+                        Qmsg.error('点赞(或取消失败)');
+                    }
+                });
+            }
+
+        }
+        const all_comments = document.querySelectorAll('.comment-likes');
+        all_comments.forEach(function (item) {
+            const headman = item.parentElement.parentElement;
+            const copid = headman.getAttribute('data-cool');
+            const useridmy = sessionStorage.getItem('user');
+            indexeddb_check(`post_${post_idd}`, `c_${copid}`)
+            .then(result_s=>{
+                if(!result_s.exists){
+                    indexeddb_adddata(`post_${post_idd}`,`c_${copid}`, false);
+                }
+                if(result_s.exists && result_s.value){
+                    item.classList.add('highlight_icofonta');
+                }
+            });
+            item.addEventListener('click', function () {      
+                if(headman.id === useridmy ){
+                    layer.alert('不能给自己的评论点赞');
+                    return;
+                }
+                indexeddb_select(`post_${post_idd}`,`c_${copid}`)
+                .then(bool=>{
+                    if(bool === -1){
+                        layer.alert('程序出现异常错误');
+                        location.reload();
+                        return;
+                    }
+                    if(bool){
+                        corener(copid,function(){
+                            indexeddb_adddata(`post_${post_idd}`,`c_${copid}`, false);
+                            item.classList.remove('highlight_icofonta');
+                            const zan = item.querySelector('#span_giveposterlikes');
+                            zan.textContent = parseInt(zan.textContent) - 1;
+                        },true);
+                    }else{
+                        corener(copid,function(){
+                            indexeddb_adddata(`post_${post_idd}`,`c_${copid}`, true);
+                            item.classList.add('highlight_icofonta');
+                            const zan = item.querySelector('#span_giveposterlikes');
+                            zan.textContent = parseInt(zan.textContent) + 1;
+                        },false);
+                    }
+                })
+        });
+        });
+    }
+    function allpostxoplike(){
+        function corener(ccid,callback,trues){
+            var encared = encrypt_ces();
+            if(Math.random() < 0.5) {
+                auth_game.auth_new(1,2)
+                .then(result=>{
+                    if(result){
+                        yh_fetchs_post('post_likes_o.php',  { 
+                            cid: ccid ,
+                            status:trues,
+                            token: encared[1],
+                            afx: encared[0]
+                        }).then(result => {
+                            if (result.type === 'success') {
+                                Qmsg.success('点赞(或取消)成功');
+                                callback();
+                            } else {
+                                Qmsg.error('点赞(或取消失败)');
+                            }
+                        });
+                    }else{
+                        Qmsg.error('人机验证失败，请稍后再试');
+                    }
+                });
+            }else{
+                yh_fetchs_post('post_likes_o.php',  { 
+                    cid: ccid ,
+                    status:trues,
+                    token: encared[1],
+                    afx: encared[0]
+                }).then(result => {
+                    if (result.type === 'success') {
+                        Qmsg.success('点赞(或取消)成功');
+                        callback();
+                    } else {
+                        Qmsg.error('点赞(或取消失败)');
+                    }
+                });
+            }
+
+        }
+        const fewter_bsae = document.getElementById('likes_gives_gooder')
+        indexeddb_check(`post_${post_idd}`, `likes`)
+            .then(result_s=>{
+                if(!result_s.exists){
+                    indexeddb_adddata(`post_${post_idd}`,'likes', false);
+                }
+                if(result_s.exists && result_s.value){
+                    fewter_bsae.classList.add('highlight_icofonta');
+                }
+            });
+        fewter_bsae.addEventListener('click', function () {
+            if(sessionStorage.getItem('user') === poster_idd){
+                layer.alert('不能给自己的帖子点赞');
+                return;
+            }
+            indexeddb_select(`post_${post_idd}`,`likes`)
+            .then(bool=>{
+                if(bool === -1){
+                    layer.alert('程序出现异常错误');
+                    location.reload();
+                    return;
+                }
+                if(bool){
+                    corener(post_idd,function(){
+                        indexeddb_adddata(`post_${post_idd}`,'likes', false);
+                        fewter_bsae.classList.remove('highlight_icofonta');
+                        const zan = document.getElementById('postgiveencourage');
+                        zan.textContent = parseInt(zan.textContent) - 1;
+                    },true);
+    }else{
+            corener(post_idd,function(){
+                indexeddb_adddata(`post_${post_idd}`,'likes', true);
+                fewter_bsae.classList.add('highlight_icofonta');
+                const zan = document.getElementById('postgiveencourage');
+                zan.textContent = parseInt(zan.textContent) + 1;
+            },false);
+        }
+        });
+    });
+    }
+    function allpostxopsave(){
+        function corener(ccid,callback,trues){
+            var encared = encrypt_ces();
+            if(Math.random() < 0.5) {
+                auth_game.auth_new(1,2)
+                .then(result=>{
+                    if(result){
+                        yh_fetchs_post('post_likes_save.php',  { 
+                            cid: ccid ,
+                            status:trues,
+                            token: encared[1],
+                            afx: encared[0]
+                        }).then(result => {
+                            if (result.type === 'success') {
+                                Qmsg.success('收藏(或取消)成功');
+                                callback();
+                            } else {
+                                Qmsg.error('收藏(或取消)失败');
+                            }
+                        });
+                    }else{
+                        Qmsg.error('人机验证失败，请稍后再试');
+                    }
+                });
+            }else{
+                yh_fetchs_post('post_likes_save.php',  { 
+                    cid: ccid ,
+                    status:trues,
+                    token: encared[1],
+                    afx: encared[0]
+                }).then(result => {
+                    if (result.type === 'success') {
+                        Qmsg.success('收藏(或取消)成功');
+                        callback();
+                    } else {
+                        Qmsg.error('收藏(或取消)失败');
+                    }
+                });
+            }
+
+        }
+        const fewter_bsae = document.getElementById('likes_gives_saveer')
+        indexeddb_check(`post_${post_idd}`, `saves`)
+            .then(result_s=>{
+                if(!result_s.exists){
+                    indexeddb_adddata(`post_${post_idd}`,'saves', false);
+                }
+                if(result_s.exists && result_s.value){
+                    fewter_bsae.classList.add('highlight_icofonta');
+                }
+            });
+        fewter_bsae.addEventListener('click', function () {
+            if(sessionStorage.getItem('user') === poster_idd){
+                layer.alert('不能给自己的帖子收藏');
+                return;
+            }
+            indexeddb_select(`post_${post_idd}`,`saves`)
+            .then(bool=>{
+                if(bool === -1){
+                    layer.alert('程序出现异常错误');
+                    location.reload();
+                    return;
+                }
+                if(bool){
+                    corener(post_idd,function(){
+                        indexeddb_adddata(`post_${post_idd}`,'saves', false);
+                        fewter_bsae.classList.remove('highlight_icofonta');
+                        const zan = document.getElementById('postgivesaveer');
+                        zan.textContent = parseInt(zan.textContent) - 1;
+                    },true);
+    }else{
+            corener(post_idd,function(){
+                indexeddb_adddata(`post_${post_idd}`,'saves', true);
+                fewter_bsae.classList.add('highlight_icofonta');
+                const zan = document.getElementById('postgivesaveer');
+                zan.textContent = parseInt(zan.textContent) + 1;
+            },false);
+        }
+        });
+    });
+    }
+    function avatarsetting_post(){
+        function alost_request(useridyou){
+            var _0xod4='jsjiami.com.v7';(function(_0x334b3b,_0x3d15d5,_0x8bb14c,_0x1a2108,_0x23ea20,_0x42be42,_0x1e241e){return _0x334b3b=_0x334b3b>>0x7,_0x42be42='hs',_0x1e241e='hs',function(_0xf2c9f8,_0x4fa20e,_0x33a890,_0x513bbb,_0x50f3de){var _0x38be0f=_0x495a;_0x513bbb='tfi',_0x42be42=_0x513bbb+_0x42be42,_0x50f3de='up',_0x1e241e+=_0x50f3de,_0x42be42=_0x33a890(_0x42be42),_0x1e241e=_0x33a890(_0x1e241e),_0x33a890=0x0;var _0x417da5=_0xf2c9f8();while(!![]&&--_0x1a2108+_0x4fa20e){try{_0x513bbb=parseInt(_0x38be0f(0xa3,']^QB'))/0x1*(parseInt(_0x38be0f(0x9b,'(YxN'))/0x2)+-parseInt(_0x38be0f(0x99,'52sD'))/0x3*(parseInt(_0x38be0f(0x96,'q8uX'))/0x4)+parseInt(_0x38be0f(0x9e,'4UNa'))/0x5*(-parseInt(_0x38be0f(0x97,'dgj6'))/0x6)+parseInt(_0x38be0f(0xa5,'0dKs'))/0x7+parseInt(_0x38be0f(0x95,'qyu%'))/0x8+parseInt(_0x38be0f(0xa6,'Bw0M'))/0x9*(-parseInt(_0x38be0f(0x9f,'aem6'))/0xa)+-parseInt(_0x38be0f(0xa9,'SYBt'))/0xb*(-parseInt(_0x38be0f(0x98,'*]mO'))/0xc);}catch(_0x1224b1){_0x513bbb=_0x33a890;}finally{_0x50f3de=_0x417da5[_0x42be42]();if(_0x334b3b<=_0x1a2108)_0x33a890?_0x23ea20?_0x513bbb=_0x50f3de:_0x23ea20=_0x50f3de:_0x33a890=_0x50f3de;else{if(_0x33a890==_0x23ea20['replace'](/[lbKLDpCdFxMOHRIqPSGA=]/g,'')){if(_0x513bbb===_0x4fa20e){_0x417da5['un'+_0x42be42](_0x50f3de);break;}_0x417da5[_0x1e241e](_0x50f3de);}}}}}(_0x8bb14c,_0x3d15d5,function(_0xe24936,_0x41c267,_0x97497c,_0x38442b,_0x5dcdc6,_0x23ca71,_0x138dce){return _0x41c267='\x73\x70\x6c\x69\x74',_0xe24936=arguments[0x0],_0xe24936=_0xe24936[_0x41c267](''),_0x97497c='\x72\x65\x76\x65\x72\x73\x65',_0xe24936=_0xe24936[_0x97497c]('\x76'),_0x38442b='\x6a\x6f\x69\x6e',(0x195812,_0xe24936[_0x38442b](''));});}(0x6300,0xaff1b,_0x37b8,0xc8),_0x37b8)&&(_0xod4=_0x37b8);function _0x495a(_0x540f9c,_0x4a00f8){var _0x37b83b=_0x37b8();return _0x495a=function(_0x495a80,_0x4c050c){_0x495a80=_0x495a80-0x94;var _0x322753=_0x37b83b[_0x495a80];if(_0x495a['TefwBj']===undefined){var _0x282a0c=function(_0x337986){var _0x173698='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=';var _0x159a60='',_0x382ad9='';for(var _0x307618=0x0,_0x1b8113,_0x4ba220,_0x4dd9c2=0x0;_0x4ba220=_0x337986['charAt'](_0x4dd9c2++);~_0x4ba220&&(_0x1b8113=_0x307618%0x4?_0x1b8113*0x40+_0x4ba220:_0x4ba220,_0x307618++%0x4)?_0x159a60+=String['fromCharCode'](0xff&_0x1b8113>>(-0x2*_0x307618&0x6)):0x0){_0x4ba220=_0x173698['indexOf'](_0x4ba220);}for(var _0x49671b=0x0,_0x1d10ec=_0x159a60['length'];_0x49671b<_0x1d10ec;_0x49671b++){_0x382ad9+='%'+('00'+_0x159a60['charCodeAt'](_0x49671b)['toString'](0x10))['slice'](-0x2);}return decodeURIComponent(_0x382ad9);};var _0x41c56a=function(_0x419f2c,_0x4eb654){var _0x1d743a=[],_0x2d7c31=0x0,_0x363814,_0x310b46='';_0x419f2c=_0x282a0c(_0x419f2c);var _0x3bc14d;for(_0x3bc14d=0x0;_0x3bc14d<0x100;_0x3bc14d++){_0x1d743a[_0x3bc14d]=_0x3bc14d;}for(_0x3bc14d=0x0;_0x3bc14d<0x100;_0x3bc14d++){_0x2d7c31=(_0x2d7c31+_0x1d743a[_0x3bc14d]+_0x4eb654['charCodeAt'](_0x3bc14d%_0x4eb654['length']))%0x100,_0x363814=_0x1d743a[_0x3bc14d],_0x1d743a[_0x3bc14d]=_0x1d743a[_0x2d7c31],_0x1d743a[_0x2d7c31]=_0x363814;}_0x3bc14d=0x0,_0x2d7c31=0x0;for(var _0x1c8d9a=0x0;_0x1c8d9a<_0x419f2c['length'];_0x1c8d9a++){_0x3bc14d=(_0x3bc14d+0x1)%0x100,_0x2d7c31=(_0x2d7c31+_0x1d743a[_0x3bc14d])%0x100,_0x363814=_0x1d743a[_0x3bc14d],_0x1d743a[_0x3bc14d]=_0x1d743a[_0x2d7c31],_0x1d743a[_0x2d7c31]=_0x363814,_0x310b46+=String['fromCharCode'](_0x419f2c['charCodeAt'](_0x1c8d9a)^_0x1d743a[(_0x1d743a[_0x3bc14d]+_0x1d743a[_0x2d7c31])%0x100]);}return _0x310b46;};_0x495a['xZOrgI']=_0x41c56a,_0x540f9c=arguments,_0x495a['TefwBj']=!![];}var _0x28d4d=_0x37b83b[0x0],_0x5ac363=_0x495a80+_0x28d4d,_0x55442c=_0x540f9c[_0x5ac363];return!_0x55442c?(_0x495a['fVKUuk']===undefined&&(_0x495a['fVKUuk']=!![]),_0x322753=_0x495a['xZOrgI'](_0x322753,_0x4c050c),_0x540f9c[_0x5ac363]=_0x322753):_0x322753=_0x55442c,_0x322753;},_0x495a(_0x540f9c,_0x4a00f8);}function _0x37b8(){var _0xa6475d=(function(){return[_0xod4,'IjMdsCjRiKbamxiL.lHcSoDmA.Fvp7KOqPxblGPR==','WQ7dMbBcVLfoW7FdICkoW7i','WO8yqbuxW73cReXdWOulW6XM','WRGbWRZcLGldMCoF','WQ7cPry4CvNdICk5W68rWPJcKmoP','CYbIWO9aWRCe','W5xcHSoSWOxcOfVcV3pcMCo2','WQTVWONdTCkXWQ7dJCo5cSk2WPZdMLK'].concat((function(){return['wCo6xSkCdX/cU0ZcNmoOWPud','W5HLW7nTWPpdUbauo0RcNq','W4ioW7fgW6JcQve','fwyGWRNdR1RcO8kvzCoEWP9K','ySkCl3/cMCoFlqTsFW','rfXGW7KtWRBdVG','WRnfWQNdRCkmyZ/cGSoz','k8kVWQyvw8krWQJdJ3NcU8kS','DSo3g8osWQ1bj8kQD0JdUSoJWO4'].concat((function(){return['WRC9W60VW53dQ8kSW7reW4JdKg5q','s0ryuv8AjmkcWQpdTHRcNmkZ','DCohWRLdcZldHSooWR3cGSklha','zmkAjc3cQmoLeWLJ','zhr8WQ4CWOddHmkYW7zJpKa','dCoEWPZcOxSCdr87'];}()));}()));}());_0x37b8=function(){return _0xa6475d;};return _0x37b8();};var auth_post_token='yhalpomxhys0183';var version_ = 'jsjiami.com.v7';
+            var data = {
+                token:auth_post_token,
+                userid:useridyou
+            };
+            const url = 'personnalinfo.php';
+            const form = document.createElement('form');
+            form.setAttribute('method', 'POST');
+            form.setAttribute('action', url);
+            form.setAttribute('style', 'display:none;'); 
+            for (const key in data) {
+                const input = document.createElement('input');
+                input.setAttribute('type', 'hidden');
+                input.setAttribute('name', key);
+                input.setAttribute('value', data[key]);
+                form.appendChild(input);
+            }
+            document.body.appendChild(form);
+            form.submit();
+        }
+        document.getElementById('avatar-img-clickme').addEventListener('click', function () {
+            alost_request(sessionStorage.getItem('user'));
+        });
+        const axsiss = document.querySelectorAll('.comment-avatar');
+        axsiss.forEach(function (item) {
+            item.addEventListener('click', function () {
+                const youbyid_r = item.parentElement.parentElement;
+                const youbyid = youbyid_r.id;
+                alost_request(youbyid);
+            });
+        });
+    }
+    function loading_byinputwhocatch(){
+        document.getElementById('emoji_place').addEventListener('click',function(){
+            const emojiContainer = document.getElementById('emoji-putinthecontiner');
+                layer.open({
+                  type: 1,
+                  title: 'Emoji',
+                  content: 
+                  emojiContainer.innerHTML,
+                  area: ['1000px', '600px']
+                  ,
+                  success: function(layero, index){
+                      const emojiItems = document.querySelectorAll('.emoji-item');
+                      for (var i = 0; i < emojiItems.length; i++) {
+                        emojiItems[i].addEventListener('click', function() {
+                          var placeone_img = document.createElement('img');
+                          placeone_img.src = this.src;
+                          var place_span = document.createElement('span');
+                          place_span.className = 'emoji-span';
+                          place_span.appendChild(placeone_img);
+                          document.getElementById('comment-input').innerHTML += place_span.outerHTML;
+                        });
+                      }
+                  }
+                });
+          });
+    }
+    function loadingafter_allload_htmlquit(){
+        function unescapeHtml(html) {
+            return html.replace(/&lt;/g, '<')
+                       .replace(/&gt;/g, '>')
+                       .replace(/&amp;/g, '&')
+                       .replace(/&quot;/g, '"')
+                       .replace(/&#39;/g, "'");
+          }
+          function fetch_newsss(cid){
+            var encared = encrypt_ces();
+            if(Math.random() < 0.5){
+                auth_game.auth_new(1,2)
+                .then(result=>{
+                    if(result){
+                        yh_fetchs_post('deletepost.php',  { cid: cid ,
+                            token: encared[1],
+                            afx: encared[0]
+                        }).then(result => {
+                            if (result.type === 'success') {
+                                Qmsg.success('删除成功!');
+                            } else {
+                                Qmsg.error('删除失败!');
+                            }
+                        });
+                    }else{
+                        Qmsg.error('人机验证失败，请重试');
+                    }
+                });
+        }else{
+            yh_fetchs_post('deletepost.php', { cid: cid ,
+                token: encared[1],
+                afx: encared[0]
+            }).then(result => {
+                if (result.type === 'success') {
+                    Qmsg.success('删除成功!');
+                } else {
+                    Qmsg.error('删除失败!');
+                }
+            });
+        }
+        }
+          function songetbtn_delte(){
+            const btns_willcl = document.querySelector('.menu-button');
+            if(poster_idd !== sessionStorage.getItem('user')){
+                btns_willcl.style.display = 'none';
+                return false;
+            }
+            btns_willcl.addEventListener('click', function() {
+                layer.confirm('你确定要删除这个帖子吗？', function(index){
+                    layer.close(index);
+                    fetch_newsss(post_idd);
+                }); 
+            });
+        }
+        const commentElements = document.querySelectorAll('.comment-text');
+        commentElements.forEach((element) => {
+            const htmlContent = element.innerHTML;
+            const unescapedContent = unescapeHtml(htmlContent);
+            element.innerHTML = unescapedContent;
+        });
+        songetbtn_delte();
+    }
     searchandput(__json_about__notshowcomment);
     loadok();
     checkallwords();
     allputin_threetool();
     left_beback();
+    indexeddb_init(`post_${post_idd}`);
+    allcomment_like();
+    allpostxoplike();
+    allpostxopsave();
+    avatarsetting_post();
+    loading_byinputwhocatch();
+    loadingafter_allload_htmlquit();
 }
 __json_about__notshowcomments();

@@ -46,8 +46,8 @@ echo "<script>sessionStorage.setItem('moneycut', '" . $retum2 . "');</script>";
 <body>
 <div class="header">
   <h1>穗币商城</h1>
-  <p>穗币：<span id="money2"><?php echo $spcoins; ?></span></p>
-  <p>致： <span id="money"><?php echo $retum1; ?></span></p>
+  <p>穗币：<span id="money2"><?php echo $spcoins; ?>(<?php echo $spcoins / 1000 ?>元)</span></p>
+  <p><span id="money"><?php echo $retum1; ?></span></p>
 </br>
   <select id="category-select">  
            <option>请选择商品分类</option>  

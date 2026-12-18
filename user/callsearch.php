@@ -1,3 +1,4 @@
+<link rel="stylesheet" href="/ast/fontawe/css/all.min.css">
 <?php
 $filepath = './fok/jo.js';
 $filecontent = file_get_contents($filepath);
@@ -15,19 +16,19 @@ if($auth_token != token) {
     header('HTTP/1.0 405 Forbidden');
     exit;
 }
+require('../cofd/safetp.php');
 require '../cofd/common.php';
 $search = $_POST['search_p'] ?? 'all_post_toshow'; 
 $pageSize = 5; 
 $page = isset($_POST['page']) ? (int)$_POST['page'] : 1; 
 $offset = ($page - 1) * $pageSize; 
 if($search == 'all_post_toshow'){
-    $sql = "SELECT id,phead, pbody,zt FROM post LIMIT $pageSize OFFSET $offset";
+    $sql = "SELECT id,phead, pbody,zt,encourage,likes,poot FROM post LIMIT $pageSize OFFSET $offset";
 }else{
-    $sql = "SELECT id,phead, pbody,zt FROM post WHERE phead LIKE '%$search%' LIMIT $pageSize OFFSET $offset";
+    $sql = "SELECT id,phead, pbody,zt,encourage,likes,poot FROM post WHERE phead LIKE '%$search%' LIMIT $pageSize OFFSET $offset";
 }
 $result = $conn->query($sql);
 echo '<style>
-
 .post-container {
     border: 1px solid rgba(255, 255, 255, 0.2); 
     padding: 20px;
@@ -56,7 +57,11 @@ echo '<style>
     text-align: center;
     margin-top: 30px;
 }
-
+.post-contentss{
+    color: #fff; 
+    font-size: 1em; 
+    text-shadow: 0 0 5px #ff00ff; 
+}
 .pagination a {
     margin: 0 5px;
     padding: 10px 15px;
@@ -98,11 +103,42 @@ echo '<style>
     animation: buttonPulse 2s infinite ease-in-out;
 }
 
-
+#likes_gives_gooder{
+    color: #ff6d57;  
+    margin-right: 10px;
+}
+    #likes_gives_saveer{
+    color: #ff6d57;  
+    margin-left:10px;
+    margin-right: 10px;
+    }
+#span_givepostercoins{
+    color: #ff6d57;  
+    margin-left:10px;
+    margin-right: 10px;
+}
+#span_givepostercoin{
+    color:  #ffdd57;  
+}
+#postgiveencourage{
+    color: #ffdd57;  
+}
+#postgivesaveer{
+    color: #ffdd57;  
+}
 </style>';
 if ($result->num_rows > 0) {
     echo '<div class="post-list">';
     while ($row = $result->fetch_assoc()) {
+        if($row['encourage'] == null || $row['encourage'] == ''){
+            $row['encourage'] = 0;
+        }
+        if($row['likes'] == null || $row['likes'] == ''){
+            $row['likes'] = 0;
+        }
+        if($row['poot'] == null || $row['poot'] == '' ){
+            $row['poot'] = 0;
+        }
         $postId = $row['id'];
         $postTitle = $row['phead'];
         $previewContent = mb_substr($row['pbody'], 0, 30) . '......';
@@ -110,14 +146,16 @@ if ($result->num_rows > 0) {
             echo '<a onclick="man_givenew2(\'' . $postId . '\', \'' . $search . '\');" class="post-container" style="text-decoration: none; display: block;">';
             echo '<div class="post-content">'; 
             echo '<h3 class="post-title">' . htmlspecialchars($postTitle) . '</h3>';
-            echo '<p>' . htmlspecialchars($previewContent) . '</p>';
+            echo '<p class="post-contentss">' . ($previewContent) . '</p>';
             echo '</div>';
+            echo '<i id="likes_gives_gooder" class="fas fa-thumbs-up fa-2x"></i><span id="postgiveencourage">'.$row['encourage'].'</span> <i id="likes_gives_saveer" class="fas fa-bookmark fa-2x"></i><span id="postgivesaveer">'.$row['likes'].'</span> <i id="span_givepostercoins" class="fas fa-money-bill fa-2x"></i><span id="span_givepostercoin">'.$row['poot'].'</span>';
             echo '</a>';
             echo '</div>';
                 }
         }
 } else {
-    die("没有查找到有关的帖子，请尝试重新搜索");
+    require('../notfoundpost.php');
+    exit;
 }
 
 $totalSql = "SELECT COUNT(*) AS total FROM post WHERE phead LIKE '%$search%'";

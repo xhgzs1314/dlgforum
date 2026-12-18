@@ -29,7 +29,7 @@ document.addEventListener('DOMContentLoaded', function() {
             productCard.innerHTML = `
               <h2>${product.name}</h2>
               <p>${product.description}</p>
-              <p class="price">${product.price * moneycut}穗币/${product.price*moneycut/ 100}人民币</p>
+              <p class="price">${product.price * moneycut}穗币/${product.price*moneycut/ 1000}人民币</p>
               <button class="button" data-price="${product.price * moneycut}" data-id="${product.ht}" data-sname="${product.name}" data-param="${product.param}">购买</button>
             `;
             container.appendChild(productCard);

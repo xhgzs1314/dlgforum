@@ -1,5 +1,6 @@
 <?php
 header("Content-type:text/html;charset=utf-8");
+include("../cofd/locokie.php");
 include("../cofd/common.php");
 $dellkey=$_GET['delkey'];
 $userid=$_GET['userid'];

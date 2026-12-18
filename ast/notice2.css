@@ -49,6 +49,15 @@
     height: auto;     
     width: auto;   
   }
+  .modal-content .emoji-span img{
+    width: 1.8em; 
+  height: 1.8em; 
+  vertical-align: middle; 
+  }
+  .modal-content .emoji-span {
+    display: inline; 
+    vertical-align: middle; 
+  }
   #modalOverlay {
       position: fixed;
       top: 0;

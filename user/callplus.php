@@ -17,6 +17,11 @@ require('../cofd/common.php');
 $title = $_POST['title'];
 $content = $_POST['content'];
 $id2 = $_POST['id'];
+$time_now = date('Y-m-d H:i:s');
+$fromclass = $_POST['fromclass'];
+if($fromclass == null || $fromclass == ''){
+    $fromclass = 'noclass';
+}
 function generateUniqueId($conn, $length = 8) {
     $characters = '0123456789';
     $id = '';
@@ -44,7 +49,7 @@ function removeByte4($str){
 }
 $content2 = removeByte4($content);
 
-$sqlInsert = "INSERT INTO post (id, phead, pbody, zt, fromer) VALUES ('$id', '$title', '$content2', '0','$id2')";
+$sqlInsert = "INSERT INTO post (id, phead, pbody, zt, fromer,timei,class) VALUES ('$id', '$title', '$content2', '0','$id2','$time_now','$fromclass')";
 if ($conn->query($sqlInsert) === TRUE) {
 } else {
     die("帖子发布失败");
