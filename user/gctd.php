@@ -6,6 +6,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>大厅-搜索你想要的结果</title>
     <link rel="stylesheet" href="../ast/css/gctd.css">
+    <link rel="stylesheet" href="/yhxplus/stable/authgame/auth1.1.css">
+    <script src='/yhxplus/stable/authgame/auth1.1.js'></script>
+    <link rel='stylesheet' href='/ast/message/message.min.css'>
+    <script src='/ast/message/message.min.js'></script>
 </head>
 
 <body>
@@ -19,10 +23,35 @@
     </div>
 </body>
 <script>
+    function subimt_request(url, data) {
+    const form = document.createElement('form');
+    form.setAttribute('method', 'POST');
+    form.setAttribute('action', url);
+    form.setAttribute('style', 'display:none;'); 
+    for (const key in data) {
+        const input = document.createElement('input');
+        input.setAttribute('type', 'hidden');
+        input.setAttribute('name', key);
+        input.setAttribute('value', data[key]);
+        form.appendChild(input);
+    }
+    document.body.appendChild(form);
+    form.submit();
+}
 function search(){
     var search_content = document.getElementById("search_p").value; 
-    var query = 'search_p=' + search_content;
-    location = 'callsearch.php?' + query;
+    if(search_content == '' || search_content.length < 1) return alert('请输入搜索内容');
+    auth_game.auth_new(1,2)
+    .then(result=>{
+    if(result){
+        subimt_request('callsearch.php', { search_p: search_content,token:"yhalpomxhys0183" });
+    }
+    else{
+        Qmsg.error('人机验证失败')
+    }
+
+    })
+    subimt_request('callsearch.php', { search_p: search_content,token:"yhalpomxhys0183" });
 }
 </script>
 </html>

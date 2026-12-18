@@ -1,6 +1,6 @@
 <?php
 header("Content-type:text/html;charset=utf-8");
-require '../../config.php';
+require $_SERVER['DOCUMENT_ROOT'] . '/cofd/common.php';
 $user=$_POST['username'];
 $pass=$_POST['password'];
 $conn = new mysqli($db_host, $db_user, $db_pass, $db_name);  

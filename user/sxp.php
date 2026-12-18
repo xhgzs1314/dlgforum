@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title>个人私信</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/layui-src/dist/css/layui.css" media="all">
+    <link rel="stylesheet" href="/ast/layui/css/layui.css" media="all">
     <link rel="stylesheet" href="./lts/mtk.css">
     <link rel="stylesheet"  href="./lts/im2.css"/>
 </head>
@@ -38,7 +38,7 @@
         <li><a href="javascript:deltalking();">删除会话</a> </li>
     </ul>
     
-<script src="https://cdn.jsdelivr.net/npm/layui-src/dist/layui.all.js"></script> 
+<script src="/ast/layui/layui.js"></script> 
 <script src="./lts/im.js"></script> 
 </body>
 <script>
@@ -72,3 +72,9 @@
   }
 </script>
 </html>
+<script>
+  if (window === window.top) {
+        alert("服务器异常");
+        location.href = "/ban.php";
+    }
+</script>

@@ -37,3 +37,9 @@ $configData = json_decode($jsonString, true);
 </body>
 </html>
 
+<script>
+  if (window === window.top) {
+        alert("服务器异常");
+        location.href = "/ban.php";
+    }
+</script>

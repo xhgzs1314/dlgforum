@@ -5,7 +5,7 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>签到</title>
-  <link href="//cdn.staticfile.net/layui/2.9.13/css/layui.css" rel="stylesheet">
+  <link href="/ast/layui/css/layui.css" rel="stylesheet">
   <link href="./other/day.css" rel="stylesheet">
   <style>
    
@@ -16,6 +16,7 @@
   <div class="container">
     <div class="date-fortune-wrapper">
       <div class="date-container" id="ID-laydate-cell-render"></div>
+      
       <div class="fortune-container">
         <h2 id="lucktitle">今日运势</h2>
   </br>
@@ -23,14 +24,15 @@
         <div id="fortune-info">
         </div>
       </div>
+      
     </div>
     <div class="text-container">
       <h4>签到</h4>
       <p>每日签到可获得100穗币</p>
     </div>
   </div>
-  <script src="https://cdn.staticfile.net/lunar-javascript/1.6.12/lunar.min.js"></script>
-  <script src="//cdn.staticfile.net/layui/2.9.13/layui.js"></script>
+  <script src="/ast/layui/lunar.min.js"></script>
+  <script src="/ast/layui/layui.js"></script>
   <script>
     const constellations = [
     "aries",
@@ -54,7 +56,7 @@ const randomConstellation = constellations[randomIndex];
 });
 var luckfx = document.getElementById('luckfx');
 var lucktitle = document.getElementById('lucktitle');
-const url = 'http://api.suxun.site/api/constellation?type='+randomConstellation+'&time=today';
+const url = 'https://api.suxun.site/api/constellation?type='+randomConstellation+'&time=today';
 fetch(url)
   .then(response => {
     if (!response.ok) {
@@ -198,3 +200,9 @@ fetch(url)
 </script>
 </body>
 </html>
+<script>
+  if (window === window.top) {
+        alert("服务器异常");
+        location.href = "/ban.php";
+    }
+</script>

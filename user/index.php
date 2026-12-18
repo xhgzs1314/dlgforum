@@ -23,8 +23,8 @@ if($arr[0] == "2"){
 	<link rel="stylesheet" href="../ast/css/jmcv.css" />
 	<link rel="icon" href="../ast/photo/favicon.ico" type="image/x-icon" />
 	<link rel="shoucut icon" href="../ast/photo/favicon.ico" type="image/x-icon" />
-	<script src="https://cdn.bootcss.com/html5shiv/r29/html5.min.js"></script>
-	<script src="https://cdn.bootcss.com/respond.js/1.4.2/respond.min.js"></script>
+	<script src="/ast/layui/html5.min.js"></script>
+	<script src="/ast/layui/respond.min.js"></script>
 	<script type="text/javascript" src="../ast/js/jquery.min.js"></script>
 	<script type="text/javascript" src="../ast/js/bootstrap.min.js"></script>
 </head>
@@ -229,7 +229,7 @@ if($arr[0] == "2"){
 
 		<div class="layui-footer">
 			<p>
-				<span>© 2024-<label class="thisYear">Agrt-创新·热爱</label> </span>
+				<span>© 2025-<label class="thisYear">Agrt-创新·热爱</label> </span>
 				
 				
 				</a>
@@ -240,9 +240,9 @@ if($arr[0] == "2"){
 		</a>
 		<div class="layout-mobile-shadow layui-hide"></div>
 	</div>
-	<script type="text/javascript" src="../ast/layui/layui.js"></script>
-	<script type="text/javascript" src="../ast/js/puo.js"></script>
-	<script type="text/javascript" src="../ast/js/coldb.js"></script>
+	<script type="text/javascript" src="/ast/layui/layui.js"></script>
+	<script type="text/javascript" src="/ast/js/puo.js"></script>
+	<script type="text/javascript" src="/ast/js/coldb.js"></script>
 	<script>
 layui.use(['element', 'jquery'], function(){  
   var element = layui.element;  

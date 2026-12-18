@@ -23,13 +23,24 @@ echo "<script>sessionStorage.setItem('moneycut', '" . $retum2 . "');</script>";
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>穗币商城</title>
-<link href="https://fonts.googleapis.com/css?family=Orbitron&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/layui-src/dist/css/layui.css" media="all">
+<link rel="stylesheet" href="/ast/layui/css/layui.css" media="all">
 <link rel="stylesheet" href="./other/spcoins.css">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css">
+<link rel="stylesheet" href="/ast/fontawe/css/all.min.css">
+<link rel='stylesheet' href='/ast/message/message.min.css'>
+<script src='/ast/message/message.min.js'></script>
 <link href="./other/shop.css" rel="stylesheet">
+<link rel="stylesheet" href="/yhxplus/stable/authgame/auth1.1.css">
+<script src="/yhxplus/stable/authgame/auth1.1.js"></script>
 </head>
 <style>
+@font-face {
+  font-family: 'Orbitron';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(https://fonts.gstatic.com/s/orbitron/v31/yMJMMIlzdpvBhQQL_SC3X9yhF25-T1nyGy6BoWgz.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
   </style>
 <body>
 <div class="header">
@@ -59,10 +70,14 @@ echo "<script>sessionStorage.setItem('moneycut', '" . $retum2 . "');</script>";
 </div>
 </body>
 </html>
-<script src="https://cdn.jsdelivr.net/npm/layui-src/dist/layui.all.js"></script> 
-<script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+<script src="/ast/layui/layui.js"></script> 
+<script src="/ast/jquery-3.5.1.min.js"></script>
 <script src="./other/shop.js"></script>
 <script>
+   if (window === window.top) {
+        alert("服务器异常");
+        location.href = "/ban.php";
+    }
   layui.use(['layer'], function(){
     var layer = layui.layer;
     layer.load(2); 
@@ -71,7 +86,13 @@ echo "<script>sessionStorage.setItem('moneycut', '" . $retum2 . "');</script>";
     };
 });
 function searchdd(){
-  layer.load(2);
+  auth_game.auth_new(1,2)
+    .then(result=>{
+        if(!result){
+            Qmsg.error("人机验证失败，请重试");
+            return false;
+        }else{
+          layer.load(2);
   var container = document.querySelector('.container');
   var xhr = new XMLHttpRequest();
   var sessoiduid = sessionStorage.getItem('user');
@@ -100,6 +121,8 @@ function searchdd(){
       };
       xhr.send();
       layer.closeAll('loading');
+        }
+    });
 }
 
 </script>

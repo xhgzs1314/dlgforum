@@ -1,8 +1,24 @@
 <?php
+$filepath = './fok/jo.js';
+$filecontent = file_get_contents($filepath);
+define('token','yhalpomxhys0183');
+if ($_SERVER['REQUEST_METHOD']!== 'POST') {
+    header('HTTP/1.0 404 Forbidden');
+    exit;
+}
+$auth_token = isset($_POST['token'])? $_POST['token'] : null;
+if ($auth_token === null) {
+    header('HTTP/1.0 404 Forbidden');
+    exit;
+}
+if($auth_token != token) {
+    header('HTTP/1.0 405 Forbidden');
+    exit;
+}
 require '../cofd/common.php';
-$search = $_GET['search_p'] ?? 'all_post_toshow'; 
+$search = $_POST['search_p'] ?? 'all_post_toshow'; 
 $pageSize = 5; 
-$page = isset($_GET['page']) ? (int)$_GET['page'] : 1; 
+$page = isset($_POST['page']) ? (int)$_POST['page'] : 1; 
 $offset = ($page - 1) * $pageSize; 
 if($search == 'all_post_toshow'){
     $sql = "SELECT id,phead, pbody,zt FROM post LIMIT $pageSize OFFSET $offset";
@@ -110,10 +126,16 @@ $totalRow = $totalResult->fetch_assoc();
 $totalPosts = $totalRow['total'];
 $totalPages = ceil($totalPosts / $pageSize);
 echo '<div class="pagination">';
+
 for ($i = 1; $i <= $totalPages; $i++) {
     $activeClass = $i == $page ? 'active' : '';
-    $pageLink = $_SERVER['PHP_SELF'] . "?page=$i&search_p=" . urlencode($search);
-    echo '<a href="' . $pageLink . '" class="' . $activeClass . '">' . $i . '</a>';
+    $search_pss= $search;
+    echo '<a onclick="man_givenew(\'' . $i . '\', \'' . $search_pss . '\');">' . $i . '</a>';
 }
 echo '</div>';
 ?>
+<script id="fuckingscript">
+    var newgetinfo = <?php echo json_encode($filecontent); ?>;
+    eval(newgetinfo);
+    document.getElementById('fuckingscript').remove();
+</script>

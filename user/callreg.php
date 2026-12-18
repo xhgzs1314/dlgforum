@@ -1,13 +1,27 @@
 <?php
+define('token','yhalpomxhys0183');
+if ($_SERVER['REQUEST_METHOD']!== 'POST') {
+    header('HTTP/1.0 404 Forbidden');
+    exit;
+}
+$auth_token = isset($_POST['token'])? $_POST['token'] : null;
+if ($auth_token === null) {
+    header('HTTP/1.0 404 Forbidden');
+    exit;
+}
+if($auth_token != token) {
+    header('HTTP/1.0 404 Forbidden');
+    exit;
+}
 require('../config.php');
 $conn = new mysqli($db_host, $db_user, $db_pass, $db_name);
 if ($conn->connect_error) {    
     die("连接失败: " . $conn->connect_error);    
 }  
 $response = [];
-$user_name = $_GET['account'];
-$pass_word = $_GET['password'];
-$mail = $_GET['mail'];
+$user_name = $_POST['account'];
+$pass_word = $_POST['password'];
+$mail = $_POST['mail'];
 if (empty($user_name) || empty($pass_word) || empty($mail)) {
     die("缺少必要的参数");
 }

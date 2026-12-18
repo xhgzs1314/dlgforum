@@ -13,8 +13,8 @@
 <script type="text/javascript" src="../ast/layui/layui.js"></script>
 <script type="text/javascript" src="../ast/js/perfect-scrollbar.min.js"></script>
 <script type="text/javascript" src="../ast/js/main.min.js"></script>
-<script src="https://cdn.bootcss.com/html5shiv/r29/html5.min.js"></script>
-	<script src="https://cdn.bootcss.com/respond.js/1.4.2/respond.min.js"></script>
+<script src="/ast/layui/html5.min.js"></script>
+	<script src="/ast/layui/respond.min.js"></script>
 <script type="text/javascript" src="../ast/js/puo.js"></script>
 	<style>
 		a{outline:0;color:#3498db;text-decoration:none;cursor:pointer}
@@ -214,6 +214,7 @@ input[type="password"]::placeholder {
                 <ul class="nav nav-subnav">
                   <li> <a href="wzxym.php">网站信息设置</a> </li>
                   <li> <a href="lts-pz.php">聊天室配置</a> </li>
+                  <li> <a href="pzsetting.php?s=mail">配置文件</a> </li>
                 </ul>
               </li>
 			  </li>

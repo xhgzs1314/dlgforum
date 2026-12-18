@@ -1,8 +1,22 @@
 <?php
 header("Content-type:text/html;charset=utf-8");
+define('token','yhalpomxhys0183');
+if ($_SERVER['REQUEST_METHOD']!== 'POST') {
+    header('HTTP/1.0 404 Forbidden');
+    exit;
+}
+$auth_token = isset($_POST['token'])? $_POST['token'] : null;
+if ($auth_token === null) {
+    header('HTTP/1.0 404 Forbidden');
+    exit;
+}
+if($auth_token != token) {
+    header('HTTP/1.0 405 Forbidden');
+    exit;
+}
 require '../cofd/common.php';
-$user=$_GET['account2'];
-$pass=$_GET['password2'];
+$user=$_POST['account2'];
+$pass=$_POST['password2'];
 $stmt = $conn->prepare("SELECT * FROM user WHERE username = ? AND password = ?");  
 $stmt->bind_param("ss", $user, $pass); 
 $stmt->execute();  

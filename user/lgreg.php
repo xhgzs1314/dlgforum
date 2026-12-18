@@ -6,7 +6,8 @@
     <link rel="stylesheet" href="../ast/layui/css/layui.css">
     <link rel="stylesheet" href="./other/loreg.css">
     <link rel="icon" href="../ast/photo/favicon.ico" type="image/x-icon" />
-    </head>
+    <link rel="stylesheet" href="/yhxplus/stable/authgame/auth1.1.css">    
+</head>
 <body>
 <div class="login-container">
     <header id="headery" class="site-title">登录</header>
@@ -34,7 +35,8 @@
         <button class="toggle-btn" data-target="register">注册</button>
     </div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/layui-src/dist/layui.all.js"></script> 
+<script src="/ast/layui/layui.js"></script> 
+<script src="/yhxplus/stable/authgame/auth1.1.js"></script>
 <script>
 const mailcode = Math.random().toString(36).substr(2, 6).toUpperCase(); 
 document.addEventListener('DOMContentLoaded', function() {
@@ -75,16 +77,38 @@ function createmailCode() {
         layer.msg('邮箱不能为空');
         return false;
 }
-      var xhr = new XMLHttpRequest();
-      xhr.open('GET', 'https://v.api.aa1.cn/api/qqemail/new/?to='+mail+'&subject=注册验证码&message=注册验证码：'+mailcode+'&from_mail=1466416773@qq.com', true);
-      xhr.send();
+fetch('juslr/mailsend.php?to='+mail+'&subject=注册验证码&message=注册验证码：'+mailcode)
+    .then(function (response) {
+        return response.json();
+    })
+    .then(function (data) {
+        if (data.code === 400) {
+            layer.msg('邮箱验证码发送失败，请重新输入邮箱');
+}else{
       layer.msg('验证码已发送至邮箱，请注意查收');
+}
+    })
       mailbu.style.display = "none";
       mailcode_i.style.display = "block";
         }
 document.addEventListener('DOMContentLoaded', function() {
     createCode(); 
 });
+function subimt_request(url, data) {
+    const form = document.createElement('form');
+    form.setAttribute('method', 'POST');
+    form.setAttribute('action', url);
+    form.setAttribute('style', 'display:none;'); 
+    for (const key in data) {
+        const input = document.createElement('input');
+        input.setAttribute('type', 'hidden');
+        input.setAttribute('name', key);
+        input.setAttribute('value', data[key]);
+        form.appendChild(input);
+    }
+    document.body.appendChild(form);
+    form.submit();
+}
 function regzc(){
     var post_user = document.getElementById("zcuser").value;  
     var post_pass = document.getElementById("zcpass").value;  
@@ -106,11 +130,14 @@ function regzc(){
         createCode();
         return false;
     }
-    var encodedUser = encodeURIComponent(post_user);
-    var encodedPass = encodeURIComponent(post_pass);
-    var encodedmail = encodeURIComponent(mailz);
-    var query = 'account=' + encodedUser + '&password=' + encodedPass+'&mail='+encodedmail;
-    location = 'callreg.php?' + query;
+    auth_game.auth_new(1,2)
+    .then(result=>{
+        if(result){
+            subimt_request('callreg.php', {account2: post_user, password2: post_pass,mail:encodedmail,token:"yhalpomxhys0183"});
+        }else{
+            layer.msg("人机验证失败，请重试");
+        }
+    });
 }
 function logzc(){
     var post_userl = document.getElementById("louser").value;  
@@ -120,10 +147,15 @@ function logzc(){
         createCode();
         return false;
     }
-    var encodedUserl = encodeURIComponent(post_userl);
-    var encodedPassl = encodeURIComponent(post_passl);
-    var query = 'account2=' + encodedUserl + '&password2=' + encodedPassl;
-    location = 'calllog.php?' + query;
+    auth_game.auth_new(1,2)
+    .then(result=>{
+        if(result){
+            subimt_request('calllog.php', {account2: post_userl, password2: post_passl,token:"yhalpomxhys0183"});
+        }else{
+            layer.msg("人机验证失败，请重试");
+        }
+    });
+    
 }
 </script>
 </body>

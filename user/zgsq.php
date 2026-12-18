@@ -1,145 +1,263 @@
 <?php
 require('../cofd/safetp.php');
 ?>
-<!DOCTYPE html>
-<html lang="zh">
+<!doctype html>
+<html lang="zxx">
 <head>
-    <meta charset="UTF-8">
-    <title>发布帖子</title>
-    <style>
-        body {
-            font-family: 'SF Pro Display', 'Segoe UI', sans-serif;
-            background: radial-gradient(circle, #202030, #000);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            margin: 0;
-            overflow: hidden;
-        }
-        .form-container {
-            background: rgba(255, 255, 255, 0.1);
-            border: none;
-            box-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
-            backdrop-filter: blur(10px);
-            width: 600px;
-        }
-
-        .form-group button {
-            background-color: #5e81ac;
-            transition: background-color 0.3s ease, transform 0.2s ease;
-            width: 100%;
-        }
-        .form-group {
-    margin-bottom: 20px;
-}
-        .form-group label {
-            display: block;
-            margin-bottom: 5px;
-            color: #7db9e8;
-        }
-        .form-group input[type="text"],
-.form-group textarea {
-    border: none;
-    border-bottom: 2px solid #5e81ac; 
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); 
-    outline: none; 
-    width: 100%;
-    background-color: rgba(255, 255, 255, 0.2); 
-    color: #fff; 
-}
-.form-group input[type="text"]:focus,
-.form-group textarea:focus {
-    border-bottom-color: #7db9e8; 
-    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3); 
-}
-        .form-group textarea {
-            resize: vertical; 
-            width: 100%;
-        }
-        .form-group button:hover {
-            background-color: #4a698d;
-            transform: scale(1.02);
-        }
-
-        .form-container::before {
-            content: "";
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: url('../ast/photo/star.png') no-repeat center;
-            background-size: cover;
-            opacity: 0.1;
-            z-index: -1;
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta name="keywords">
+  <title>发布帖子</title>
+  <link rel="stylesheet" href="/ast/fontawe/css/all.min.css">
+  <link rel="stylesheet" href="/yhxplus/stable/authgame/auth1.1.css">
+  <link rel='stylesheet' href='/ast/message/message.min.css'>
+  <link rel="stylesheet" href="/ast/layui/css/layui.css">
+  <script src="/ast/layui/layui.js"></script>
+  <script src='/ast/message/message.min.js'></script>
 </head>
+<style>
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: #f7f7f7;
+  }
+  
+  header {
+    background-color: #282c34;
+    color: #61dafb;
+    padding: 20px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+  
+  header h1 {
+    margin: 0;
+    font-size: 2.5em;
+    text-align: center;
+  }
+  
+  main {
+    padding: 20px;
+  }
+  
+  .post-container {
+    background-color: #ffffff;
+    padding: 40px;
+    border-radius: 8px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    max-width: 800px;
+    margin: 0 auto;
+  }
+  
+  .post-container input, .post-container #post-content {
+    width: 100%;
+    padding: 10px;
+    margin-bottom: 20px;
+    border: 1px solid #cccccc;
+    border-radius: 4px;
+    font-size: 1.2em;
+  }
+  
+  #post-content{
+    height: 300px; 
+    overflow-y: auto;
+  }
+  #post-content img{
+    max-width: 25%;
+    height: auto;
+  }
+  .post-container #post-content {
+    height: 200px;
+    resize: vertical;
+  }
+  
+  .post-container button {
+    display: block;
+    width: 100%;
+    padding: 10px;
+    background-color: #61dafb;
+    color: #282c34;
+    text-decoration: none;
+    border: none;
+    border-radius: 4px;
+    font-size: 1.2em;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+  }
+  
+  .post-container button:hover {
+    background-color: #4a90e2;
+  }
+  
+  .divider {
+    border-bottom: 1px solid #cccccc;
+    margin-bottom: 20px;
+  }
+  
+  .toolbar {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  
+  .toolbar button {
+    background-color: #f7f7f7;
+    border: 1px solid #cccccc;
+    border-radius: 4px;
+    padding: 5px 10px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+  }
+  
+  .toolbar button:hover {
+    background-color: #e7e7e7;
+  }
+  
+  .toolbar i {
+    margin-right: 5px;
+  }
+
+.emoji-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px; 
+}
+.emoji-item {
+  display: inline-block;
+  cursor: pointer;
+  padding: 5px;
+  border: 1px solid #ccc; 
+  border-radius: 4px; 
+}
+.emoji-item:hover {
+  background-color: #f0f0f0; 
+}
+</style>
 <body>
-    <div class="form-container">
-        <form id="myForm" >
-            <div class="form-group">
-                <label for="title">标题</label>
-                <input type="text" id="title" placeholder="输入帖子标题" name="title" required>
-            </div>
-            <div class="form-group">
-                <label for="content">内容</label>
-                <textarea id="editor_id" name="content" rows="6" placeholder="输入帖子内容" required></textarea>
-            </div>
-            <div class="form-group">
-                <textarea id="wid"  name="id" style="display: none;" rows="6" required></textarea>
-            </div>
-            <div class="form-group">
-                <button onclick="regzc()">提交</button>
-            </div>
-        </form>
+  <header>
+    <h1>发布帖子</h1>
+  </header>
+  <main>
+    
+    <div class="post-container">
+      <input type="text" placeholder="输入标题" id="post-title">
+      <div class="divider"></div>
+      <div class="toolbar">
+        <button id="image_place"><i class="fas fa-image"></i> 图片</button>
+        <button id="video_place"><i class="fas fa-video"></i> 视频</button>
+        <button id="emoji_place"><i class="fas fa-rocket"></i> 表情</button>
+      </div>
+      <div id="post-content" contenteditable="true"></div>
+      <button id="publish-btn">发布</button>
     </div>
-    <div class="stars"></div>
+  </main>
+<div id="emoji-putinthecontiner" style="display: none;">
+
+<script src="/yhxplus/stable/authgame/auth1.1.js"></script>
 </body>
+</html>
 <script>
-function regzc(){
-    var post_user = document.getElementById("title").value;  
-    var post_pass = document.getElementById("editor_id").value;  
-    var post_id = sessionStorage.getItem('user');
-    var encodedUser = encodeURIComponent(post_user);
-    var encodedPass = encodeURIComponent(post_pass);
-    var encodedid = encodeURIComponent(post_id);
-    if(encodedUser == "" || encodedPass == ""){
-        alert("请输入标题和内容");
+document.getElementById('emoji_place').addEventListener('click',function(){
+  const emojiContainer = document.getElementById('emoji-putinthecontiner');
+      emojiContainer.innerHTML = ''; 
+      const container = document.createElement('div');
+      container.className = 'emoji-container';
+      for (var a = 128512; a <= 128580; a++) {
+        const emojis = '&#' + a;
+        const emojiItem = document.createElement('p');
+        emojiItem.className = 'emoji-item';
+        emojiItem.innerHTML = emojis;
+        container.appendChild(emojiItem);
+      }
+      for (var b = 129296; b <= 129488; b++) {
+        const emojis = '&#' + b;
+        const emojiItem = document.createElement('p');
+        emojiItem.className = 'emoji-item';
+        emojiItem.innerHTML = emojis;
+        container.appendChild(emojiItem);
+      }
+
+      emojiContainer.appendChild(container);
+      layer.open({
+        type: 1,
+        title: 'Emoji',
+        content: 
+        emojiContainer.innerHTML,
+        area: ['300px', '300px']
+        ,
+        success: function(layero, index){
+            const emojiItems = document.querySelectorAll('.emoji-item');
+            for (var i = 0; i < emojiItems.length; i++) {
+              emojiItems[i].addEventListener('click', function() {
+                document.getElementById('post-content').innerHTML += this.innerHTML;
+              });
+            }
+        }
+      });
+});
+document.getElementById('video_place').addEventListener('click',function(event){
+  event.preventDefault();
+    layer.prompt({title: '视频URL', formType: 2}, function(text, index2){
+        if(text !== ''){
+            layer.close(index2);
+            var html = `<video controls><source src="${text}" type="video/mp4"></video>`;
+            document.getElementById('post-content').innerHTML += html;
+      }else{
+          layer.msg('请输入视频URL');
+      }
+    })
+});
+document.getElementById('image_place').addEventListener('click',function(event){
+    layer.prompt({title: '图片URL', formType: 2}, function(text, index2){
+        if(text !== ''){
+            layer.close(index2);
+            var html = `<img src="${text}" alt="图片">`;
+            document.getElementById('post-content').innerHTML += html;
+      }else{
+          layer.msg('请输入图片URL');
+      }
+    }) 
+});
+function subimt_request(url, data) {
+    const form = document.createElement('form');
+    form.setAttribute('method', 'POST');
+    form.setAttribute('action', url);
+    form.setAttribute('style', 'display:none;'); 
+    for (const key in data) {
+        const input = document.createElement('input');
+        input.setAttribute('type', 'hidden');
+        input.setAttribute('name', key);
+        input.setAttribute('value', data[key]);
+        form.appendChild(input);
+    }
+    document.body.appendChild(form);
+    form.submit();
+}
+document.getElementById('publish-btn').addEventListener('click',function(){
+    var titles = document.getElementById('post-title').value;
+    var contents = document.getElementById('post-content').innerHTML;
+    if(titles === '' || titles === null){
+        Qmsg.error('帖子标题不能为空');
         return false;
     }
-    var query = 'title=' + encodedUser + '&content=' + encodedPass + '&id=' + encodedid;
-    location = 'callplus.php?' + query;
-}
+    if(contents === '' || contents === null){
+        Qmsg.error('帖子内容不能为空');
+        return false;
+    }
+    var post_id = sessionStorage.getItem('user');
+    auth_game.auth_new(1,2)
+    .then(result=>{
+        if(result){
+            subimt_request('callplus.php', {title: titles, content: contents,id:post_id,token:"yhalpomxhys0183"});
+        }else{
+            Qmsg.error("人机验证失败，请重试");
+        }
+    });
+});
 </script>
 <script>
-        const stars = document.querySelector('.stars');
-        const starsCount = 200;
-        for(let i = 0; i < starsCount; i++) {
-            const star = document.createElement('div');
-            star.className = 'star';
-            star.style.left = `${Math.random() * 100}%`;
-            star.style.top = `${Math.random() * 100}%`;
-            star.style.opacity = Math.random();
-            stars.appendChild(star);
-        }
-        const styleSheet = document.createElement('style');
-        styleSheet.type = 'text/css';
-        styleSheet.innerHTML = `
-            .star {
-                position: absolute;
-                width: 2px;
-                height: 2px;
-                background: white;
-                border-radius: 50%;
-                animation: twinkle 1s infinite;
-            }
-            @keyframes twinkle {
-                0%, 100% { opacity: 1; }
-                50% { opacity: 0.5; }
-            }
-        `;
-        document.head.appendChild(styleSheet);
-    </script>
-</html>
+  if (window === window.top) {
+        alert("服务器异常");
+        location.href = "/ban.php";
+    }
+</script>

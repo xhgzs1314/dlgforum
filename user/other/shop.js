@@ -87,7 +87,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
 }
 function purchaseAction(productId, price, paymentType,sname,param) {
-  pay_href = '../pay/epayapi.php?price='+price+'&type='+paymentType+'&sname='+sname+'&rmoney='+dateresult+'&param='+param+'|'+sessoidu;  
+  pay_href = '/pay/epayapi.php?price='+price+'&type='+paymentType+'&sname='+sname+'&rmoney='+dateresult+'&param='+param+'|'+sessoidu;  
   if (paymentType == 'wxpay') {
         window.location.href = pay_href;
     } else if (paymentType == 'alipay') {
