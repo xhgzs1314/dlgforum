@@ -1,10 +1,14 @@
 <?php
 require '../cofd/common.php';
-$search = $_GET['search_p']; 
+$search = $_GET['search_p'] ?? 'all_post_toshow'; 
 $pageSize = 5; 
 $page = isset($_GET['page']) ? (int)$_GET['page'] : 1; 
 $offset = ($page - 1) * $pageSize; 
-$sql = "SELECT id,phead, pbody,zt FROM post WHERE phead LIKE '%$search%' LIMIT $pageSize OFFSET $offset";
+if($search == 'all_post_toshow'){
+    $sql = "SELECT id,phead, pbody,zt FROM post LIMIT $pageSize OFFSET $offset";
+}else{
+    $sql = "SELECT id,phead, pbody,zt FROM post WHERE phead LIKE '%$search%' LIMIT $pageSize OFFSET $offset";
+}
 $result = $conn->query($sql);
 echo '<style>
 

@@ -10,46 +10,68 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>安装程序</title>
     <style>
-        body {
-    font-family: Arial, sans-serif;
-    background-color: #f0f0f0;
+       body {
+    font-family: 'SF Pro Display', 'SF Pro Text', 'SF Pro Icons', 'Helvetica Neue', 'Helvetica', 'Arial', sans-serif; 
+    background-color: #121212; 
+    color: #f0f0f0; 
 }
+
 .container {
     width: 80%;
     margin: 0 auto;
-    background-color: #fff;
+    background-color: #282c34; 
     padding: 20px;
-    border-radius: 5px;
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    border-radius: 10px; 
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.5); 
+    border: 1px solid rgba(255, 255, 255, 0.1); 
 }
+
 h1 {
     text-align: center;
     margin-bottom: 30px;
+    color: #82b1ff; 
+    text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.5); 
 }
+
 label, input[type="text"], input[type="password"], button {
     display: block;
-    margin: 0 auto;
+    margin: 0 auto 10px; 
+    text-align: center; 
 }
+
 input[type="text"], input[type="password"] {
-    margin-top: 10px;
+    padding: 10px; 
+    border: none;
+    border-bottom: 2px solid #82b1ff; 
+    background-color: transparent; 
+    color: #f0f0f0; 
+    font-size: 16px; 
+    transition: border-color 0.3s ease; 
 }
 
+input[type="text"]:focus, input[type="password"]:focus {
+    border-bottom-color: #fff; 
+}
 
-        button {
-            width: 100%;
-            display: inline-block;
-            padding: 10px 20px;
-            background-color: #007bff;
-            color: #fff;
-            border: none;
-     border-radius: 3px;
-       cursor: pointer;
-            margin-top: 20px;
-            margin: 0 auto;
-        }
-        button:hover {
-     background-color: #0056b3;
-        }
+button {
+    width: 100%;
+    display: block; 
+    padding: 15px 20px; 
+    background-color: #007bff;
+    color: #fff;
+    border: none;
+    border-radius: 5px; 
+    cursor: pointer;
+    transition: background-color 0.3s ease; 
+}
+
+button:hover {
+    background-color: #0056b3;
+}
+
+button:active {
+    background-color: #004085; 
+}
     </style>
 </head>
 <body>

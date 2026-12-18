@@ -1,0 +1,346 @@
+body, html {
+    height: 100%;
+    margin: 0;
+    font-family: 'Orbitron', sans-serif;
+    background: radial-gradient(circle, rgba(0,123,255,1) 0%, rgba(0,51,102,1) 100%);
+    background-attachment: fixed;
+    overflow-x: hidden;
+  }
+  .stars {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+  }
+  
+  .stars::before,
+  .stars::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 3px;
+    height: 3px;
+    background: rgba(255, 255, 255, 0.7);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+  }
+  
+  .stars::before {
+    margin: -5px 0 0 -5px;
+    animation: star1 3s linear infinite;
+  }
+  
+  .stars::after {
+    margin: 5px 0 0 5px;
+    animation: star2 4s linear infinite;
+  }
+  
+  @keyframes star1 {
+    0%, 100% {
+      transform: translate(-50%, -50%) translate(-10px, 10px);
+    }
+    50% {
+      transform: translate(-50%, -50%) translate(10px, -10px);
+    }
+  }
+  
+  @keyframes star2 {
+    0%, 100% {
+      transform: translate(-50%, -50%) translate(10px, -10px);
+    }
+    50% {
+      transform: translate(-50%, -50%) translate(-10px, 10px);
+    }
+  }
+  .container {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      padding: 20px;
+    }
+  
+    .product-card {
+      flex: 1 1 30%; 
+      margin: 1%; 
+      padding: 30px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 10px;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+      text-align: center;
+      transition: transform 0.3s, box-shadow 0.3s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      display: flex;
+  flex-direction: column; 
+  justify-content: center; 
+  align-items: flex-start; 
+    }
+    .product-card img {
+      max-width: 100%; 
+      height: auto; 
+      margin: 0.5em 0; 
+    }
+    
+    .product-card .description {
+      display: flex;
+      align-items: center; 
+    }
+    
+
+    
+    .product-card .price,
+    .product-card .button {
+      margin-top: auto; 
+    }
+    .product-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.75);
+    }
+    .product-card h2 {
+        font-size: 2em;
+        margin: 0.5em 0;
+        color: #ee055f; 
+        background: -webkit-linear-gradient(45deg, #aeeeae, #e0085b);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        display: inline-block; 
+      }
+      
+      .product-card p {
+        font-size: 1.5em;
+        color: #ccc; 
+        text-shadow: 0 0 3px #000; 
+        margin: 0.5em 0;
+      }
+      .product-card p img {
+        max-width: 100%; 
+        max-height: 150px; 
+        object-fit: contain; 
+      }
+      
+     
+      @media (max-width: 768px) {
+        .product-card h2 {
+          font-size: 1.2em; 
+        }
+        .product-card p {
+          font-size: 0.9em; 
+        }
+      }
+    .product-card .price {
+      font-size: 1.5em;
+      color: #91ff00;
+      margin-top: 10px;
+    }
+    .header {
+      text-align: center;
+      padding: 20px 0;
+      background: rgba(0,0,0,0.5);
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 2.5em;
+    }
+    .header p {
+      font-size: 1.75em;
+      color: #4CAF50;
+    }
+    .button {
+    display: block;
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    padding: 15px;
+    margin-top: 20px;
+    background: linear-gradient(45deg, #0f0c29, #302b63, #24243e);
+    color: #fff;
+    text-decoration: none;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background 0.5s, color 0.5s;
+    font-size: 1em;
+    box-shadow: 0 5px 15px rgba(255, 255, 255, 0.2);
+    outline: none;
+    perspective: 1000px; 
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+  
+  .button:hover {
+    background: linear-gradient(45deg, #302b63, #0f0c29, #24243e);
+    color: #0f0c29;
+    box-shadow: 0 5px 15px rgba(255, 255, 255, 0.5);
+    transform: translateX(10px);
+  }
+  
+  
+  .button::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(
+      to right,
+      rgba(255, 255, 255, 0.15),
+      rgba(255, 255, 255, 0)
+    );
+    transform: rotate(30deg);
+    transition: opacity 0.5s;
+    pointer-events: none;
+    opacity: 0;
+  }
+  
+  .button:hover::before {
+    opacity: 1;
+  }
+  
+  @keyframes glowing {
+    0%, 100% {
+      transform: translate(-50%, -50%) scale(1);
+      opacity: 1;
+    }
+    50% {
+      transform: translate(-50%, -50%) scale(1.2);
+      opacity: 0.8;
+    }
+  }
+  
+  .button:active {
+    transform: rotateY(180deg); 
+    transition: transform 0.3s; 
+  }
+ 
+
+
+
+
+  .modal-container {
+    background: rgba(0, 0, 0, 0.8); 
+    color: #fff; 
+    border-radius: 10px; 
+    padding: 20px; 
+}
+
+.modal-container .title-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.modal-container .title {
+    font-size: 1.5em;
+    font-weight: bold;
+}
+
+.modal-container .close-btn {
+    cursor: pointer;
+    font-size: 1.5em;
+    color: #fff;
+}
+
+.modal-container .pay-btn {
+    width: 100%; 
+    padding: 10px;
+    margin-bottom: 10px;
+    border: none;
+    border-radius: 5px;
+    color: #fff;
+    font-size: 1em;
+    text-align: left;
+    background-size: 200% auto;
+    transition: background-position 0.5s ease-in-out, box-shadow 0.5s ease-in-out;
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+    cursor: pointer;
+}
+
+.modal-container .pay-btn:hover {
+    background-position: right center;
+    box-shadow: 0 0 20px rgba(255, 255, 255, 0.75);
+}
+
+
+.wechat-btn {
+    background-image: linear-gradient(to right, #4CAF50, #3E8E41);
+}
+
+.alipay-btn {
+    background-image: linear-gradient(to right, #FF9800, #E65100);
+}
+
+.qqpay-btn {
+    background-image: linear-gradient(to right, #007BFF, #0055FF);
+}
+.suicoin-btn {
+  background-image: linear-gradient(to right, #9C27B0, #7B1FA2);
+}
+
+.qqpay-btn::before {
+    content: "\f1d6"; 
+    font-family: "Font Awesome 5 Brands";
+    margin-right: 10px;
+}
+.wechat-btn::before {
+  content: "\f1d7"; 
+  font-family: "Font Awesome 5 Brands";
+  margin-right: 10px;
+}
+.alipay-btn::before {
+  content: "\f642";
+  font-family: "Font Awesome 5 Brands";
+  margin-right: 10px;
+}
+
+
+.suicoin-btn::before {
+  content: "\20AC"; 
+  font-family: "Font Awesome 5 Brands";
+  margin-right: 10px;
+}
+
+.modal-container ::-webkit-scrollbar {
+    width: 10px;
+}
+
+.modal-container ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+}
+
+.modal-container ::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+
+.modal-container .order-input {
+  width: 70%; 
+  padding: 10px;
+  margin-right: 5px;
+  border: 1px solid #3a3aff; 
+  background: rgba(255, 255, 255, 0.1); 
+  color: #fff; 
+  border-radius: 5px; 
+}
+
+.order-query-btn {
+  padding: 10px 20px;
+  border: none;
+  background: #3a3aff; 
+  color: #fff; 
+  border-radius: 5px; 
+  cursor: pointer;
+  transition: background-color 0.3s; 
+}
+
+.order-query-btn:hover {
+  background: #5a5aff; 
+}

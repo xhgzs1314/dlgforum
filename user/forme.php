@@ -78,10 +78,6 @@
     <div class="form-container">
         <form id="myForm" >
             <div class="form-group">
-                <label for="title">名称</label>
-                <input type="text" id="title" placeholder="输入要新改的名字" name="title" required>
-            </div>
-            <div class="form-group">
                 <label for="content">头像</label>
                 <textarea id="content" name="content" rows="6" placeholder="头像的图片的链接" required></textarea>
             </div>
@@ -93,21 +89,49 @@
             </div>
         </form>
     </div>
+    <div class="stars"></div>
 </body>
 <script>
 function regzc(){
-    var post_user = document.getElementById("title").value;  
     var post_pass = document.getElementById("content").value;  
     var post_id = sessionStorage.getItem('user');
-    var encodedUser = encodeURIComponent(post_user);
     var encodedPass = encodeURIComponent(post_pass);
     var encodedid = encodeURIComponent(post_id);
-    if(post_user == "" || post_pass == ""){
+    if(post_pass == ""){
         alert("请输入完整信息");
         return false;
     }
-    var query = 'uname=' + encodedUser + '&tximg=' + encodedPass + '&id=' + encodedid;
+    var query = 'tximg=' + encodedPass + '&id=' + encodedid;
     location = 'update.php?' + query;
 }
 </script>
+<script>
+        const stars = document.querySelector('.stars');
+        const starsCount = 200;
+        for(let i = 0; i < starsCount; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.style.left = `${Math.random() * 100}%`;
+            star.style.top = `${Math.random() * 100}%`;
+            star.style.opacity = Math.random();
+            stars.appendChild(star);
+        }
+        const styleSheet = document.createElement('style');
+        styleSheet.type = 'text/css';
+        styleSheet.innerHTML = `
+            .star {
+                position: absolute;
+                width: 2px;
+                height: 2px;
+                background: white;
+                border-radius: 50%;
+                animation: twinkle 1s infinite;
+            }
+            @keyframes twinkle {
+                0%, 100% { opacity: 1; }
+                50% { opacity: 0.5; }
+            }
+        `;
+        document.head.appendChild(styleSheet);
+    </script>
 </html>

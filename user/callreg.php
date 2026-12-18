@@ -7,7 +7,8 @@ if ($conn->connect_error) {
 $response = [];
 $user_name = $_GET['account'];
 $pass_word = $_GET['password'];
-if (empty($user_name) || empty($pass_word)) {
+$mail = $_GET['mail'];
+if (empty($user_name) || empty($pass_word) || empty($mail)) {
     die("缺少必要的参数");
 }
 
@@ -36,7 +37,7 @@ if ($id === false) {
 }
 $uname = "用户$id";
 $imgurl = 'https://www.keaitupian.cn/cjpic/frombd/2/253/374108623/3369529135.jpg';
-$sqlInsert = "INSERT INTO user (id, username, password, tximg, uname) VALUES ('$id', '$user_name', '" . $pass_word . "','$imgurl','$uname')";
+$sqlInsert = "INSERT INTO user (id, username, password, tximg, uname,spkcin,qddate,bdmail) VALUES ('$id', '$user_name', '" . $pass_word . "','$imgurl','$uname',0,'2024-01-01','$mail')";
 if ($conn->query($sqlInsert) === TRUE) {
 } else {
     die("注册失败");

@@ -25,65 +25,93 @@ $row2 = $result2->fetch_assoc();
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>详情</title>
     <style>
-        body, html {
-            height: 100%;
-            margin: 0;
-            padding: 0;
-            overflow-x: hidden; 
-            background: linear-gradient(-45deg,#ee7752,#e73c7e,#23a6d5,#23d5ab);
-            color: #fff; 
-            font-family: 'Arial', sans-serif;
-        }
-        .post-container {
-            width: 80%; 
-            max-width: 1200px; 
-            margin: 50px auto 20px; 
-            padding: 40px; 
-            box-sizing: border-box;
-            background: linear-gradient(135deg, #6e45e2 0%, #88d3ce 100%); 
-            border-radius: 10px;
-            overflow: hidden; 
-            display: flex;
-            position: relative;
-            flex-direction: column;
-            min-height: calc(100vh - 120px); 
-        }
-        .post-title {
-            margin: 0 0 20px; 
-            font-size: 2.5em;
-            font-weight: bold;
-            text-align: left;
-        }
-        .post-content {
-            font-size: 1.3em;
-            line-height: 0;
-        }
-        .post-content img {
-            max-width: 100%;  
-    max-height: 100%;
-    height: auto;     
-    width: auto;
-        }
-        .avatar {
-  width: 80px; 
-  height: 80px; 
-  border-radius: 50%;
-  overflow: hidden; 
-  border: 2px solid #fff; 
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1); 
+        
+@import url('https://fonts.googleapis.com/css?family=Roboto+Mono&display=swap');
+
+body, html {
+    font-family: 'Roboto Mono', monospace;
+    background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+    background-size: 400% 400%;
+    animation: gradientBG 15s ease infinite;
+    color: #fff;
 }
+
+@keyframes gradientBG {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+
+.post-container {
+    margin: 70px auto;
+    padding: 50px;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+    text-align: center;
+}
+
+
+.post-title {
+    font-size: 2em;
+    margin-bottom: 30px;
+    letter-spacing: 2px;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+.post-content {
+    font-size: 1em;
+    line-height: 1.6;
+    margin-bottom: 30px;
+    max-width: 800px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+
+.post-content img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 20px auto;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+
 .xhxwn {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.5); 
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.5);
 }
+
+
+.avatar {
+    width: 100px;
+    height: 100px;
+    margin: 0 auto 20px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+}
+
+
 #element-id-233 {
     position: absolute;
-    bottom: 20px; 
-    right: 20px; 
-    background: #333;
-    color: #fff;
-    padding: 10px;
-    border-radius: 5px;
-    cursor: pointer;
+    bottom: 30px;
+    right: 30px;
+    background: rgba(0, 0, 0, 0.5);
+    padding: 15px 20px;
+    border-radius: 10px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+    transition: transform 0.3s ease;
+}
+
+#element-id-233:hover {
+    transform: translateY(-5px);
+}
+
+
+#hiddenInput {
+    display: none;
 }
 
     </style>

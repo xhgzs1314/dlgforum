@@ -1,0 +1,110 @@
+<?php
+require('./other/func.php');
+if (isset($_COOKIE['user_key'])) {
+    require('../cofd/common.php');
+    $userid = $_COOKIE['user_key'];
+    $stmt = $conn->prepare("SELECT * FROM user WHERE id = ?");  
+    $stmt->bind_param("s", $userid); 
+    $stmt->execute();  
+    $result = $stmt->get_result(); 
+    $row = $result->fetch_assoc();
+    $spcoins = $row['spkcin'];
+    $stmt->close();
+}
+echo "<script>sessionStorage.setItem('money', '" . $spcoins . "');</script>";
+$retum = money($spcoins);
+$retum1 = $retum['headf'];
+$retum2 = $retum['cutp'];
+echo "<script>sessionStorage.setItem('moneycut', '" . $retum2 . "');</script>";
+?>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>穗币商城</title>
+<link href="https://fonts.googleapis.com/css?family=Orbitron&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/layui-src/dist/css/layui.css" media="all">
+<link rel="stylesheet" href="./other/spcoins.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.1/css/all.min.css">
+<link href="./other/shop.css" rel="stylesheet">
+</head>
+<style>
+  </style>
+<body>
+<div class="header">
+  <h1>穗币商城</h1>
+  <p>穗币：<span id="money2"><?php echo $spcoins; ?></span></p>
+  <p>致： <span id="money"><?php echo $retum1; ?></span></p>
+</br>
+  <select id="category-select">  
+           <option>请选择商品分类</option>  
+           <?php  
+           $sql = "SELECT * FROM shopspfllist";  
+           $result = $conn->query($sql);  
+           if ($result) {  
+               while ($row = $result->fetch_assoc()) {  
+                   echo '<option value="' . $row['flkey'] . '">' . $row['flm'] . '</option>';  
+               }  
+           } else {  
+               echo "查询失败: " . $conn->error;  
+           }   
+           $conn->close();  
+           ?>  
+       </select>  
+       <button type="button" id="query-button" onclick="searchdd()" title="查询订单">查询订单</button>
+  <div class="stars"></div>
+</div>
+<div class="container">
+</div>
+</body>
+</html>
+<script src="https://cdn.jsdelivr.net/npm/layui-src/dist/layui.all.js"></script> 
+<script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+<script src="./other/shop.js"></script>
+<script>
+  layui.use(['layer'], function(){
+    var layer = layui.layer;
+    layer.load(2); 
+    window.onload = function() {
+        layer.closeAll('loading');
+    };
+});
+function searchdd(){
+  layer.load(2);
+  var container = document.querySelector('.container');
+  var xhr = new XMLHttpRequest();
+  var sessoiduid = sessionStorage.getItem('user');
+      xhr.open('GET', 'getshop2.php?searchid='+sessoiduid, true);
+      xhr.onload = function() {
+        if (this.status == 200) {
+          layer.msg('查询成功', {icon: 1, shade: 0.3})
+          var products = JSON.parse(this.responseText);
+          container.innerHTML = ''; 
+          products.forEach(function(product) {
+            var productCard = document.createElement('div');
+            productCard.className = 'product-card';
+            productCard.innerHTML = `
+              <h2>下单商品：${product.spname}</h2>
+              <p>下发卡密：${product.km}</p>
+              <p class="price">订单号：${product.ddh}</p>
+              <p class="price">联系方式：${product.lxfs}</p>
+            `;
+            container.appendChild(productCard);
+            layer.closeAll('loading');
+          });
+        }else{
+          layer.msg('网络错误，请刷新页面重试', {icon: 0, shade: 0.3});
+          layer.closeAll('loading');
+        }
+      };
+      xhr.send();
+      layer.closeAll('loading');
+}
+
+</script>
+
+ 
+
+
+

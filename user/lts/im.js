@@ -63,7 +63,7 @@ function showMenu(env){
 function add_talking(){
     let sign = prompt("输入对方id");
     if(sign == null || sign == ""){
-        alert('不能为空');
+        layer.msg('ID不能为空');
         return false;
     }    
     fetch('addtalk.php?qqqzid='+sessionStorageUseridd+'&sqzid='+sign, {

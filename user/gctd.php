@@ -21,10 +21,6 @@
 <script>
 function search(){
     var search_content = document.getElementById("search_p").value; 
-    if(search_content === ''){
-        alert("搜索标题不能空");
-        return 0;
-    }
     var query = 'search_p=' + search_content;
     location = 'callsearch.php?' + query;
 }

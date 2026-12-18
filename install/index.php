@@ -65,10 +65,9 @@
 <body>  
     <div class="container">  
         <div class="content">  
-            <img class="logo" src="../ast/photo/logo.png" alt="Logo">  
             <h1>Install</h1>  
             <p>Click the button below to prepare for installation</p>  
-            <button onclick="startInstall()">Start Install</button>  
+            <button onclick="startInstall()">开始安装</button>  
         </div>  
     </div>  
     <script>  

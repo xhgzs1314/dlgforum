@@ -225,6 +225,7 @@ input[type="password"]::placeholder {
 				</ul>
         <li class="nav-item nav-item-has-subnav">
             <li class="nav-item"> <a href="dl.php"><i class="mdi mdi-note-text"></i>公告管理</a> </li>
+            <li class="nav-item"> <a href="./plugin/pay/"><i class="mdi mdi-store"></i>商品管理</a> </li> 
 </li>
 				<li class="nav-item nav-item-has-subnav">
 				

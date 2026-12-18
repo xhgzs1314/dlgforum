@@ -3,7 +3,7 @@ echo "<script>";
 echo "var value = sessionStorage.getItem('user');";
 echo "if (value === null || value === '') {";
 echo "    alert('未登录！');";
-echo "    location = './login.php';";
+echo "    location = './lgreg.php';";
 echo "}";
 echo "</script>";
 require('../admin/xuplwzxy/ccywm.php');
@@ -33,10 +33,7 @@ if($arr[0] == "2"){
   background-color: #1e1e2f; 
 }
 
-.layui-layout-admin {
-  color: #fff; 
-  font-family: 'Roboto', sans-serif; 
-}
+
 
 .layui-header {
   background: linear-gradient(135deg, #0f0c29 0%, #302b63 100%); 
@@ -190,27 +187,29 @@ if($arr[0] == "2"){
 							<ul class="layui-nav layui-nav-tree" lay-filter="test">
 							<dd> <li class="layui-nav-item layui-nav-item">
 							   <a href="gctd.php">首页</a>
-							  </li>	</dd>		 
+							  </li>	</dd>		
 							<li class="layui-nav-item">
-							    <a href="javascript:;">发布帖子</a>
+							    <a href="javascript:;">个人中心</a>
 							    <dl class="layui-nav-child">
-							      <dd><a href="zgsq.php">发布帖子</a></dd>
-							      <dd><a href="forme.php">我的资料</a></dd>
+							      <dd><a href="forme.php">资料修改</a></dd>
+								  <dd><a href="notice.php">消息通知</a></dd>
+								  <dd><a href="sxp.php">个人私信</a></dd>
+								  <dd><a href="daydate.php">个人签到</a></dd>
 							    </dl>
-							  </dl>
-							  </li>
-							  <li class="layui-nav-item">
-							    <dd><a href="notice.php">消息通知</a></dd>
 							  </dl>
 							  </li>
 							  <li class="layui-nav-item">
 							    <dd><a href="lts.php">聊天室</a></dd>
 							  </dl>
 							  </li>
-							  </li>
 							  <li class="layui-nav-item">
-							    <dd><a href="sxp.php">个人私信</a></dd>
+							  <dd><a href="zgsq.php">发布帖子</a></dd>
 							  </dl>
+							  </li> 
+							  <li class="layui-nav-item">
+							  <dd><a href="spcoins.php">论坛商城</a></dd>
+							  </dl>
+							  </li> 
 							  </li>
 							  <li class="layui-nav-item">
 							  <dd>
@@ -260,7 +259,7 @@ layui.use(['element', 'jquery'], function(){
 function logout() {
   sessionStorage.removeItem('user'); 
   alert("您已退出登录")
-  window.location.href = 'login.php'; 
+  window.location.href = 'lgreg.php'; 
 }
 	</script>
 	</body>

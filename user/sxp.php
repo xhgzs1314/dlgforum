@@ -42,6 +42,14 @@
 <script src="./lts/im.js"></script> 
 </body>
 <script>
+  layui.use(['layer'], function(){
+    var layer = layui.layer;
+    layer.load(2); 
+    window.onload = function() {
+        layer.closeAll('loading');
+        layer.msg('加载完毕', {icon: 1, shade: 0.3});
+    };
+});
   function deltalking(){
     var sign = sessionStorage.getItem('ssslyxid'); 
     fetch('deltalk.php?qqqzid='+sessionStorageUseridd+'&sqzid='+sign, {

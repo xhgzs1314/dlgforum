@@ -1,9 +1,15 @@
 CREATE TABLE users (username VARCHAR(255),password VARCHAR(255));  
 INSERT INTO users (username, password) VALUES ('admin', '123456');
-CREATE TABLE user (id VARCHAR(255),username VARCHAR(255),password VARCHAR(255),tximg VARCHAR(200),uname VARCHAR(10));  
-INSERT INTO user (id, username, password,tximg,uname) VALUES ('1675291','user', '123456','https://www.keaitupian.cn/cjpic/frombd/2/253/374108623/3369529135.jpg','一枚小可爱用户');
+CREATE TABLE user (id VARCHAR(255),username VARCHAR(255),password VARCHAR(255),tximg VARCHAR(200),uname VARCHAR(10),spkcin INT,qddate VARCHAR(30),bdmail VARCHAR(25));  
+INSERT INTO user (id, username, password,tximg,uname,spkcin,qddate,bdmail) VALUES ('1675291','user', '123456','https://www.keaitupian.cn/cjpic/frombd/2/253/374108623/3369529135.jpg','一枚小可爱用户',999,'2024-07-05','admin@qq.com');
 CREATE TABLE post (id VARCHAR(255),phead VARCHAR(120),pbody LONGTEXT,zt VARCHAR(1),fromer VARCHAR(400));  
 INSERT INTO post (id, phead, pbody,zt,fromer) VALUES ('02935382','我的故乡', '这是一篇测试帖子','1','1675291');
 CREATE TABLE mail (id VARCHAR(255),title VARCHAR(120),content LONGTEXT,user_for LONGTEXT);  
 INSERT INTO mail (id,title, content, user_for) VALUES ('1000','Agrt-邀请函','Json配置文件在首页就可以找到哦', '0');
 CREATE TABLE messages (id INT AUTO_INCREMENT PRIMARY KEY,home VARCHAR(50),homelink VARCHAR(400),tperson VARCHAR(40));
+CREATE TABLE shop (spname VARCHAR(40),spjs LONGTEXT,spprice INT,spht LONGTEXT,flid VARCHAR(80),spkm VARCHAR(20));
+INSERT INTO shop (spname,spjs, spprice, spht,flid,spkm) VALUES ('改名卡','一张可以改变你的名字的卡',5, 'changename','ltzy','gmk876');
+CREATE TABLE shopspfllist (id INT AUTO_INCREMENT PRIMARY KEY,flm VARCHAR(255),flkey VARCHAR(255));
+INSERT INTO shopspfllist (id, flm, flkey) VALUES ('1','论坛专业','ltzy');
+CREATE TABLE kami (id INT AUTO_INCREMENT PRIMARY KEY,km VARCHAR(255),gs VARCHAR(255));
+CREATE TABLE shopsplist (ddh VARCHAR(255),ddname VARCHAR(60),spkey VARCHAR(255),lxfs VARCHAR(255));

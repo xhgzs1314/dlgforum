@@ -1,8 +1,8 @@
 <?php
 header("Content-type:text/html;charset=utf-8");
 require '../cofd/common.php';
-$user=$_POST['account'];
-$pass=$_POST['password'];
+$user=$_GET['account2'];
+$pass=$_GET['password2'];
 $stmt = $conn->prepare("SELECT * FROM user WHERE username = ? AND password = ?");  
 $stmt->bind_param("ss", $user, $pass); 
 $stmt->execute();  
@@ -18,7 +18,7 @@ if ($result->num_rows > 0) {
     echo "<script>sessionStorage.setItem('sspng', '" . $tximg . "');</script>";
     echo "<script>alert('账号密码正确！登录成功');location='./index.php';</script>";  
 } else {  
-    echo "<script>alert('管理员账号或密码错误!');location='./login.php';</script>";  
+    echo "<script>alert('管理员账号或密码错误!');location='./lgreg.php';</script>";  
 }   
 $stmt->close();  
 $conn->close(); 

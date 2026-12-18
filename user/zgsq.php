@@ -114,9 +114,6 @@ function regzc(){
 }
 </script>
 <script>
-        // ... 脚本内容保持不变 ...
-
-        // 添加一些简单的星星闪烁动画（可选）
         const stars = document.querySelector('.stars');
         const starsCount = 200;
         for(let i = 0; i < starsCount; i++) {
@@ -127,8 +124,6 @@ function regzc(){
             star.style.opacity = Math.random();
             stars.appendChild(star);
         }
-
-        // 添加CSS动画
         const styleSheet = document.createElement('style');
         styleSheet.type = 'text/css';
         styleSheet.innerHTML = `
