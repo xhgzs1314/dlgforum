@@ -1,5 +1,6 @@
 <?php
 require('./other/func.php');
+require('../cofd/safetp.php');
 if (isset($_COOKIE['user_key'])) {
     require('../cofd/common.php');
     $userid = $_COOKIE['user_key'];
@@ -86,13 +87,8 @@ echo "<script>sessionStorage.setItem('moneycut', '" . $retum2 . "');</script>";
     };
 });
 function searchdd(){
-  auth_game.auth_new(1,2)
-    .then(result=>{
-        if(!result){
-            Qmsg.error("人机验证失败，请重试");
-            return false;
-        }else{
-          layer.load(2);
+  function axsio(){
+    layer.load(2);
   var container = document.querySelector('.container');
   var xhr = new XMLHttpRequest();
   var sessoiduid = sessionStorage.getItem('user');
@@ -121,8 +117,20 @@ function searchdd(){
       };
       xhr.send();
       layer.closeAll('loading');
+  }
+  if(Math.random() < 0.5){
+  auth_game.auth_new(1,2)
+    .then(result=>{
+        if(!result){
+            Qmsg.error("人机验证失败，请重试");
+            return false;
+        }else{
+            axsio();
         }
     });
+  }else{
+    axsio();
+  }
 }
 
 </script>

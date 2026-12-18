@@ -10,6 +10,8 @@ require('../admin/xuplwzxy/ccywm.php');
 if($arr[0] == "2"){
 	echo "<script>alert('网站维护中'); window.location.href = '/wh.php';</script>";
 }
+require('safe.php');
+require($_SERVER['DOCUMENT_ROOT'].'/setting.php');
 ?>
 <!DOCTYPE html>
 <html>
@@ -229,7 +231,7 @@ if($arr[0] == "2"){
 
 		<div class="layui-footer">
 			<p>
-				<span>© 2025-<label class="thisYear">Agrt-创新·热爱</label> </span>
+				<span>© 2025-<label class="thisYear"><?php echo $version_array['version'];?></label> </span>
 				
 				
 				</a>
@@ -243,6 +245,7 @@ if($arr[0] == "2"){
 	<script type="text/javascript" src="/ast/layui/layui.js"></script>
 	<script type="text/javascript" src="/ast/js/puo.js"></script>
 	<script type="text/javascript" src="/ast/js/coldb.js"></script>
+	<script src="/ast/fiopl.js"></script>
 	<script>
 layui.use(['element', 'jquery'], function(){  
   var element = layui.element;  
@@ -250,9 +253,11 @@ layui.use(['element', 'jquery'], function(){
   $('.layui-nav-tree dd a').on('click', function(e){  
     e.preventDefault();   
     var href = $(this).attr('href'); 
-    if (href) {  
-      $('#right').attr('src', href); 
-    }  
+	if(href){
+		if(href !== 'gctd.php') {
+			$('#right').attr('src', href); 
+		}
+	}
   });  
   element.init();  
 });

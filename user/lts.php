@@ -1,4 +1,5 @@
 <?php
+require('../cofd/safetp.php');
 $jsonString = file_get_contents('../api/config.json');
 $configData = json_decode($jsonString, true);
 ?>

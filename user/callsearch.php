@@ -107,7 +107,7 @@ if ($result->num_rows > 0) {
         $postTitle = $row['phead'];
         $previewContent = mb_substr($row['pbody'], 0, 30) . '......';
         if($row['zt'] == '1'){
-            echo '<a href="gctdxq.php?id=' . $postId . '" class="post-container" style="text-decoration: none; display: block;">';
+            echo '<a onclick="man_givenew2(\'' . $postId . '\', \'' . $search . '\');" class="post-container" style="text-decoration: none; display: block;">';
             echo '<div class="post-content">'; 
             echo '<h3 class="post-title">' . htmlspecialchars($postTitle) . '</h3>';
             echo '<p>' . htmlspecialchars($previewContent) . '</p>';

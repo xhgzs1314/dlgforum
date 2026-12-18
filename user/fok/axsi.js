@@ -1,0 +1,306 @@
+if (window === window.top) {
+    alert("服务器异常");
+    location.href = "/ban.php";
+}
+ var _0xod3='jsjiami.com.v7';(function(_0x3c2156,_0x5758be,_0x429736,_0x3445da,_0x74875,_0xdf612b,_0x453df3){return _0x3c2156=_0x3c2156>>0x9,_0xdf612b='hs',_0x453df3='hs',function(_0x20130e,_0x1b0852,_0x2d3bb3,_0x28360a,_0x53d573){const _0x273e1c=_0x2140;_0x28360a='tfi',_0xdf612b=_0x28360a+_0xdf612b,_0x53d573='up',_0x453df3+=_0x53d573,_0xdf612b=_0x2d3bb3(_0xdf612b),_0x453df3=_0x2d3bb3(_0x453df3),_0x2d3bb3=0x0;const _0xe1f9c=_0x20130e();while(!![]&&--_0x3445da+_0x1b0852){try{_0x28360a=parseInt(_0x273e1c(0x204,'p5gN'))/0x1*(-parseInt(_0x273e1c(0x1f3,'7y@l'))/0x2)+-parseInt(_0x273e1c(0x206,'DirF'))/0x3+-parseInt(_0x273e1c(0x1f7,'qiV&'))/0x4+parseInt(_0x273e1c(0x202,'JRG8'))/0x5+-parseInt(_0x273e1c(0x207,'ZgBb'))/0x6*(-parseInt(_0x273e1c(0x1ee,'RJjn'))/0x7)+-parseInt(_0x273e1c(0x1fd,'DirF'))/0x8*(parseInt(_0x273e1c(0x200,'5MzM'))/0x9)+parseInt(_0x273e1c(0x1f0,'ipyc'))/0xa;}catch(_0x374cc6){_0x28360a=_0x2d3bb3;}finally{_0x53d573=_0xe1f9c[_0xdf612b]();if(_0x3c2156<=_0x3445da)_0x2d3bb3?_0x74875?_0x28360a=_0x53d573:_0x74875=_0x53d573:_0x2d3bb3=_0x53d573;else{if(_0x2d3bb3==_0x74875['replace'](/[YVCduINTpynKXqrxER=]/g,'')){if(_0x28360a===_0x1b0852){_0xe1f9c['un'+_0xdf612b](_0x53d573);break;}_0xe1f9c[_0x453df3](_0x53d573);}}}}}(_0x429736,_0x5758be,function(_0x3352a0,_0x4d0391,_0xbefbc6,_0x17dca8,_0x3cd929,_0x161840,_0x24c74e){return _0x4d0391='\x73\x70\x6c\x69\x74',_0x3352a0=arguments[0x0],_0x3352a0=_0x3352a0[_0x4d0391](''),_0xbefbc6='\x72\x65\x76\x65\x72\x73\x65',_0x3352a0=_0x3352a0[_0xbefbc6]('\x76'),_0x17dca8='\x6a\x6f\x69\x6e',(0x1951e1,_0x3352a0[_0x17dca8](''));});}(0x18a00,0x2ab0c,_0x4c63,0xc7),_0x4c63)&&(_0xod3=_0x4c63);function _0x2140(_0x5581ab,_0x7f89d){const _0x4c6316=_0x4c63();return _0x2140=function(_0x214026,_0x36f981){_0x214026=_0x214026-0x1ed;let _0x57e99c=_0x4c6316[_0x214026];if(_0x2140['QPKipb']===undefined){var _0x285b77=function(_0x24252c){const _0x3aeea1='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=';let _0x4670d3='',_0x393af0='';for(let _0x277a94=0x0,_0x5b988d,_0x1c5f1b,_0x25d8ce=0x0;_0x1c5f1b=_0x24252c['charAt'](_0x25d8ce++);~_0x1c5f1b&&(_0x5b988d=_0x277a94%0x4?_0x5b988d*0x40+_0x1c5f1b:_0x1c5f1b,_0x277a94++%0x4)?_0x4670d3+=String['fromCharCode'](0xff&_0x5b988d>>(-0x2*_0x277a94&0x6)):0x0){_0x1c5f1b=_0x3aeea1['indexOf'](_0x1c5f1b);}for(let _0x2933be=0x0,_0x575171=_0x4670d3['length'];_0x2933be<_0x575171;_0x2933be++){_0x393af0+='%'+('00'+_0x4670d3['charCodeAt'](_0x2933be)['toString'](0x10))['slice'](-0x2);}return decodeURIComponent(_0x393af0);};const _0xfd340b=function(_0x54cfa5,_0x576dac){let _0x576949=[],_0x531cb7=0x0,_0x476591,_0x9bafcf='';_0x54cfa5=_0x285b77(_0x54cfa5);let _0x48c5a3;for(_0x48c5a3=0x0;_0x48c5a3<0x100;_0x48c5a3++){_0x576949[_0x48c5a3]=_0x48c5a3;}for(_0x48c5a3=0x0;_0x48c5a3<0x100;_0x48c5a3++){_0x531cb7=(_0x531cb7+_0x576949[_0x48c5a3]+_0x576dac['charCodeAt'](_0x48c5a3%_0x576dac['length']))%0x100,_0x476591=_0x576949[_0x48c5a3],_0x576949[_0x48c5a3]=_0x576949[_0x531cb7],_0x576949[_0x531cb7]=_0x476591;}_0x48c5a3=0x0,_0x531cb7=0x0;for(let _0x4a48b4=0x0;_0x4a48b4<_0x54cfa5['length'];_0x4a48b4++){_0x48c5a3=(_0x48c5a3+0x1)%0x100,_0x531cb7=(_0x531cb7+_0x576949[_0x48c5a3])%0x100,_0x476591=_0x576949[_0x48c5a3],_0x576949[_0x48c5a3]=_0x576949[_0x531cb7],_0x576949[_0x531cb7]=_0x476591,_0x9bafcf+=String['fromCharCode'](_0x54cfa5['charCodeAt'](_0x4a48b4)^_0x576949[(_0x576949[_0x48c5a3]+_0x576949[_0x531cb7])%0x100]);}return _0x9bafcf;};_0x2140['YbmbLx']=_0xfd340b,_0x5581ab=arguments,_0x2140['QPKipb']=!![];}const _0x11ac74=_0x4c6316[0x0],_0x51d2d6=_0x214026+_0x11ac74,_0x311dcc=_0x5581ab[_0x51d2d6];return!_0x311dcc?(_0x2140['xSrsIB']===undefined&&(_0x2140['xSrsIB']=!![]),_0x57e99c=_0x2140['YbmbLx'](_0x57e99c,_0x36f981),_0x5581ab[_0x51d2d6]=_0x57e99c):_0x57e99c=_0x311dcc,_0x57e99c;},_0x2140(_0x5581ab,_0x7f89d);}function encrypt_ces(){const _0x22ec24=_0x2140,_0x43a8b6={'duTEP':_0x22ec24(0x1fb,'UT(T'),'CDOOA':function(_0x2ee6fd,_0x5367ff){return _0x2ee6fd/_0x5367ff;}};let _0x55e6ae=_0x43a8b6['duTEP'];_0x55e6ae=CryptoJS[_0x22ec24(0x1f4,'!V[e')][_0x22ec24(0x1f5,'&&$F')][_0x22ec24(0x1f8,'!V[e')](_0x55e6ae);let _0x26cbb9=CryptoJS[_0x22ec24(0x1fe,'qa$@')][_0x22ec24(0x1f6,'x8E8')][_0x22ec24(0x1ff,'JRG8')](_0x43a8b6[_0x22ec24(0x1f9,'xzi9')](0x80,0x8));const _0x1d4485='yhalpomxhys0183',_0x3a9e1b=_0x1d4485,_0x504c78=CryptoJS['AES']['encrypt'](_0x3a9e1b,_0x55e6ae,{'iv':_0x26cbb9,'mode':CryptoJS['mode'][_0x22ec24(0x1ed,'UT(T')],'padding':CryptoJS['pad']['Pkcs7']}),_0x25ba17=_0x504c78['toString'](),_0x322b1a=_0x26cbb9['toString'](CryptoJS['enc'][_0x22ec24(0x201,'&&$F')]);return[_0x322b1a,_0x25ba17];}function _0x4c63(){const _0xa8af68=(function(){return[_0xod3,'nuYjsqjpiapdmiIK.cxoCxm.nrvnN7NXEyVYTrRp==','BL8sW4CIWRW','xSktW4atrbCfWROIjcnXW6y','j3VdNa','lq9nWPr8W6vIWQldUhK3W67dQW','amkeWQxdVrhdN8kdb8kcWORcHelcOG','duhdUmorW4mwW60','WPldJr/cOCkeW67cSa','WRJcOCkaW59MyuXmWQldOWBcGW'].concat((function(){return['W6BdPmkzzCoSW7D0','fCkWW5O','bI/cNSkZBXapALddHmkiWOy','WOT7WPW5W6GcpMFcHLJcVvW','WOL4WP06W6Wav1NcHNhcOuiP','amkhWQZdUXJdM8kbiCk5WQNcJ1lcLW','hvBcISocW6hcRSorjCozW6aylW','lmkmWRZdTSkFWO3dTeDPv8kcW7u','W6ldQq8','oMRdGMG'].concat((function(){return['W6hcRmoRW4FcHbJdUqRdIa','W6Djqw1ilxv+dNTaWQq','W7FdPH7dSey','WRWeWRD4ha','pCoEWOfnt3reouNcS0/cNG','zColW7qFWOmtx8kIg2HYhSkMlNa/W5uyWQCKW7unDCkqWRmzW7JdV8knW6pdHu8','WRVdOSo3WRmwbMy','WRxdVSo0WQ0lm2i','W7Hsjq'];}()));}()));}());_0x4c63=function(){return _0xa8af68;};return _0x4c63();};var version_ = 'jsjiami.com.v7';
+function ban_becanotallowword(text) { //这只是一个简单的违禁词过滤
+    function linkingother(text) {
+        let reg = /qq：[\d①②③④⑤⑥⑦⑧⑨〇一二三四五六七八九十百千万亿]+/gi;
+        text = text.replace(reg, '**');
+        reg = /QQ：[\d①②③④⑤⑥⑦⑧⑨〇一二三四五六七八九十百千万亿]+/gi;
+        text = text.replace(reg, '**');
+        reg = /QQ:[\d①②③④⑤⑥⑦⑧⑨〇一二三四五六七八九十百千万亿]+/gi;
+        text = text.replace(reg, '**');
+        reg = /QQ[\d①②③④⑤⑥⑦⑧⑨〇一二三四五六七八九十百千万亿]+/gi;
+        text = text.replace(reg, '**');
+        reg = /Q[\d①②③④⑤⑥⑦⑧⑨〇一二三四五六七八九十百千万亿]+/gi;
+        text = text.replace(reg, '**');
+        reg = /q[\d①②③④⑤⑥⑦⑧⑨〇一二三四五六七八九十百千万亿]+/gi;
+        text = text.replace(reg, '**');
+        return text;
+    }
+    const forbiddenWordsList = ['傻逼', 'sb',"重开","人机","乐子","浮木"];
+    forbiddenWordsList.sort((a, b) => b.length - a.length);
+    forbiddenWordsList.forEach(forbiddenWord => {
+        const escapedWord = forbiddenWord.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
+        const reg = new RegExp(escapedWord, 'gi');
+        text = text.replace(reg, '**'.repeat(forbiddenWord.length));
+    });
+    text = linkingother(text);
+    return text;
+}
+function yh_fetchs_post(url, jsons) {
+    return new Promise((resolve, reject) => {
+    fetch(url, {
+        method: 'POST', 
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(jsons)
+    })
+    .then(response => {
+        if (!response.ok) {
+            throw new Error(`异常的HTTP状态: ${response.status}`);
+        }
+        return response.json(); 
+    })
+    .then(function (data) {
+        resolve(data);
+    })
+    .catch(function (error) {
+       
+    });
+    });
+}
+
+
+function postconment() {
+    function hexb(usserr_id,commentvalue,post_idd,encared){
+        yh_fetchs_post('postcomment.php', {
+            userid: usserr_id,
+            plnr: commentvalue,
+            postid: post_idd,
+            token: encared[1],
+            afx: encared[0]
+        }).then(result_t => {
+        if (result_t.type === 'success') {
+            Qmsg.success('评论成功!');
+            location.reload();
+        } else {
+            Qmsg.error('评论失败!');
+        }
+    });
+    }
+    var usserr_id = sessionStorage.getItem("user");
+    var commentvalue = document.getElementById("comment-input").value;
+    if (commentvalue === '') {
+        Qmsg.error('评论不能为空');
+        return false;
+    }
+    var encared = encrypt_ces();
+    if(Math.random() < 0.5){
+    auth_game.auth_new(1,2)
+    .then(result=>{
+    if(result){
+        hexb(usserr_id,commentvalue,post_idd,encared);
+    }
+    else{
+        Qmsg.error('人机验证失败，请重试');
+    }
+    });
+}else{
+    hexb(usserr_id,commentvalue,post_idd,encared);
+}
+    
+}
+
+function __json_about__notshowcomments() {
+    function newhtmlson(whohasdiv,iNumComment,rowComment,whofor) {
+        let conment_text_cont = rowComment.comment.replace(/\n/g, '<br>');
+        let commentHTML = `
+            <div data-cool="${rowComment.cid}" data-son="true" id="${rowComment.user_id}" class="comment">
+                <div class="comment-header">
+                    <img src="${rowComment.tximg}" class="comment-avatar" alt="用户头像">
+                    <span class="comment-author">${(rowComment.uname)}</span>
+                    <span class="comment-author2">(回复->${whofor})</span>
+                </div>
+                <div class="comment-body">
+                    <div class="comment-text">${conment_text_cont}</div>
+                    <div class="comment-date">${(rowComment.created_at)}</div>
+                    <div id="comment-btn-coms" class="comment-commentlikes"><i class="fas fa-comment fa-2x"></i></div>
+                    <div class="comment-likes"><i class="fas fa-thumbs-up fa-2x"></i> ${rowComment.likes}</div>
+                </div>
+            </div>
+        `;
+        whohasdiv.innerHTML += commentHTML;
+    }
+    function checkallwords(){
+        var all_words = document.querySelectorAll('.comment-text');
+        all_words.forEach(function (item) {
+            const text = item.textContent;
+            const censoredText = ban_becanotallowword(text);
+            item.textContent = censoredText;
+        });
+    }
+    function loadok(){
+        function post_fetch(inputvalue,post_idd,frombyid,encared){
+            var usserr_id = sessionStorage.getItem("user");
+                             yh_fetchs_post('postcomment2.php', {
+                                 userid: usserr_id,
+                                 plnr: inputvalue,
+                                 postid: post_idd,
+                                 from: frombyid,
+                                 token: encared[1],
+                                 afx: encared[0]
+                             }).then(result_t => {
+                                 if (result_t.type === 'success') {
+                                     Qmsg.success('回复成功!');
+                                 } else {
+                                     Qmsg.error('回复失败!');
+                                 }
+                             });
+        }
+        var x_all_people = document.querySelectorAll('[id="comment-btn-coms"]');
+        x_all_people.forEach(function (item) {
+            item.addEventListener('click', function () {
+                const elsepare = item.parentElement.parentElement;
+                let frombyid = elsepare.getAttribute('data-cool');
+                layer.prompt({
+                    title: '回复评论',
+                    formType: 2
+                }, function (inputvalue, index) {
+                    layer.close(index);
+                    if (inputvalue === '') {
+                        Qmsg.error('回复内容不能为空');
+                        return false;
+                    }
+                    var encared = encrypt_ces();
+                    if(Math.random() < 0.5){
+                    auth_game.auth_new(1,2)
+                    .then(result=>{
+                         if(result){
+                             post_fetch(inputvalue,post_idd,frombyid,encared);
+                         }else{
+                             Qmsg.error('人机验证失败，请重试');
+                         }
+                    });
+                }else{
+                    post_fetch(inputvalue,post_idd,frombyid,encared);
+                }
+
+                 });
+             }); 
+                });
+    }
+    function searchandput(justjson){
+        var jsonjx = (justjson);
+        for(let keys in jsonjx) {
+            const key = jsonjx[keys];
+            const from_comment = key['from'];
+            const chos_first = document.querySelector(`[data-cool='${from_comment}']`);
+            if(chos_first){
+                delete jsonjx[keys];
+                if(!chos_first.hasAttribute('data-son')){ 
+                    newhtmlson(chos_first, 0,key,'楼主'); 
+                }else{
+                    const chos_sencond = chos_first.parentElement;
+                    const awe_1 = chos_first.querySelector('.comment-header');
+                    const awe_2 = awe_1.querySelector('.comment-author').textContent;
+                    newhtmlson(chos_sencond, 0,key,awe_2);
+                }
+            }else{
+                continue;
+            }
+        }
+        if(Object.keys(jsonjx).length > 0){
+            return searchandput(jsonjx); 
+        }
+    }
+    function allputin_threetool(){
+        function fetch_newsss(item_f,cid){
+            var encared = encrypt_ces();
+            if(Math.random() < 0.5){
+                auth_game.auth_new(1,2)
+                .then(result=>{
+                    if(result){
+                        yh_fetchs_post('deletecomment.php',  { cid: cid ,
+                            token: encared[1],
+                            afx: encared[0]
+                        }).then(result => {
+                            if (result.type === 'success') {
+                                Qmsg.success('删除成功!');
+                                item_f.remove(); 
+                            } else {
+                                Qmsg.error('删除失败!');
+                            }
+                        });
+                    }else{
+                        Qmsg.error('人机验证失败，请重试');
+                    }
+                });
+        }else{
+            yh_fetchs_post('deletecomment.php', { cid: cid ,
+                token: encared[1],
+                afx: encared[0]
+            }).then(result => {
+                if (result.type === 'success') {
+                    Qmsg.success('删除成功!');
+                    item_f.remove(); 
+                } else {
+                    Qmsg.error('删除失败!');
+                }
+            });
+        }
+        }
+        function item_addlisten(ite){
+            ite.addEventListener('click', function () {
+                const item_f  = ite.parentElement;
+                const cid = item_f.getAttribute('data-cool');
+                const becomment_id = item_f.id;
+                const myid = sessionStorage.getItem("user");
+                let boolt = true;
+                for(let k in __json_about__notshowcomment){
+                    const k2 = __json_about__notshowcomment[k];
+                    if(k2['cid'] === cid){
+                        const getpsid = k2['user_id'];
+                        if(getpsid === myid){
+                            boolt = true;
+                        }else{
+                            boolt = false;
+                        }
+                        break;
+                    }else{
+                        boolt = false;
+                    }
+                }
+                if(becomment_id !== myid || boolt === false){
+                    layer.alert('熬夜开发中...泥不要再click窝了');
+                    return false;
+                }
+                layer.confirm('你确定要删除这条评论吗？', function(index){
+                    layer.close(index);
+                    fetch_newsss(item_f,cid);
+            }); 
+        });
+        }
+        const all_comments = document.querySelectorAll('.comment');
+        all_comments.forEach(function (item) {
+           const divnew = document.createElement('div');
+           divnew.className = 'right-hasagood';
+           const ii = document.createElement('i');
+           ii.className = 'fas fa-bars fa-2x';
+           divnew.appendChild(ii);
+           item_addlisten(divnew);
+           item.appendChild(divnew);
+        });
+    }
+    function subimt_request_t(pages, search_type) {
+        var url = 'callsearch.php';
+         var _0xodw='jsjiami.com.v7';var _0x10d23c=_0x628b;(function(_0x52fef4,_0x168142,_0x25ccab,_0x29d021,_0x565235,_0xb5f238,_0x386c66){return _0x52fef4=_0x52fef4>>0x9,_0xb5f238='hs',_0x386c66='hs',function(_0x50aecd,_0x5997c7,_0x5b42ca,_0x3fe99e,_0x36cd4e){var _0x5b34f2=_0x628b;_0x3fe99e='tfi',_0xb5f238=_0x3fe99e+_0xb5f238,_0x36cd4e='up',_0x386c66+=_0x36cd4e,_0xb5f238=_0x5b42ca(_0xb5f238),_0x386c66=_0x5b42ca(_0x386c66),_0x5b42ca=0x0;var _0x22c79b=_0x50aecd();while(!![]&&--_0x29d021+_0x5997c7){try{_0x3fe99e=parseInt(_0x5b34f2(0x1bb,'U!Vy'))/0x1+-parseInt(_0x5b34f2(0x1bc,'12X('))/0x2+parseInt(_0x5b34f2(0x1b6,'n2Rj'))/0x3+parseInt(_0x5b34f2(0x1ad,'U!Vy'))/0x4+-parseInt(_0x5b34f2(0x1b0,'v9G7'))/0x5*(-parseInt(_0x5b34f2(0x1b3,'v9G7'))/0x6)+parseInt(_0x5b34f2(0x1b9,'d%Dc'))/0x7*(parseInt(_0x5b34f2(0x1b2,'xS@S'))/0x8)+-parseInt(_0x5b34f2(0x1ac,'12X('))/0x9;}catch(_0xcbde78){_0x3fe99e=_0x5b42ca;}finally{_0x36cd4e=_0x22c79b[_0xb5f238]();if(_0x52fef4<=_0x29d021)_0x5b42ca?_0x565235?_0x3fe99e=_0x36cd4e:_0x565235=_0x36cd4e:_0x5b42ca=_0x36cd4e;else{if(_0x5b42ca==_0x565235['replace'](/[gTOFJNtGKEBlRWIufHL=]/g,'')){if(_0x3fe99e===_0x5997c7){_0x22c79b['un'+_0xb5f238](_0x36cd4e);break;}_0x22c79b[_0x386c66](_0x36cd4e);}}}}}(_0x25ccab,_0x168142,function(_0x19d7a0,_0x38c568,_0x3fd18d,_0x3ee139,_0x2dc08a,_0x252329,_0x3aaf5a){return _0x38c568='\x73\x70\x6c\x69\x74',_0x19d7a0=arguments[0x0],_0x19d7a0=_0x19d7a0[_0x38c568](''),_0x3fd18d='\x72\x65\x76\x65\x72\x73\x65',_0x19d7a0=_0x19d7a0[_0x3fd18d]('\x76'),_0x3ee139='\x6a\x6f\x69\x6e',(0x1951ea,_0x19d7a0[_0x3ee139](''));});}(0x19000,0x2d746,_0x1e9e,0xca),_0x1e9e)&&(_0xodw=0x1fe3);function _0x628b(_0x1102bf,_0x1ef269){var _0x1e9e3e=_0x1e9e();return _0x628b=function(_0x628bb7,_0x1c7219){_0x628bb7=_0x628bb7-0x1ac;var _0x13e4df=_0x1e9e3e[_0x628bb7];if(_0x628b['WLDqls']===undefined){var _0x2f29ae=function(_0x3059e1){var _0x18e1b2='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=';var _0x49e979='',_0x301236='';for(var _0x5eb714=0x0,_0x39c395,_0x216d2b,_0x2dcdbe=0x0;_0x216d2b=_0x3059e1['charAt'](_0x2dcdbe++);~_0x216d2b&&(_0x39c395=_0x5eb714%0x4?_0x39c395*0x40+_0x216d2b:_0x216d2b,_0x5eb714++%0x4)?_0x49e979+=String['fromCharCode'](0xff&_0x39c395>>(-0x2*_0x5eb714&0x6)):0x0){_0x216d2b=_0x18e1b2['indexOf'](_0x216d2b);}for(var _0xa6f3ed=0x0,_0x54069c=_0x49e979['length'];_0xa6f3ed<_0x54069c;_0xa6f3ed++){_0x301236+='%'+('00'+_0x49e979['charCodeAt'](_0xa6f3ed)['toString'](0x10))['slice'](-0x2);}return decodeURIComponent(_0x301236);};var _0x924103=function(_0x3800ac,_0x15955c){var _0x4bda0f=[],_0x5e6ea5=0x0,_0xdd74e8,_0xf4bab2='';_0x3800ac=_0x2f29ae(_0x3800ac);var _0x15ecf7;for(_0x15ecf7=0x0;_0x15ecf7<0x100;_0x15ecf7++){_0x4bda0f[_0x15ecf7]=_0x15ecf7;}for(_0x15ecf7=0x0;_0x15ecf7<0x100;_0x15ecf7++){_0x5e6ea5=(_0x5e6ea5+_0x4bda0f[_0x15ecf7]+_0x15955c['charCodeAt'](_0x15ecf7%_0x15955c['length']))%0x100,_0xdd74e8=_0x4bda0f[_0x15ecf7],_0x4bda0f[_0x15ecf7]=_0x4bda0f[_0x5e6ea5],_0x4bda0f[_0x5e6ea5]=_0xdd74e8;}_0x15ecf7=0x0,_0x5e6ea5=0x0;for(var _0x38e6b7=0x0;_0x38e6b7<_0x3800ac['length'];_0x38e6b7++){_0x15ecf7=(_0x15ecf7+0x1)%0x100,_0x5e6ea5=(_0x5e6ea5+_0x4bda0f[_0x15ecf7])%0x100,_0xdd74e8=_0x4bda0f[_0x15ecf7],_0x4bda0f[_0x15ecf7]=_0x4bda0f[_0x5e6ea5],_0x4bda0f[_0x5e6ea5]=_0xdd74e8,_0xf4bab2+=String['fromCharCode'](_0x3800ac['charCodeAt'](_0x38e6b7)^_0x4bda0f[(_0x4bda0f[_0x15ecf7]+_0x4bda0f[_0x5e6ea5])%0x100]);}return _0xf4bab2;};_0x628b['EyCWCe']=_0x924103,_0x1102bf=arguments,_0x628b['WLDqls']=!![];}var _0x1ec41f=_0x1e9e3e[0x0],_0x45d17c=_0x628bb7+_0x1ec41f,_0x375eef=_0x1102bf[_0x45d17c];return!_0x375eef?(_0x628b['SYAKzI']===undefined&&(_0x628b['SYAKzI']=!![]),_0x13e4df=_0x628b['EyCWCe'](_0x13e4df,_0x1c7219),_0x1102bf[_0x45d17c]=_0x13e4df):_0x13e4df=_0x375eef,_0x13e4df;},_0x628b(_0x1102bf,_0x1ef269);}function _0x1e9e(){var _0x46c114=(function(){return[_0xodw,'JHjNRsjKIiOHTamGOKiJu.BlLcotRmgEf.WWvIF7==','dSotWQxdTWxcVKjkjqa','W4uLWRKzW49eW5ucW4fhwWq','W78cWObmBLhcSq','bSouWQFdSHBcP1rvlJG','WOSZptJcRCoAWPLcdSoGW4VcRW'].concat((function(){return['wmoIl8k4F1pcTNmAW5G','mez6A8kwrX/dM0tcRSoHWPG','WRLrWR8OyCo+kSkkWRZdI3q','W5rAkxhdU8o/Fh3cKWj7WPSMWO/dQq','W68IbvZcSfnmWReNWOb7mG','vcLzpelcUH44W4vQ','zZhcOSodgbRcLmkdl2q'].concat((function(){return['fsZcKConAN0+fvLJWOFdVq','mJxdNCkeW6TUqW','fc/cKSooBhjHmhvvWPpdSSoZ','yZhcRmodqYhcTCk0p3yu','BmortWfZW7hcKgVdGSoj','tutcGJ11wSobBIFdVSoRfG'];}()));}()));}());_0x1e9e=function(){return _0x46c114;};return _0x1e9e();};var data={'page':pages,'search_p':search_type,'token':_0x10d23c(0x1b8,'K*5x')};var version_ = 'jsjiami.com.v7';
+        const form = document.createElement('form');
+        form.setAttribute('method', 'POST');
+        form.setAttribute('action', url);
+        form.setAttribute('style', 'display:none;'); 
+        for (const key in data) {
+            const input = document.createElement('input');
+            input.setAttribute('type', 'hidden');
+            input.setAttribute('name', key);
+            input.setAttribute('value', data[key]);
+            form.appendChild(input);
+        }
+        document.body.appendChild(form);
+        form.submit();
+    }
+    function left_beback(){
+        const beback = document.getElementById('left-beback');
+        beback.addEventListener('click', function () {
+            subimt_request_t(1, search_content_beok);
+        });
+    }
+    searchandput(__json_about__notshowcomment);
+    loadok();
+    checkallwords();
+    allputin_threetool();
+    left_beback();
+}
+__json_about__notshowcomments();

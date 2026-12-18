@@ -142,27 +142,33 @@ function pay_ok(htcs){
 }
 function change_name(){
   var userid = sessionStorage.getItem('user');
-  let signn = prompt("输入你要改的新名字","一次通过不然你需要重新购买一次改名卡");
-    if(signn == null || signn == ""){
-        layer.msg('新名字不能为空');
+  layer.prompt({
+    title: '更改名字',
+    formType: 2
+}, function (signn, index) {
+    if (signn === '') {
+        Qmsg.error('新的名字不能为空');
         return false;
-    }    
+    }
+    layer.close(index);
     fetch('changename.php?newname='+signn+'&userid='+userid, {
-        method: 'GET',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      }).then(response => {
-        if (response.ok) {
-            sessionStorage.setItem('user_nm', signn);
-            layer.msg('名字更改成功，请刷新页面查看', {icon: 1, shade: 0.3});
-        } else {
-            throw new Error('网络响应错误，状态码：' + response.status);
-        }
-    })
-    .catch(error => {
-        if (error.message.includes('400')) {
-            layer.msg('名字更改失败，请联系管理员');
-        } else {
-            layer.msg('请求失败：' + error.message);
-        }
-    });
+      method: 'GET',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    }).then(response => {
+      if (response.ok) {
+          sessionStorage.setItem('user_nm', signn);
+          layer.msg('名字更改成功，请刷新页面查看', {icon: 1, shade: 0.3});
+      } else {
+          throw new Error('网络响应错误，状态码：' + response.status);
+      }
+  })
+  .catch(error => {
+      if (error.message.includes('400')) {
+          layer.msg('名字更改失败，请联系管理员');
+      } else {
+          layer.msg('请求失败：' + error.message);
+      }
+  });
+  });
+    
 }

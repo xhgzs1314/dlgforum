@@ -1,3 +1,6 @@
+<?php
+require('../cofd/safetp.php');
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -40,18 +43,26 @@
 }
 function search(){
     var search_content = document.getElementById("search_p").value; 
-    if(search_content == '' || search_content.length < 1) return alert('请输入搜索内容');
-    auth_game.auth_new(1,2)
-    .then(result=>{
-    if(result){
-        subimt_request('callsearch.php', { search_p: search_content,token:"yhalpomxhys0183" });
+    if(search_content == '' || search_content.length < 1) return Qmsg.error('请输入搜索内容');
+        if(Math.random() < 0.5){
+            auth_game.auth_new(1,2)
+            .then(result=>{
+            if(result){
+                subimt_request('callsearch.php', { search_p: search_content,token:"yhalpomxhys0183" });
+            }       
+            else{
+                Qmsg.error('人机验证失败')
+            }
+            })
+        }else{
+            subimt_request('callsearch.php', { search_p: search_content,token:"yhalpomxhys0183" });
     }
-    else{
-        Qmsg.error('人机验证失败')
-    }
-
-    })
-    subimt_request('callsearch.php', { search_p: search_content,token:"yhalpomxhys0183" });
 }
 </script>
 </html>
+<script>
+    if (window === window.top) {
+        alert("服务器异常");
+        location.href = "/ban.php";
+    }
+</script>

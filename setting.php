@@ -13,3 +13,7 @@ $setting_dexs_array = array(
     'admin' => '熙鹤啊', //管理员
     'call' => '1466416773@qq.com', //管理员联系方式
 );
+
+$version_array = array(
+    'version'=>'Beta-RE 1.45.2' //基础版本信息;一般不会更改;勿动
+);
