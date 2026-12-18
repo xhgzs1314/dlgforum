@@ -593,15 +593,15 @@ if(floor((int)$nowspkcin / 1000) < (int)$gogfu_level){
     <div class="gradient-bg"></div>
     
     <div class="top-bar">
-        <div id="left-beback"><i class="fas fa-arrow-left fa-2x"></i></div>
-        <span class="page-title-bar"><?php echo $mg_neuo_name;?>/<?php echo $title;?></span>
-        <div class="menu-button"><i class="fas fa-bars fa-2x"></i></div>
+        <div style="color:#333" id="left-beback"><i class="fas fa-arrow-left fa-2x"></i></div>
+        <span style="color:#333" class="page-title-bar"><?php echo $mg_neuo_name;?>/<?php echo $title;?></span>
+        <div style="color: #333;" class="menu-button"><i class="fas fa-bars fa-2x"></i></div>
     </div>
     
     <div class="post-container">
         <div class="author-info">
             <a href="javascript:void(0);">  
-                <img src="<?php echo $row2['tximg']; ?>" id="avatar-img-clickme" class="avatar">  
+                <img onerror="this.src='https://cdn-icons-png.flaticon.com/512/3135/3135715.png'" src="<?php echo $row2['tximg']; ?>" id="avatar-img-clickme" class="avatar">  
             </a>
             <div class="author-details">
                 <div class="author-name"><?php echo $row2['uname']; ?></div>

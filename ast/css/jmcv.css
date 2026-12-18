@@ -172,6 +172,7 @@ hr{-moz-box-shadow: 0 1px 0 #fff; -webkit-box-shadow: 0 1px 0 #fff;box-shadow: 0
 	.layui-layout-admin .layui-footer{left: 210px;}
 }
 
+
 /*当屏幕足够宽时，改变框架左侧的宽度*/
 @media screen and (min-width: 1366px){		
 	.layui-layout-admin .layui-logo,

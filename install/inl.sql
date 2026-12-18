@@ -11,7 +11,7 @@
  Target Server Version : 50726
  File Encoding         : 65001
 
- Date: 27/09/2025 20:06:39
+ Date: 05/06/2026 18:14:25
 */
 
 SET NAMES utf8mb4;
@@ -211,13 +211,14 @@ CREATE TABLE `user`  (
   `spkcin` int(11) NULL DEFAULT NULL,
   `qddate` varchar(30) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
   `bdmail` varchar(25) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL,
-  `bars` text CHARACTER SET utf8 COLLATE utf8_general_ci NULL
+  `bars` text CHARACTER SET utf8 COLLATE utf8_general_ci NULL,
+  `signature` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT NULL
 ) ENGINE = MyISAM CHARACTER SET = utf8 COLLATE = utf8_general_ci ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of user
 -- ----------------------------
-INSERT INTO `user` VALUES ('1675291', 'user_testajsx', '123456', 'https://www.keaitupian.cn/cjpic/frombd/1/253/300022973/23.jpg', '你好', 1784, '2025-09-27', 'admin@qq.com', '{\"x01x_2\":\"2021-1-21\"}');
+INSERT INTO `user` VALUES ('1675291', 'user_testajsx', '123456', '222', '熙鹤', 1684, '2025-09-27', '1466416773@qq.com', '{\"x01x_2\":\"2021-1-21\",\"xEqHnRj\":\"2026-06-05 16:40:58\"}', '我的妈呀尬歌');
 
 -- ----------------------------
 -- Table structure for users

@@ -16,7 +16,7 @@ require('../cofd/safetp.php');
 </head>
 
 <body>
-    <h1>轻量论坛<br/><span>帖子搜索</span></span></h1>
+    <h1><span>帖子搜索</span></span></h1>
     </h1>
     <div class="container">
         <div class="search-container">
