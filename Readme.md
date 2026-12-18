@@ -1,113 +1,115 @@
-# RE&BT1.37-px（稳定版） — 部署与运维文档
+# 1.45 — 部署与运维文档
 
 ## 版本定位
 
-基于 RE&BT1.36 的补丁版本，形成于 2025-05-01，在十个版本目录中排第 8。版本编号小于 RE&BT1.4，但文件形成时间晚于 1.4；两者均由 1.36 分出，互不继承。本版本唯一实质改动是安装 SQL 导入器加固，另新增 8 个 Phaser 发行文件，其余与 1.36 一致。
+形成于 2025-09-27，在十个版本目录中排第 9。目录 Readme 标题写作 1.42，`setting.php` 停留在 `RE&BT-V1.3.6`，均为旧文本未更新。本版本恢复 `/user/` 入口，重写首页样式，并将安装导入器升级为 1.37-px 的多行版本。根目录 `index.php` 为静态页，不查库；动态首页从 152 才开始。
 
 ## 技术架构
 
-**运行模型**：多页面 PHP 应用，与 1.36 同构。`cofd/common.php` 负责数据库连接、PHP 7.2 检查与 `shopspfllist` 表探测，缺表跳 `/juk.html`。根目录 `index.php` 为静态页，不查库，入口跳 `/user/`。
+**运行模型**：多页面 PHP 应用。根目录 `index.php`（7.16 KB）为静态宣传页，仅 `require('setting.php')` 输出标题，对 `SELECT`、`mysqli`、`common.php` 的检索结果为 0。入口跳转 `/user/`。数据库不可用时首页仍可渲染，内页因 `cofd/common.php` 失败。
 
-**配置层**：`config.php` 四字段，初值 `localhost / 555555 / 555555 / 555555`。`setting.php` 中 `$version_array['version'] = 'RE&BT-V1.3.6'`，未随本版本更新。`safebe.php` 检测 `install/` 目录并显示安全警告页，POST 到 `safe-keep/install.php` 递归删除安装目录。
+**配置层**：`config.php` 四字段，`setting.php` 版本字段仍为 `RE&BT-V1.3.6`。`cofd/common.php`、`safebe.php`、`safe-keep/install.php` 与 1.37-px、1.4 一致。`user/safe.php` 定义 `openss` 与 `__ROOT__`，`setting.php` 缺失时终止；`install/` 存在时引入 `safebe.php`。其 `md5_allfile_put()` 会把目录下所有文件的绝对路径与 MD5 写入 JSON，作为完整性快照，需关注写入目标权限。
 
-**数据库层**：`install/inl.sql` 与 RE&BT1.4 逐字节一致，13 张表，全部 `ENGINE=MyISAM CHARACTER SET=utf8 COLLATE=utf8_general_ci ROW_FORMAT=Dynamic`：
+**数据库层**：`install/inl.sql` 13 张表，字段与 1.4 相同，无增删。变化在导出头与种子数据：导出日期 `27/09/2025 20:06:39`；13 处 `ROW_FORMAT = Dynamic` 改为 `ROW_FORMAT = DYNAMIC`（仅大小写）；种子 `user` 行 `username` 由 `user` 改为 `user_testajsx`，`uname` 改为"你好"，`qddate` 改为 `2025-09-27`，`spkcin=1784`，`tximg` 尾段改为 `23.jpg`。
 
-| 表 | 关键字段 | 说明 |
-|---|---|---|
-| `post` | `id`, `phead`, `pbody`, `zt`, `fromer`, `encourage`, `likes`, `poot`, `timei`, `class` | 帖子与计数、分版 |
-| `user` | `id`, `username`, `password`, `tximg`, `uname`, `spkcin`, `qddate`, `bdmail`, `bars` | 用户、穗币、勋谓 |
-| `comments` | `comment`, `created_at`, `post_id`, `user_id`, `likes`, `from`, `cid` | 评论 |
-| `post_class` / `bar` / `notice_class` | 见 RE&BT1.36 | 分版、勋谓、公告 |
-| `shop` / `shopspfllist` / `kami` / `shopsplist` | 见轻量线 2.03 | 商城与支付 |
-| `users` / `mail` / `messages` | 同前版 | 后台账号、公告、私聊 |
+**会话与鉴权**：登录写 `user_key_<id>`、`user_key` Cookie 与 `sessionStorage.user/user_nm/sspng`。`cofd/safetp.php` 与 1.36、1.37-px、1.4 逐字节一致，仍含数组字符串拼接问题。鉴权脚本为 Phaser 弹窗游戏，含 CDN 回退 `/ast/phaser/phaser.min.js`。
 
-种子数据：`bar` 一条（`x01x_2`）、`shop` 一条改名卡（`gmk876`）、`shopspfllist` 一条（`ltzy`）、`users` 一条（`admin/123456`）、`user` 一条（`user/123456`，id `1675291`）。
+**安装导入器**：`install/call.php` 采用 1.37-px 的多行导入实现：累积完整语句、过滤 `--`/`#` 注释、逐条输出失败 SQL 与 `$conn->error`、提示文件末尾未完成语句，随后覆写 `config.php` 输出 `success`。前端 `install/index.php` 跳 `install.php`，完成后进入 `iacp.php`。
 
-**会话与鉴权**：登录写 `user_key_<id>` 与 `user_key` Cookie，以及 `sessionStorage.user/user_nm/sspng`。`cofd/safetp.php` 构造允许列表，前端比对 sessionStorage。鉴权仍为 Phaser 弹窗游戏，`auth_game.auth_new(config,curlt)`：`curlt=1` 用 `/yhxplus/environment/phaser/dist/phaser.min.js`，`curlt=2` 用 jsDelivr，CDN 失败回退 `/ast/phaser/phaser.min.js`。本版本 `ast/phaser/` 已有该文件，回退链可用。
+**请求流程**：发帖、点赞、收藏、登录链路与 1.37-px 相同，目录为 `/user/`。`callplus.php`、`post_likes_o.php`、`post_likes_save.php` 的参数与 SQL 未变。
 
-**安装导入器**：`install/call.php` 由逐行执行改为逐行累积完整语句后按分号提交，跳过 `--`、`#` 注释，输出失败语句与 `$conn->error`，提示文件末尾未完成的语句。这是本版本相对 1.36 的唯一代码改动。
+**文件存储**：`ast/phaser/` 8 个文件保留。聊天室 `user/send.php` → `lts.txt`；`send2.php`、`gavef2.php` 用 `$_COOKIE['address']`；`addtalk.php` 写 `api/message/*.txt`。无 `move_uploaded_file`、`$_FILES`、`mkdir`、`chmod` 调用。
 
-**请求流程**：发帖、点赞、收藏、登录、安装等链路与 RE&BT1.36 一致。安装顺序为 `install/index.php` → `install.php` → `call.php`（POST `dbHost/dbName/dbUsername/dbPassword`）→ 覆写 `config.php` → 输出 `success` → `iacp.php` 完成页。
+**首页设计系统**：`:root` 定义 `--primary: #3b82f6`、`--primary-light`、`--primary-dark`、`--secondary`、`--dark`、`--light`、`--gray`、`--shadow`、`--transition`。1200px 栅格、sticky 渐变顶栏、`.hero`、`.features`、`.feature-card`、768px 断点、`::-webkit-scrollbar{display:none}`。引入 Google Fonts Inter。
 
-**文件存储**：`ast/phaser/` 新增 8 个发行文件：`phaser.js`、`phaser.min.js`、`phaser.esm.js`、`phaser.esm.min.js`、`phaser-arcade-physics.js`、`phaser-arcade-physics.min.js`、`phaser-ie9.js`、`phaser-ie9.min.js`。其中只有 `phaser.min.js` 作为 CDN 回退被引用，其余 7 个无业务引用。聊天室 `user/send.php` 写 `lts.txt`，`send2.php` 以 `$_COOKIE['address']` 为路径，私聊文件在 `api/message/<id>alx<id>.txt`。`.htaccess` 一行 `ErrorDocument 404 /404.php`，无 `nginx.htaccess`。
+**新增 UI 文件的引用关系**：
+
+- `user/other/j2.js` → `user/post_class.php:251`
+- `user/other/j3.js` → `user/forme.php:245`
+- `user/other/j4.js` → `user/zgsq.php:456`
+- `user/other/t.js` → `user/recpostf.php:418`
+- `user/other/jukks.css` → `user/gctdxq.php:80`
+
+这些文件主要把 1.4 的内联脚本与字体声明外置，不单独构成新功能。`.htaccess` 一行 `ErrorDocument 404 /404.php`；`nginx.htaccess` 被删除，但原文件为 0 字节，删除不产生规则变化。
 
 ## 运行环境
 
 - PHP 7.2 及以上。
 - MySQL 5.7 及以上，支持 MyISAM/utf8。
 - 可写目录：`user/`、`api/`、`api/message/`、`cofd/`、`admin/xuplwzxy/`。
-- 必须部署在站点根目录。`$_SERVER['DOCUMENT_ROOT']` 用于 `user/safe.php` 与 `safe-keep/install.php`。
-- 外网可访问 jsDelivr（Phaser）、Google Fonts、易支付网关、QQ SMTP。
+- 必须部署在站点根目录。约 15 个 PHP 文件使用 `$_SERVER['DOCUMENT_ROOT']`，包括 `user/safe.php`、`user/zgsq.php`、`admin/call/calllog.php` 等。
+- 外网可访问 Google Fonts（首页）、jsDelivr（Phaser）、易支付、QQ SMTP。受限网络下 Google Fonts 会阻塞首屏渲染。
 
 ## 功能模块
 
-业务功能与 RE&BT1.36 完全一致：个人面板、勋谓、帖子分版、收藏点赞、评论、商城、签到、聊天室、私信、141 表情与彩蛋。
+业务功能与 1.37-px 一致：个人面板、勋谓、帖子分版、收藏点赞、评论、商城、签到、聊天室、私信、141 表情与彩蛋。
 
-本版本专有能力：
+本版本专有变更：
 
-- 安装 SQL 导入支持多行语句与注释过滤。
-- 安装失败时输出具体 SQL 语句与 MySQL 错误，便于定位导入问题。
-- `ast/phaser/` 提供本地回退文件，CDN 不可达时鉴权游戏仍可加载。
+- 首页样式重写：CSS 变量、栅格布局、sticky 顶栏、卡片网格、悬浮动效、响应式断点。
+- 前台入口由 `/dexful/` 恢复为 `/user/`。
+- 安装导入器升级为多行语句版本，输出失败明细。
+- 新增 5 个 UI 文件，外置内联脚本与字体声明。
+- `user/safe.php` 具备文件完整性快照能力。
 
 ## 目录结构
 
 | 目录 | 用途 | 运维关注 |
 |---|---|---|
-| `admin/` | 后台管理，86 个文件 | 与 1.36 一致 |
-| `ast/` | 前端资源，新增 `phaser/` 8 个文件 | 仅 `phaser.min.js` 被引用 |
-| `cofd/` | 公共连接与校验 | `error_reporting(0)` 仍在使用 |
-| `install/` | 安装入口与导入器 | `call.php` 为本版本核心改动 |
-| `pay/` | 易支付接口 | `notify_url.php` 不发货 |
-| `safe-keep/` | 安装目录删除接口 | 缺少鉴权，装后删除 |
-| `user/` | 前台页面，59 个文件 | 与 1.36 一致 |
-| `yhxplus/` | 鉴权与表情，148 个文件 | 与 1.36 一致 |
+| `admin/` | 后台管理，86 个文件 | 与 1.37-px 一致 |
+| `ast/` | 前端资源 | 保留 `phaser/`，首页引入 Google Fonts |
+| `cofd/` | 公共连接与校验 | `safetp.php` 仍含非 JSON 输出问题 |
+| `install/` | 安装入口与多行导入器 | 支持注释过滤与失败明细 |
+| `pay/` | 易支付接口 | 与 1.37-px 一致 |
+| `safe-keep/` | 安装目录删除接口 | 装后删除 |
+| `user/` | 前台页面，64 个文件 | 新增 5 个 UI 资源文件 |
+| `yhxplus/` | 鉴权与表情，148 个文件 | 与 1.37-px 一致 |
 
 ## 部署
 
 1. 部署到站点根目录。
 2. 创建数据库，填写 `config.php` 与 `setting.php`。
-3. 访问 `/install/` 导入 `inl.sql`。导入器会过滤注释并按分号提交多行 `CREATE TABLE`，失败时页面会打印具体语句与 MySQL 错误。
+3. 访问 `/install/` 导入 `inl.sql`。导入器输出失败语句时需逐条核对，不要仅凭 `success` 判断。
 4. 删除 `install/` 与 `safe-keep/` 目录。
 5. 修改 `users`、`user` 默认口令。
 6. 设置写权限：`user/`、`api/`、`api/message/`、`cofd/`、`admin/xuplwzxy/`。
-7. 验证：检查 13 张表是否全部建立；触发一次游戏验证，确认 jsDelivr 不可达时能从 `/ast/phaser/phaser.min.js` 回退；发帖、点赞、评论各操作一次。
+7. 验证：首页可打开且与数据库状态无关；前台入口为 `/user/`；发帖、点赞、评论通过 `auth_game.auth_new(1,2)` 验证后正常提交；检查 5 个新 UI 文件是否被对应页面加载。
 
 ## 版本变更
 
-相对 RE&BT1.36，本版本变更为：
+相对 RE&BT1.4，本版本变更为：
 
-1. 重写 `install/call.php`：累积多行语句、过滤注释、输出失败明细、提示未完成语句。
-2. 新增 `ast/phaser/` 下 8 个 Phaser 发行文件。
-3. 首页、后台登录、鉴权脚本、根 Readme 与 1.36 完全一致。
+1. 首页样式重写，建立 CSS 变量与栅格系统。
+2. 前台入口由 `/dexful/` 恢复为 `/user/`。
+3. 安装脚本升级为 1.37-px 的多行导入实现。
+4. 新增 5 个 UI 文件，外置既有内联脚本。
+5. 删除 1.4 的 0 字节 `nginx.htaccess`。
+6. 目录 Readme 标题仍写作 1.42，属于旧文本未更新。
 
 ## 运维注意事项
 
-**备份范围**：数据库 13 张表；`config.php`、`setting.php`；`user/lts.txt`、`api/message/*.txt`；`yhxplus/stable/emoji/one/`；`ast/phaser/`。
+**备份范围**：数据库 13 张表；`config.php`、`setting.php`；`user/lts.txt`、`api/message/*.txt`；`yhxplus/stable/emoji/one/`；`user/safe.php` 生成的 MD5 快照 JSON。
 
-**安装排查**：导入器虽然输出失败语句，但前端仍以响应文本包含 `success` 作为成功判据，且 `call.php` 在部分成功时也会输出 `success`。安装后必须手工核对 13 张表是否齐全，不能仅凭页面提示判断。
-
-**安全事项**：
-
-- `safe-keep/install.php` 仅校验请求方法，部署后应删除。
-- `cofd/safetp.php` 使用 `error_reporting(0)`。
-- AES 密钥与 token 硬编码于脚本中。
-- `send2.php` 以客户端 cookie 决定写入路径。
-- 全库 MyISAM，无事务。
+**首页与数据库边界**：首页不查库，数据库故障时首页仍可渲染，但内页会因 `cofd/common.php` 失败。排查时应分别测试首页与 `/user/` 入口，避免误判整体可用。
 
 **故障排查**：
 
-- 安装后表不全：查看导入页面打印的失败语句，多为 SQL 语法或字符集问题。
-- 游戏验证不弹出：确认 `/ast/phaser/phaser.min.js` 存在且可读。
-- 全站跳 `/juk.html`：检查 `shopspfllist` 表是否建立。
-- 表情不显示：检查 `yhxplus/stable/emoji/one/` 目录权限。
+- 首屏加载慢：Google Fonts Inter 为外部阻塞依赖，受限网络下会延迟渲染。
+- 鉴权弹窗不启动：确认 jsDelivr 可达，`/ast/phaser/phaser.min.js` 存在。
+- 点赞收藏状态错乱：IndexedDB（`user/fok/axsi.js`）被禁用或清除后，客户端状态与服务端计数不一致，需在浏览器删除 `yhtalking_post` 数据库后重载。
+- 前端一致性校验异常：`cofd/safetp.php` 的 `serverUserKey` 非合法 JSON，前端 `JSON.parse` 失败。
+- 安装失败：查看导入页面打印的失败 SQL 与 MySQL 错误。
+
+**安全事项**：`error_reporting(0)`、`send2.php` 的 cookie 可控写入、MyISAM 无事务、安装目录删除接口缺少鉴权等问题与 1.36 一致。文件完整性快照写出的 JSON 需限制访问权限。
 
 ## 已知限制
 
-- 8 个 Phaser 文件中仅 `phaser.min.js` 被引用，其余为冗余依赖。
-- 未包含 RE&BT1.4 的板块页边界修复与界面调整。
-- `setting.php` 与根 Readme 的版本字段仍为 1.3.6。
-- 安装成功判据不可靠，需人工核对表结构。
 - 首页为静态页，不查库。
+- 新增的 5 个 UI 文件主要外置既有逻辑，不单独构成新功能。
+- `setting.php` 与根 Readme 的版本字段与目录编号不一致。
+- `cofd/safetp.php` 的 `serverUserKey` 输出不兼容 `JSON.parse`。
+- Google Fonts 为外部阻塞依赖。
+- 无动态首页，无示例数据兜底机制。
 
 ## 许可
 

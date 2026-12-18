@@ -58,7 +58,7 @@ $nowspkcin = $row2['spkcin'];
 $sql3 = "SELECT names,levels FROM post_class WHERE id = '$mg_neuo'";
 $result3 = $conn->query($sql3);
 $row3 = $result3->fetch_assoc();
-$mg_neuo_name = $row3['names'];
+$mg_neuo_name = $row3['names'] ?? '未知分类';
 $gogfu_level = $row3['levels'];
 if(floor((int)$nowspkcin / 1000) < (int)$gogfu_level){
     require($_SERVER['DOCUMENT_ROOT'].'/notfoundpost.php');
@@ -70,7 +70,6 @@ if(floor((int)$nowspkcin / 1000) < (int)$gogfu_level){
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- <meta http-equiv="Cache-Control" content="no-cache"> -->
     <link rel="stylesheet" href="/ast/layui/css/layui.css">
     <script src="/ast/layui/layui.js"></script>
     <link rel='stylesheet' href='/ast/message/message.min.css'>
@@ -78,447 +77,548 @@ if(floor((int)$nowspkcin / 1000) < (int)$gogfu_level){
     <link rel='stylesheet' href='/yhxplus/stable/authgame/auth1.1.css'>
     <script src='/yhxplus/stable/authgame/auth1.1.js'></script>
     <link rel="stylesheet" href="/ast/fontawe/css/all.min.css">
-
+    <link rel="stylesheet" href="other/jukks.css">
     <title>帖子详情</title>
     <style>
-        
-/* cyrillic-ext */
-@font-face {
-  font-family: 'Roboto Mono';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url(https://fonts.gstatic.com/s/robotomono/v23/L0xuDF4xlVMF-BfR8bXMIhJHg45mwgGEFl0_3vq_SeW4Ep0.woff2) format('woff2');
-  unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F;
-}
-/* cyrillic */
-@font-face {
-  font-family: 'Roboto Mono';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url(https://fonts.gstatic.com/s/robotomono/v23/L0xuDF4xlVMF-BfR8bXMIhJHg45mwgGEFl0_3vq_QOW4Ep0.woff2) format('woff2');
-  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
-}
-/* greek */
-@font-face {
-  font-family: 'Roboto Mono';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url(https://fonts.gstatic.com/s/robotomono/v23/L0xuDF4xlVMF-BfR8bXMIhJHg45mwgGEFl0_3vq_R-W4Ep0.woff2) format('woff2');
-  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
-}
-/* vietnamese */
-@font-face {
-  font-family: 'Roboto Mono';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url(https://fonts.gstatic.com/s/robotomono/v23/L0xuDF4xlVMF-BfR8bXMIhJHg45mwgGEFl0_3vq_S-W4Ep0.woff2) format('woff2');
-  unicode-range: U+0102-0103, U+0110-0111, U+0128-0129, U+0168-0169, U+01A0-01A1, U+01AF-01B0, U+0300-0301, U+0303-0304, U+0308-0309, U+0323, U+0329, U+1EA0-1EF9, U+20AB;
-}
-/* latin-ext */
-@font-face {
-  font-family: 'Roboto Mono';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url(https://fonts.gstatic.com/s/robotomono/v23/L0xuDF4xlVMF-BfR8bXMIhJHg45mwgGEFl0_3vq_SuW4Ep0.woff2) format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-/* latin */
-@font-face {
-  font-family: 'Roboto Mono';
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-  src: url(https://fonts.gstatic.com/s/robotomono/v23/L0xuDF4xlVMF-BfR8bXMIhJHg45mwgGEFl0_3vq_ROW4.woff2) format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-
-body, html {
-    font-family: 'Roboto Mono', monospace;
-    background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
-    background-size: 400% 400%;
-    animation: gradientBG 15s ease infinite;
-
-}
-
-@keyframes gradientBG {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
-}
-
-
-.post-container {
-    margin: 70px auto;
-    padding: 50px;
-    border: 1px solid rgba(255, 255, 255, 0.5);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
-    text-align: center;
-
-}
-
-
-.post-title {
-    font-size: 2em;
-    margin-bottom: 30px;
-    letter-spacing: 2px;
-    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
-}
-
-.post-content {
-    font-size: 1.2em;
-    line-height: 1.6;
-    margin-bottom: 30px;
-    max-width: 800px;
-    margin-left: auto;
-    margin-right: auto;
-
-}
-
-.post-content .emoji-span img {
-  width: 1.8em; 
-  height: 1.8em; 
-  border: none;
-  vertical-align: middle; 
-}
-.post-content .emoji-span {
-  display: inline; 
-  vertical-align: middle; 
-}
-#comment-input .emoji-span{
-    display: inline; 
-    vertical-align: middle; 
-}
-#comment-input .emoji-span img{
-    width: 1.8em; 
-    height: 1.8em; 
-    border: none;
-    vertical-align: middle; 
-}
-.comment-text .emoji-span img{
-    width: 1.8em; 
-    height: 1.8em; 
-    border: none;
-    vertical-align: middle; 
-}
-
-.comment-text .emoji-span{
-    display: inline; 
-    vertical-align: middle; 
-}
-.post-content img{
-    max-width: 25%;
-    height: auto;
-  }
-
-
-.xhxwn {
-    margin-bottom: 20px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.5);
-}
-
-
-.avatar {
-    width: 100px;
-    height: 100px;
-    margin: 0 auto 20px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
-}
-
-
-#element-id-233 {
-    position: absolute;
-    bottom: 30px;
-    right: 30px;
-    background: rgba(0, 0, 0, 0.5);
-    padding: 15px 20px;
-    border-radius: 10px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
-    transition: transform 0.3s ease;
-}
-
-#element-id-233:hover {
-    transform: translateY(-5px);
-}
-
-
-#hiddenInput {
-    display: none;
-}
-#comments-list {
-    max-height: 300px; 
-    overflow-y: auto; 
-    overflow-x: hidden; 
-}
-
-#comments-list::-webkit-scrollbar {
-    width: 0; 
-    height: 0;
-}
-.comments-container {
-    margin-top: 30px;
-    background: rgba(255, 255, 255, 0.1);
-    border-radius: 8px;
-    padding: 20px;
-    color: #fff;
-}
-
-.comment-form #comment-input {
-    width: 100%;
-    padding: 10px;
-    margin-bottom: 10px;
-    height: 80px;
-    border: 1px solid rgba(255, 255, 255, 0.5);
-    border-radius: 5px;
-    background: transparent;
-    color: #fff;
-    overflow-y: auto;
-    resize: none;
-}
-.comments-title {
-    font-size: 1.5em;
-    margin-bottom: 15px;
-    text-align: center;
-}
-.comments-list {
-    margin-bottom: 10px;
-}
-.comment-form button {
-    padding: 14px 20px;
-    border: none;
-    background: rgba(255, 255, 255, 0.5);
-    color: #000;
-    border-radius: 5px;
-    cursor: pointer;
-}
-.comment {
-    display: flex;
-    flex-direction: column;
-    position: relative;
-    align-items: center;
-    margin-bottom: 20px;
-    padding: 10px;
-    background: rgba(255, 255, 255, 0.05);
-    border-radius: 5px;
-    width: 100%;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
-}
-
-.comment-header {
-    display: flex;
-    align-items: center;
-    margin-bottom: 10px;
-    text-align: center;
-}
-
-.comment-avatar {
-    width: 50px;
-    height: 50px;
-    margin-right: 15px;
-    display: flex;
-    align-items: center;
-    text-align: center;
-
-    border-radius: 50%;
-}
-
-.comment-author {
-    font-size: 1.2em;
-    font-weight: bold;
-    display: flex;
-    align-items: center;
-    text-align: center;
-
-
-}
-
-.comment-text {
-    font-size: 1.05em;
-    text-align: center;
-    margin-bottom: 10px;
-
-}
-
-.comment-date {
-    font-size: 0.8em;
-    text-align: center;
-    color: rgba(255, 255, 255, 0.7);
-    display: flex;
-    justify-content: center;
-}
-
-.no-comments {
-    text-align: center;
-    color: rgba(255, 255, 255, 0.7);
-}
-
-#other-list {
-    max-height: 300px; 
-    overflow-y: auto; 
-    overflow-x: hidden; 
-}
-
-#other-list::-webkit-scrollbar {
-    width: 0; 
-    height: 0;
-}
-.other-container {
-    margin-top: 30px;
-    background: rgba(255, 255, 255, 0.1);
-    border-radius: 8px;
-    padding: 20px;
-    color: #fff;
-}
-
-.other-form textarea {
-    width: 100%;
-    padding: 10px;
-    margin-bottom: 10px;
-    border: 1px solid rgba(255, 255, 255, 0.5);
-    border-radius: 5px;
-    background: transparent;
-    color: #fff;
-    resize: none;
-}
-.other-title {
-    font-size: 1.5em;
-    margin-bottom: 15px;
-    text-align: center;
-}
-.other-list {
-    margin-bottom: 10px;
-}
-.other-form button {
-    padding: 24px 20px;
-    border: none;
-    background: rgba(255, 255, 255, 0.5);
-    color: #000;
-    border-radius: 5px;
-    cursor: pointer;
-}
-body::-webkit-scrollbar{
-   display: none;
-}
-
-
-.comment-reply {
-    padding: 8px 12px;
-    border: none;
-    background: rgba(255, 255, 255, 0.5);
-    color: #000;
-    border-radius: 5px;
-    cursor: pointer;
-    
-
-}
-.comment-reply2 {
-    margin-left: 36px;
-    padding: 8px 12px;
-    border: none;
-    background: rgba(255, 255, 255, 0.5);
-    color: #000;
-    border-radius: 5px;
-
-
-    cursor: pointer;
-}
-.comment-likes {
-    display: flex;
-    justify-content: center;
-
-    
-}
-.comment-commentlikes {
-    display: flex;
-    justify-content: center;
-
-    
-}
-#comment-son-input{
-    width: 80%;
-    padding: 10px;
-    margin-bottom: 10px;
-    border: 1px solid rgba(255, 255, 255, 0.5);
-    border-radius: 5px;
-    background: transparent;
-    color: #fff;
-    resize: none;
-}
-.right-hasagood{
-    position: absolute;
-    top: 10px;
-    right: 40px;
-}
-.highlight_icofonta {
-            color: #ffdd57;  
+   
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
         }
-    #left-beback{
-        color: #fff; 
-        text-shadow: 0 0 5px #ff00ff; 
-    }
-    .toolbar {
-    display: flex;
-    justify-content: space-between;
-    margin-bottom: 10px;
-  }
-  
-  .toolbar button {
-    background-color: #f7f7f7;
-    border: 1px solid #cccccc;
-    border-radius: 4px;
-    padding: 5px 10px;
-    cursor: pointer;
-    transition: background-color 0.3s ease;
-  }
-  
-  .toolbar button:hover {
-    background-color: #e7e7e7;
-  }
-  
-  .toolbar i {
-    margin-right: 5px;
-  }
-  .top-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
+        
+        body, html {
+            font-family: 'Segoe UI', 'Roboto', sans-serif;
+            background: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
 
-}
-.page-title-bar {
-        font-size: 24px;
-        font-weight: bold;
-        margin-right: 30px;
+    ::-webkit-scrollbar{
+        width: 8px;
+        height: 8px;
     }
+    ::-webkit-scrollbar-thumb{
+        background-color: #aab8c2;
+    }
+        .gradient-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            z-index: -1;
+            opacity: 0.92;
+        }
+
+ 
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 24px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        #left-beback {
+            color: #fff;
+            transition: transform 0.3s ease;
+            cursor: pointer;
+        }
+
+        #left-beback:hover {
+            transform: translateX(-5px);
+        }
+
+        .page-title-bar {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #fff;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 60%;
+        }
+
+        .menu-button {
+            color: #fff;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .menu-button:hover {
+            transform: rotate(90deg);
+        }
+
+     
+        .post-container {
+            max-width: 800px;
+            margin: 30px auto;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transform: translateY(0);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .post-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+        }
+
+       
+        .author-info {
+            display: flex;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-right: 16px;
+            border: 3px solid #f0f0f0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .avatar:hover {
+            transform: scale(1.05);
+        }
+
+        .author-details {
+            flex: 1;
+        }
+
+        .author-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin-bottom: 4px;
+            color: #2d3748;
+        }
+
+        .author-id {
+            font-size: 0.9rem;
+            color: #718096;
+        }
+
+      
+        .post-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 24px;
+            color: #1a202c;
+            line-height: 1.3;
+            position: relative;
+            padding-bottom: 12px;
+        }
+
+        .post-title::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: 0;
+            width: 60px;
+            height: 4px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            border-radius: 2px;
+        }
+
+        .post-content {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: #4a5568;
+            margin-bottom: 30px;
+        }
+
+        .post-content img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            margin: 16px 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease;
+        }
+
+        .post-content img:hover {
+            transform: scale(1.02);
+        }
+
+     
+        .post-content .emoji-span img,
+        #comment-input .emoji-span img,
+        .comment-text .emoji-span img {
+            width: 1.5em;
+            height: 1.5em;
+            margin: 0 2px;
+            vertical-align: middle;
+        }
+
+      
+        .comments-container, .other-container {
+            max-width: 800px;
+            margin: 20px auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .comments-title, .other-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #2d3748;
+            display: flex;
+            align-items: center;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .comments-title i, .other-title i {
+            margin-right: 10px;
+            color: #667eea;
+        }
+
+ 
+        #comments-list, #other-list {
+            max-height: 400px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding-right: 8px;
+            margin-bottom: 24px;
+        }
+
+        #comments-list::-webkit-scrollbar, #other-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        #comments-list::-webkit-scrollbar-track, #other-list::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        #comments-list::-webkit-scrollbar-thumb, #other-list::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 10px;
+        }
+
+        #comments-list::-webkit-scrollbar-thumb:hover, #other-list::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+
+        .comment {
+            padding: 16px;
+            background: #f9fafc;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .comment:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .comment-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .comment-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-right: 12px;
+            border: 2px solid #fff;
+        }
+
+        .comment-author {
+            font-weight: 600;
+            color: #2d3748;
+        }
+.layui-layer-dialog{
+    top: 0 !important;
+}
+.layui-layer-page{
+    top: 0 !important;
+}
+        .comment-text {
+            color: #4a5568;
+            margin-bottom: 12px;
+            line-height: 1.6;
+        }
+
+        .comment-date {
+            font-size: 0.85rem;
+            color: #718096;
+            margin-bottom: 10px;
+        }
+
+        .comment-actions {
+            display: flex;
+            gap: 16px;
+        }
+
+        .comment-commentlikes, .comment-likes {
+            display: flex;
+            align-items: center;
+            color: #718096;
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+
+        .comment-commentlikes:hover, .comment-likes:hover {
+            color: #667eea;
+        }
+
+        .comment-commentlikes i, .comment-likes i {
+            margin-right: 6px;
+        }
+
+ 
+        .comment-form, .other-form {
+            margin-top: 20px;
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .toolbar button {
+            background-color: #f0f4f8;
+            border: none;
+            border-radius: 6px;
+            padding: 8px 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            transition: all 0.2s ease;
+            color: #4a5568;
+        }
+
+        .toolbar button:hover {
+            background-color: #e2e8f0;
+            color: #667eea;
+        }
+
+        .toolbar button i {
+            margin-right: 6px;
+        }
+
+        #comment-input, #other-input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            background: #fff;
+            color: #2d3748;
+            font-size: 1rem;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        #comment-input {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        #comment-input:focus, #other-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .comment-form button, .other-form button {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 24px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 12px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .comment-form button i, .other-form button i {
+            margin-right: 8px;
+        }
+
+        .comment-form button:hover, .other-form button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .comment-form button:active, .other-form button:active {
+            transform: translateY(0);
+        }
+
+       
+        .post-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 16px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .stat-item {
+            padding: 12px;
+            background: #f9fafc;
+            border-radius: 10px;
+            transition: transform 0.2s ease;
+        }
+
+        .stat-item:hover {
+            transform: translateY(-3px);
+        }
+
+        .stat-item i {
+            font-size: 1.5rem;
+            color: #667eea;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .stat-item span {
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .stat-item p {
+            font-size: 0.85rem;
+            color: #718096;
+            margin-top: 4px;
+        }
+
+   
+        #emoji-putinthecontiner {
+            display: none;
+            position: absolute;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+            padding: 16px;
+            z-index: 1000;
+            max-width: 300px;
+            overflow-y: auto;
+            max-height: 250px;
+        }
+
+        .emoji-item {
+            width: 36px;
+            height: 36px;
+            margin: 4px;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: transform 0.2s ease;
+        }
+
+        .emoji-item:hover {
+            transform: scale(1.2);
+        }
+
+  
+        @media (max-width: 768px) {
+            .post-container, .comments-container, .other-container {
+                margin: 15px;
+                padding: 20px;
+            }
+            
+            .post-title {
+                font-size: 1.5rem;
+            }
+            
+            .page-title-bar {
+                font-size: 1rem;
+                max-width: 50%;
+            }
+            
+            .post-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+   
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .post-container, .comments-container, .other-container {
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        .comment {
+            animation: fadeIn 0.3s ease forwards;
+        }
+
+       
+        .no-comments {
+            text-align: center;
+            padding: 40px 20px;
+            color: #718096;
+            background: #f9fafc;
+            border-radius: 12px;
+        }
+
+        .no-comments i {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            color: #cbd5e0;
+        }
     </style>
 </head>
-<body style="height:100%;">
-<div class="top-bar">
-<div id="left-beback"><i class="fas fa-arrow-left fa-3x"></i></div>
+<body>
+    <div class="gradient-bg"></div>
+    
+    <div class="top-bar">
+        <div id="left-beback"><i class="fas fa-arrow-left fa-2x"></i></div>
         <span class="page-title-bar"><?php echo $mg_neuo_name;?>/<?php echo $title;?></span>
         <div class="menu-button"><i class="fas fa-bars fa-2x"></i></div>
     </div>
     
     <div class="post-container">
-    <a href="javascript:void(0);" onclick="">  
-    <img src="<?php echo $row2['tximg']; ?>" id="avatar-img-clickme" class="avatar">  
-</a>
-        <div class="xhxwn">作者：<?php
-        echo $row2['uname'];
-        ?>(ID：<?php echo $poster; ?>)
+        <div class="author-info">
+            <a href="javascript:void(0);">  
+                <img src="<?php echo $row2['tximg']; ?>" id="avatar-img-clickme" class="avatar">  
+            </a>
+            <div class="author-details">
+                <div class="author-name"><?php echo $row2['uname']; ?></div>
+                <div class="author-id">ID：<?php echo $poster; ?></div>
+            </div>
         </div>
+        
         <div class="post-title"><?php echo $title;?></div>
+        
         <div class="post-content">
             <?php echo $content; ?>
         </div>
-        
     </div>
+    
     <div class="comments-container">
-        <div class="comments-title">评论区<i class="fas fa-comment"></i></div>
+        <div class="comments-title"><i class="fas fa-comment"></i> 评论区</div>
+        
         <div id="comments-list">
             <?php
             $result_comments = getComments($_POST['id'], $conn);
@@ -528,44 +628,78 @@ body::-webkit-scrollbar{
                     if($row_comment['from'] == 'null'){
                         echo '<div data-cool="'.$row_comment['cid'].'" id="'.$row_comment['user_id'].'" class="comment">';            
                         echo '<div class="comment-header">';
-        echo '<img src="' . htmlspecialchars($row_comment['tximg']) . '" class="comment-avatar" alt="用户头像">';
-        echo '<span class="comment-author">' . htmlspecialchars($row_comment['uname']) . '</span>';
-        echo '</div>';
-        echo '<div class="comment-body">';
-        echo '<div class="comment-text">' . htmlentities($row_comment['comment']) . '</div>';
-        echo '<div class="comment-date">' . htmlspecialchars($row_comment['created_at']) . '</div>';
-        echo '<div id="comment-btn-coms" class="comment-commentlikes"><i class="fas fa-comment fa-2x"></i></div>';
-        echo '<div class="comment-likes"><i class="fas fa-thumbs-up fa-2x"></i> <span id="span_giveposterlikes">'.$row_comment['likes'].'</span></div>';
-        echo '</div>';
-        echo '</div>';
-                }else{
-                    $list_op_waiting[] = $row_comment;
+                        echo '<img src="' . htmlspecialchars($row_comment['tximg']) . '" class="comment-avatar" alt="用户头像">';
+                        echo '<span class="comment-author">' . htmlspecialchars($row_comment['uname']) . '</span>';
+                        echo '</div>';
+                        echo '<div class="comment-body">';
+                        echo '<div class="comment-text">' . htmlentities($row_comment['comment']) . '</div>';
+                        echo '<div class="comment-date">' . htmlspecialchars($row_comment['created_at']) . '</div>';
+                        echo '<div class="comment-actions">';
+                        echo '<div id="comment-btn-coms" class="comment-commentlikes"><i class="fas fa-comment"></i> 回复</div>';
+                        echo '<div class="comment-likes"><i class="fas fa-thumbs-up"></i> <span id="span_giveposterlikes">'.$row_comment['likes'].'</span></div>';
+                        echo '</div></div></div>';
+                    }else{
+                        $list_op_waiting[] = $row_comment;
+                    }
                 }
-            }
             } else {
-                echo '<p>一个评论也没有哦</p>';
+                echo '<div class="no-comments">';
+                echo '<i class="fas fa-comment-slash"></i>';
+                echo '<p>还没有评论，快来抢沙发吧~</p>';
+                echo '</div>';
             }
             $conn->close();
             ?>
         </div>
+        
         <div class="comment-form">
-        <div class="toolbar">
-        <button id="emoji_place"><i class="fas fa-rocket"></i> 表情</button>
-      </div>
-            <div id="comment-input"  contenteditable="true"></div>
-            <button  onclick="postconment()">提交评论</button>
+            <div class="toolbar">
+                <button id="emoji_place"><i class="fas fa-smile"></i> 表情</button>
+            </div>
+            <div id="comment-input" contenteditable="true"></div>
+            <button onclick="postconment()"><i class="fas fa-paper-plane"></i> 提交评论</button>
         </div>
     </div>
+    
     <div class="other-container">
-        <div class="other-title">其它</div>
+        <div class="other-title"><i class="fas fa-info-circle"></i> 帖子信息</div>
+        
+        <div class="post-stats">
+            <div class="stat-item">
+                <i class="fas fa-file-alt"></i>
+                <span><?php echo strlen($content); ?></span>
+                <p>字数</p>
+            </div>
+            <div class="stat-item">
+                <i class="fas fa-comment"></i>
+                <span><?php echo $i_num_comment; ?></span>
+                <p>评论</p>
+            </div>
+            <div class="stat-item">
+                <i id="likes_gives_gooder" class="fas fa-thumbs-up"></i>
+                <span id="postgiveencourage"><?php echo $row['encourage']; ?></span>
+                <p>点赞</p>
+            </div>
+            <div class="stat-item">
+                <i id="likes_gives_saveer" class="fas fa-bookmark"></i>
+                <span id="postgivesaveer"><?php echo $row['likes']; ?></span>
+                <p>收藏</p>
+            </div>
+            <div class="stat-item">
+                <i class="fas fa-money-bill"></i>
+                <span id="span_givepostercoin"><?php echo $row['poot']; ?></span>
+                <p>穗币打赏</p>
+            </div>
+        </div>
+        
         <div class="other-form">
-            <p>本帖字数<i class="fas fa-file-alt fa-2x"></i>：<?php echo strlen($content); ?> 本帖评论数<i class="fas fa-comment fa-2x"></i>：<?php echo $i_num_comment; ?> 本帖点赞数<i id="likes_gives_gooder" class="fas fa-thumbs-up fa-2x"></i>：<span id="postgiveencourage"><?php echo $row['encourage']; ?> </span> 本帖收藏数<i id="likes_gives_saveer" class="fas fa-bookmark fa-2x"></i>：<span id="postgivesaveer"><?php echo $row['likes']; ?></span> 本帖打赏(穗币)<i class="fas fa-money-bill fa-2x"></i>：<span id="span_givepostercoin"><?php echo $row['poot']; ?></span></p>
-            <textarea id="other-input" placeholder="输入你想要打赏的穗币数值"></textarea>
-            <button  onclick="post_givecoin()">打赏</button>
+            <textarea id="other-input" placeholder="输入你想要打赏的穗币数值" rows="3"></textarea>
+            <button onclick="post_givecoin()"><i class="fas fa-gift"></i> 打赏作者</button>
         </div>
     </div>
-    <div id="emoji-putinthecontiner" style="display: none;">
-<?php
+    
+    <div id="emoji-putinthecontiner">
+        <?php
         $directory = $_SERVER['DOCUMENT_ROOT'] . '/yhxplus/stable/emoji/one';
         if (is_dir($directory)) {
             if ($handle = opendir($directory)) {
@@ -580,7 +714,7 @@ body::-webkit-scrollbar{
             echo '<p>目录不存在！</p>';
         }
         ?>
-</div>
+    </div>
 </body>
 </html>
 <script src="/ast/localforage/localforage.js"></script>
@@ -595,6 +729,48 @@ body::-webkit-scrollbar{
     eval(getencods);
 </script>
 <script>
-   
     
-   </script>
+    document.getElementById('emoji_place').addEventListener('click', function(e) {
+        e.stopPropagation();
+        const emojiContainer = document.getElementById('emoji-putinthecontiner');
+        emojiContainer.style.display = emojiContainer.style.display === 'block' ? 'none' : 'block';
+        const rect = this.getBoundingClientRect();
+        emojiContainer.style.top = `${rect.bottom + window.scrollY + 10}px`;
+        emojiContainer.style.left = `${rect.left + window.scrollX}px`;
+    });
+
+    
+    document.addEventListener('click', function() {
+        document.getElementById('emoji-putinthecontiner').style.display = 'none';
+    });
+
+    
+    document.querySelectorAll('.emoji-item').forEach(emoji => {
+        emoji.addEventListener('click', function(e) {
+            e.stopPropagation();
+            const commentInput = document.getElementById('comment-input');
+            const img = document.createElement('img');
+            img.src = this.src;
+            img.className = 'emoji-span';
+            
+        
+            const selection = window.getSelection();
+            if (selection.rangeCount) {
+                const range = selection.getRangeAt(0);
+                range.deleteContents();
+                range.insertNode(img);
+                range.setStartAfter(img);
+                range.setEndAfter(img);
+                selection.removeAllRanges();
+                selection.addRange(range);
+            }
+            
+            commentInput.focus();
+        });
+    });
+
+    
+    document.getElementById('left-beback').addEventListener('click', function() {
+        history.back();
+    });
+</script>

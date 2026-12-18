@@ -10,135 +10,272 @@ require('setting.php');
   <title><?php echo $setting_dexs_array['title']; ?></title>
   <link rel="stylesheet" href="/ast/fontawe/css/all.min.css">
   <link rel="stylesheet" href="/yhxplus/stable/authgame/auth1.1.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <style>
-  body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  ::-webkit-scrollbar{
+    display: none;
+  }
+  :root {
+    --primary: #3b82f6;
+    --primary-light: #60a5fa;
+    --primary-dark: #2563eb;
+    --secondary: #64748b;
+    --dark: #1e293b;
+    --light: #f8fafc;
+    --gray: #e2e8f0;
+    --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    --transition: all 0.3s ease;
+  }
+  
+  * {
     margin: 0;
     padding: 0;
-    background-color: #f7f7f7;
+    box-sizing: border-box;
+  }
+  
+  body {
+    font-family: 'Inter', sans-serif;
+    background-color: #f8fafc;
+    color: var(--dark);
+    line-height: 1.6;
   }
   
   header {
-    background-color: #282c34;
-    color: #61dafb;
-    padding: 20px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+    color: white;
+    padding: 1.5rem 2rem;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  
+  .header-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
   }
   
   header h1 {
-    margin: 0;
-    font-size: 2.5em;
+    font-size: 1.8rem;
+    font-weight: 600;
+    letter-spacing: -0.5px;
   }
   
   nav ul {
     list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-  
-  nav li {
-    display: inline-block;
-    margin-right: 20px;
+    display: flex;
+    gap: 2rem;
   }
   
   nav a {
-    color: #61dafb;
+    color: rgba(255, 255, 255, 0.9);
     text-decoration: none;
-    font-size: 1.2em;
-    transition: color 0.3s ease;
+    font-size: 1rem;
+    font-weight: 500;
+    transition: var(--transition);
+    position: relative;
+    padding: 0.5rem 0;
   }
   
   nav a:hover {
-    color: #ffffff;
+    color: white;
+  }
+  
+  nav a::after {
+    content: '';
+    position: absolute;
+    width: 0;
+    height: 2px;
+    bottom: 0;
+    left: 0;
+    background-color: white;
+    transition: var(--transition);
+  }
+  
+  nav a:hover::after {
+    width: 100%;
   }
   
   main {
-    padding: 20px;
+    max-width: 1200px;
+    margin: 3rem auto;
+    padding: 0 2rem;
   }
   
   section.hero {
-    background-color: #ffffff;
-    padding: 40px;
+    background-color: white;
+    padding: 4rem 2rem;
     text-align: center;
-    border-radius: 8px;
-    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    margin-bottom: 3rem;
+    transition: transform 0.3s ease;
+  }
+  
+  section.hero:hover {
+    transform: translateY(-5px);
   }
   
   section.hero h2 {
     margin-top: 0;
-    color: #333333;
-    font-size: 2.2em;
+    color: var(--dark);
+    font-size: 2.2rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    line-height: 1.3;
   }
   
   section.hero p {
-    color: #666666;
-    font-size: 1.2em;
+    color: var(--secondary);
+    font-size: 1.1rem;
+    max-width: 700px;
+    margin: 0 auto 2rem;
   }
   
   section.hero a.btn {
     display: inline-block;
-    padding: 10px 20px;
-    background-color: #61dafb;
-    color: #282c34;
+    padding: 0.8rem 2rem;
+    background-color: var(--primary);
+    color: white;
     text-decoration: none;
-    border-radius: 4px;
-    font-size: 1.2em;
-    transition: background-color 0.3s ease;
+    border-radius: 8px;
+    font-size: 1.1rem;
+    font-weight: 500;
+    transition: var(--transition);
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
   }
   
   section.hero a.btn:hover {
-    background-color: #4a90e2;
+    background-color: var(--primary-dark);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(59, 130, 246, 0.4);
   }
   
   section.features {
-    background-color: #ffffff;
-    padding: 40px;
-    border-radius: 8px;
-    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-    margin-top: 20px;
+    background-color: white;
+    padding: 3rem 2rem;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
   }
   
   section.features h3 {
     margin-top: 0;
-    color: #333333;
-    font-size: 1.8em;
+    color: var(--dark);
+    font-size: 1.8rem;
+    font-weight: 600;
+    margin-bottom: 2rem;
+    position: relative;
+    padding-bottom: 0.8rem;
   }
   
-  section.features ul {
-    list-style: disc;
-    margin-left: 20px;
+  section.features h3::after {
+    content: '';
+    position: absolute;
+    width: 60px;
+    height: 4px;
+    bottom: 0;
+    left: 0;
+    background-color: var(--primary);
+    border-radius: 2px;
   }
   
-  section.features li {
-    color: #666666;
-    font-size: 1.2em;
-    margin-bottom: 10px;
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+  }
+  
+  .feature-card {
+    padding: 2rem;
+    border-radius: 8px;
+    background-color: var(--light);
+    transition: var(--transition);
+  }
+  
+  .feature-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow);
+  }
+  
+  .feature-card i {
+    font-size: 2rem;
+    color: var(--primary);
+    margin-bottom: 1rem;
+  }
+  
+  .feature-card h4 {
+    font-size: 1.3rem;
+    margin-bottom: 1rem;
+    color: var(--dark);
+  }
+  
+  .feature-card p {
+    color: var(--secondary);
+    font-size: 1rem;
   }
   
   footer {
-    background-color: #282c34;
-    color: #61dafb;
-    padding: 20px;
+    background-color: var(--dark);
+    color: rgba(255, 255, 255, 0.8);
+    padding: 3rem 2rem;
+    margin-top: 3rem;
+  }
+  
+  .footer-container {
+    max-width: 1200px;
+    margin: 0 auto;
     text-align: center;
-    box-shadow: 0 -2px 4px rgba(0,0,0,0.1);
   }
   
   footer p {
     margin: 0;
-    font-size: 1.2em;
+    font-size: 1rem;
+  }
+  
+  .copyright {
+    margin-top: 1rem;
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.6);
+  }
+  
+  /* 响应式设计 */
+  @media (max-width: 768px) {
+    .header-container {
+      flex-direction: column;
+      gap: 1rem;
+    }
+    
+    nav ul {
+      gap: 1.5rem;
+    }
+    
+    section.hero h2 {
+      font-size: 1.8rem;
+    }
+    
+    .features-grid {
+      grid-template-columns: 1fr;
+    }
   }
 </style>
 <body>
   <header>
-    <h1><?php echo $setting_dexs_array['title']; ?></h1>
-    <nav>
-      <ul>
-        <li><a>首页</a></li>
-        <li><a id="usercenter">用户中心</a></li>
-        <li><a id="aboutus">关于我们</a></li>
-      </ul>
-    </nav>
+    <div class="header-container">
+      <h1><?php echo $setting_dexs_array['title']; ?></h1>
+      <nav>
+        <ul>
+          <li><a>首页</a></li>
+          <li><a id="usercenter">用户中心</a></li>
+          <li><a id="aboutus">关于我们</a></li>
+        </ul>
+      </nav>
+    </div>
   </header>
   <main>
     <section class="hero">
@@ -148,15 +285,30 @@ require('setting.php');
     </section>
     <section class="features">
       <h3>我们的特色</h3>
-      <ul>
-        <li>轻量级设计，快速加载</li>
-        <li>简洁易用的界面</li>
-        <li>专注于技术讨论和分享</li>
-      </ul>
+      <div class="features-grid">
+        <div class="feature-card">
+          <i class="fas fa-bolt"></i>
+          <h4>轻量级设计</h4>
+          <p>快速加载，不占用过多资源，让你专注于内容本身。</p>
+        </div>
+        <div class="feature-card">
+          <i class="fas fa-desktop"></i>
+          <h4>简洁易用界面</h4>
+          <p>直观的操作体验，无需复杂学习，上手即用。</p>
+        </div>
+        <div class="feature-card">
+          <i class="fas fa-comments"></i>
+          <h4>技术交流分享</h4>
+          <p>专注于技术讨论，让知识传递更加高效。</p>
+        </div>
+      </div>
     </section>
   </main>
   <footer>
-    <p>&copy; 2025 <?php echo $setting_dexs_array['title']; ?>. 版权所有.</p>
+    <div class="footer-container">
+      <p><?php echo $setting_dexs_array['title']; ?></p>
+      <p class="copyright">&copy; 2025 版权所有.</p>
+    </div>
   </footer>
 </body>
 </html>

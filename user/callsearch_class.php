@@ -191,6 +191,8 @@ echo '<style>
                 $content = $row24['contentb'];
                 echo '<div class="notification" onclick="showNotification(\'' . $title . '\', \'' . $content . '\')">' . htmlspecialchars($title) . '</div>';
             }
+        }else{
+            echo '<div class="notification" onclick="showNotification(\'公告栏\', \'暂无新公告\')">暂无新公告</div>';
         }
         ?>
     </div>
@@ -223,8 +225,7 @@ if ($result->num_rows > 0) {
                 }
         }
 } else {
-    require('../notfoundpost.php');
-    exit;
+    echo '<div class="post-list">暂无帖子</div>';
 }
 
 $totalSql = "SELECT COUNT(*) AS total FROM post WHERE class = '$search'";

@@ -18,165 +18,390 @@ $conn->close();
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-  <meta name="keywords">
-  <title>发布帖子</title>
+  <meta name="keywords" content="发布帖子, 论坛, 社区">
+  <title>发布帖子 - 分享你的想法</title>
   <link rel="stylesheet" href="/ast/fontawe/css/all.min.css">
   <link rel="stylesheet" href="/yhxplus/stable/authgame/auth1.1.css">
   <link rel='stylesheet' href='/ast/message/message.min.css'>
   <link rel="stylesheet" href="/ast/layui/css/layui.css">
   <script src="/ast/layui/layui.js"></script>
   <script src='/ast/message/message.min.js'></script>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <style>
-  body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  :root {
+    --primary: #4F46E5; 
+    --primary-light: #818CF8;
+    --primary-dark: #3730A3;
+    --secondary: #EC4899; 
+    --neutral: #F3F4F6; 
+    --neutral-dark: #1F2937;
+    --text-primary: #111827; 
+    --text-secondary: #6B7280; 
+    --success: #10B981; 
+    --danger: #EF4444; 
+    --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+    --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+    --radius-sm: 0.25rem;
+    --radius-md: 0.5rem;
+    --radius-lg: 0.75rem;
+    --transition: all 0.3s ease;
+  }
+  ::-webkit-scrollbar{
+    display: none;
+  }
+  * {
     margin: 0;
     padding: 0;
-    background-color: #f7f7f7;
+    box-sizing: border-box;
   }
   
-  header {
-    background-color: #282c34;
-    color: #61dafb;
-    padding: 20px;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+    background-color: #F9FAFB;
+    color: var(--text-primary);
+    line-height: 1.5;
   }
-  .post-container select {
+  
+
+  header {
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+    color: white;
+    padding: 1.5rem 0;
+    box-shadow: var(--shadow-md);
+    position: relative;
+    overflow: hidden;
+  }
+  
+  header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
     width: 100%;
-    padding: 10px;
-    margin-bottom: 20px;
-    border: 1px solid #cccccc;
-    border-radius: 4px;
-    font-size: 1.2em;
+    height: 100%;
+    background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  
+  header .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1rem;
+    position: relative;
   }
   
   header h1 {
     margin: 0;
-    font-size: 2.5em;
+    font-size: 2rem;
+    font-weight: 600;
     text-align: center;
+    letter-spacing: -0.5px;
   }
   
+
   main {
-    padding: 20px;
+    max-width: 1200px;
+    margin: 2rem auto;
+    padding: 0 1rem;
   }
   
+
   .post-container {
-    background-color: #ffffff;
-    padding: 40px;
-    border-radius: 8px;
-    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    background-color: white;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    padding: 2.5rem;
     max-width: 800px;
     margin: 0 auto;
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
   }
   
-  .post-container input, .post-container #post-content {
+  .post-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
     width: 100%;
-    padding: 10px;
-    margin-bottom: 20px;
-    border: 1px solid #cccccc;
-    border-radius: 4px;
-    font-size: 1.2em;
+    height: 4px;
+    background: linear-gradient(90deg, var(--primary), var(--secondary));
   }
   
-  #post-content{
-    height: 300px; 
-    overflow-y: auto;
-  }
 
-
-#post-content .emoji-span img {
-  width: 1.8em; 
-  height: 1.8em; 
-  vertical-align: middle; 
-}
-#post-content img{
-    max-width: 25%;
-    height: auto;
-  }
-#post-content .emoji-span {
-  display: inline; 
-  vertical-align: middle; 
-}
-  .post-container #post-content {
-    height: 200px;
-    resize: vertical;
-    width: 775px;
-    border: 1px solid rgba(255, 255, 255, 0.5);
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+  .post-container input#post-title {
+    width: 100%;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid #E5E7EB;
+    border-radius: var(--radius-md);
+    font-size: 1.1rem;
+    font-weight: 500;
+    transition: var(--transition);
+    color: var(--text-primary);
+    background-color: #FCFCFD;
   }
   
-  .post-container button {
+  .post-container input#post-title::placeholder {
+    color: var(--text-secondary);
+    font-weight: 400;
+  }
+  
+  .post-container input#post-title:focus {
+    outline: none;
+    border-color: var(--primary-light);
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+  }
+  
+
+  .post-container label[for="post-class"] {
     display: block;
+    margin-bottom: 0.75rem;
+    font-weight: 500;
+    color: var(--text-primary);
+  }
+  
+  .post-container select#post-class {
     width: 100%;
-    padding: 10px;
-    background-color: #61dafb;
-    text-decoration: none;
-    border: none;
-    border-radius: 4px;
-    font-size: 1.2em;
-    cursor: pointer;
-    transition: background-color 0.3s ease;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid #E5E7EB;
+    border-radius: var(--radius-md);
+    font-size: 1.1rem;
+    transition: var(--transition);
+    color: var(--text-primary);
+    background-color: #FCFCFD;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236B7280'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7' /%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 1rem center;
+    background-size: 1em;
   }
   
-  .post-container button:hover {
-    background-color: #4a90e2;
+  .post-container select#post-class:focus {
+    outline: none;
+    border-color: var(--primary-light);
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
   }
   
+
   .divider {
-    border-bottom: 1px solid #cccccc;
-    margin-bottom: 20px;
+    border-bottom: 1px solid #E5E7EB;
+    margin: 1.5rem 0;
   }
   
+
   .toolbar {
     display: flex;
-    justify-content: space-between;
-    margin-bottom: 10px;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    padding: 0.5rem;
+    background-color: var(--neutral);
+    border-radius: var(--radius-md);
   }
   
   .toolbar button {
-    background-color: #f7f7f7;
-    border: 1px solid #cccccc;
-    border-radius: 4px;
-    padding: 5px 10px;
+    background-color: white;
+    border: 1px solid #E5E7EB;
+    border-radius: var(--radius-sm);
+    padding: 0.5rem 1rem;
     cursor: pointer;
-    transition: background-color 0.3s ease;
+    transition: var(--transition);
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text-primary);
   }
   
   .toolbar button:hover {
-    background-color: #e7e7e7;
+    background-color: var(--primary);
+    border-color: var(--primary);
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
   }
   
-  .toolbar i {
-    margin-right: 5px;
+  .toolbar button i {
+    font-size: 1rem;
   }
+  
 
-.emoji-container {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px; 
-}
-.emoji-item {
-  display: inline-block;
-  cursor: pointer;
-  padding: 5px;
-  border: 1px solid #ccc; 
-  border-radius: 4px; 
-}
-.emoji-item:hover {
-  background-color: #f0f0f0; 
-}
+  #post-content {
+    width: 100%;
+    min-height: 250px;
+    padding: 1.25rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid #E5E7EB;
+    border-radius: var(--radius-md);
+    font-size: 1.1rem;
+    resize: vertical;
+    transition: var(--transition);
+    line-height: 1.8;
+    background-color: #FCFCFD;
+  }
+  
+  #post-content:focus {
+    outline: none;
+    border-color: var(--primary-light);
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+  }
+  
+  #post-content .emoji-span img {
+    width: 1.8em; 
+    height: 1.8em; 
+    vertical-align: middle; 
+    margin: 0 0.25em;
+  }
+  
+  #post-content img {
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--radius-sm);
+    margin: 0.5rem 0;
+    box-shadow: var(--shadow-sm);
+  }
+  
+  #post-content .emoji-span {
+    display: inline; 
+    vertical-align: middle; 
+  }
+  
+
+  .post-container button#publish-btn {
+    display: block;
+    width: 100%;
+    padding: 1rem 1.5rem;
+    background-color: var(--primary);
+    color: white;
+    border: none;
+    border-radius: var(--radius-md);
+    font-size: 1.1rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: var(--transition);
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .post-container button#publish-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: 0.5s;
+  }
+  
+  .post-container button#publish-btn:hover {
+    background-color: var(--primary-dark);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+  
+  .post-container button#publish-btn:hover::before {
+    left: 100%;
+  }
+  
+
+  #emoji-putinthecontiner {
+    display: none;
+    position: absolute;
+    background-color: white;
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    padding: 1rem;
+    z-index: 100;
+    max-width: 300px;
+    max-height: 200px;
+    overflow-y: auto;
+    border: 1px solid #E5E7EB;
+  }
+  
+  .emoji-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem; 
+  }
+  
+  .emoji-item {
+    display: inline-block;
+    cursor: pointer;
+    padding: 0.25rem;
+    border-radius: var(--radius-sm);
+    transition: var(--transition);
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+  }
+  
+  .emoji-item:hover {
+    background-color: var(--neutral);
+    transform: scale(1.1);
+  }
+  
+
+  @media (max-width: 768px) {
+    .post-container {
+      padding: 1.5rem;
+    }
+    
+    header h1 {
+      font-size: 1.75rem;
+    }
+    
+    .toolbar {
+      flex-wrap: wrap;
+    }
+    
+    .toolbar button {
+      padding: 0.4rem 0.75rem;
+      font-size: 0.85rem;
+    }
+    
+    #post-content {
+      min-height: 200px;
+    }
+  }
+  
+  
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
+  .post-container {
+    animation: fadeIn 0.5s ease-out;
+  }
+  
+ 
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.4); }
+    70% { box-shadow: 0 0 0 10px rgba(79, 70, 229, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0); }
+  }
+  
+  .post-container input:focus,
+  .post-container select:focus,
+  #post-content:focus {
+    animation: pulse 1.5s infinite;
+  }
 </style>
 <body>
   <header>
-    <h1>发布帖子</h1>
+    <div class="container">
+      <h1>发布帖子</h1>
+    </div>
   </header>
   <main>
-    
     <div class="post-container">
-      <input type="text" placeholder="输入标题" id="post-title">
-      <div class="divider"></div>
+      <input type="text" placeholder="分享你的想法..." id="post-title" autocomplete="off">
       
-      <label for="post-class">选择要发布到的板块：</label>
+      <label for="post-class">选择发布板块：</label>
       <select id="post-class">
         <?php foreach ($post_classes as $class): ?>
           <option value="<?php echo htmlspecialchars($class['id']); ?>" data-id="<?php echo htmlspecialchars($class['id']); ?>">
@@ -185,125 +410,103 @@ $conn->close();
         <?php endforeach; ?>
       </select>
 
+      <div class="divider"></div>
+      
       <div class="toolbar">
-        <button id="image_place"><i class="fas fa-image"></i> 图片</button>
-        <button id="video_place"><i class="fas fa-video"></i> 视频</button>
-        <button id="emoji_place"><i class="fas fa-rocket"></i> 表情</button>
+        <button id="image_place" aria-label="插入图片">
+          <i class="fas fa-image"></i> 图片
+        </button>
+        <button id="video_place" aria-label="插入视频">
+          <i class="fas fa-video"></i> 视频
+        </button>
+        <button id="emoji_place" aria-label="插入表情">
+          <i class="fas fa-smile"></i> 表情
+        </button>
       </div>
-      <div id="post-content" contenteditable="true"></div>
-      <button id="publish-btn">发布</button>
+      
+      <div id="post-content" contenteditable="true" placeholder="在这里写下详细内容..."></div>
+      
+      <button id="publish-btn">
+        <i class="fas fa-paper-plane mr-2"></i> 发布帖子
+      </button>
     </div>
   </main>
-<div id="emoji-putinthecontiner" style="display: none;">
-<?php
-        $directory = $_SERVER['DOCUMENT_ROOT'] . '/yhxplus/stable/emoji/one';
-        if (is_dir($directory)) {
-            if ($handle = opendir($directory)) {
-                while (($file = readdir($handle)) !== false) {
-                    if (pathinfo($file, PATHINFO_EXTENSION) === 'png') {
-                        echo '<img src="' . htmlspecialchars('../yhxplus/stable/emoji/one' . '/' . $file) . '" class="emoji-item" alt="' . htmlspecialchars($file) . '">';
-                    }
+  
+  <div id="emoji-putinthecontiner">
+    <?php
+    $directory = $_SERVER['DOCUMENT_ROOT'] . '/yhxplus/stable/emoji/one';
+    if (is_dir($directory)) {
+        if ($handle = opendir($directory)) {
+            echo '<div class="emoji-container">';
+            while (($file = readdir($handle)) !== false) {
+                if (pathinfo($file, PATHINFO_EXTENSION) === 'png') {
+                    echo '<img src="' . htmlspecialchars('../yhxplus/stable/emoji/one' . '/' . $file) . '" class="emoji-item" alt="' . htmlspecialchars($file) . '">';
                 }
-                closedir($handle);
             }
-        } else {
-            echo '<p>目录不存在！</p>';
+            echo '</div>';
+            closedir($handle);
         }
-        ?>
-</div>
+    } else {
+        echo '<p>表情库加载失败</p>';
+    }
+    ?>
+  </div>
 
-<script src="/yhxplus/stable/authgame/auth1.1.js"></script>
-</body>
-</html>
-<script>
-document.getElementById('emoji_place').addEventListener('click',function(){
-  const emojiContainer = document.getElementById('emoji-putinthecontiner');
-      layer.open({
-        type: 1,
-        title: 'Emoji',
-        content: 
-        emojiContainer.innerHTML,
-        area: ['1000px', '600px']
-        ,
-        success: function(layero, index){
-            const emojiItems = document.querySelectorAll('.emoji-item');
-            for (var i = 0; i < emojiItems.length; i++) {
-              emojiItems[i].addEventListener('click', function() {
-                var placeone_img = document.createElement('img');
-                placeone_img.src = this.src;
-                var place_span = document.createElement('span');
-                place_span.className = 'emoji-span';
-                place_span.appendChild(placeone_img);
-                document.getElementById('post-content').innerHTML += place_span.outerHTML;
-              });
-            }
+  <script src="/yhxplus/stable/authgame/auth1.1.js"></script>
+  <script src="other/j4.js"></script>
+  <script>
+    
+    document.addEventListener('DOMContentLoaded', function() {
+      const postContent = document.getElementById('post-content');
+      const placeholderText = '在这里写下详细内容...';
+      
+      
+      if (postContent.innerHTML.trim() === '') {
+        postContent.innerHTML = `<div class="placeholder" style="color: var(--text-secondary);">${placeholderText}</div>`;
+      }
+      
+      postContent.addEventListener('focus', function() {
+        const placeholder = this.querySelector('.placeholder');
+        if (placeholder) {
+          this.removeChild(placeholder);
         }
       });
-});
-document.getElementById('video_place').addEventListener('click',function(event){
-  event.preventDefault();
-    layer.prompt({title: '视频URL', formType: 2}, function(text, index2){
-        if(text !== ''){
-            layer.close(index2);
-            var html = `<video controls><source src="${text}" type="video/mp4"></video>`;
-            document.getElementById('post-content').innerHTML += html;
-      }else{
-          layer.msg('请输入视频URL');
-      }
-    })
-});
-document.getElementById('image_place').addEventListener('click',function(event){
-    layer.prompt({title: '图片URL', formType: 2}, function(text, index2){
-        if(text !== ''){
-            layer.close(index2);
-            var html = `<img src="${text}" alt="图片">`;
-            document.getElementById('post-content').innerHTML += html;
-      }else{
-          layer.msg('请输入图片URL');
-      }
-    }) 
-});
-function subimt_request(url, data) {
-    const form = document.createElement('form');
-    form.setAttribute('method', 'POST');
-    form.setAttribute('action', url);
-    form.setAttribute('style', 'display:none;'); 
-    data['fromclass'] = document.getElementById('post-class').value;
-    for (const key in data) {
-        const input = document.createElement('input');
-        input.setAttribute('type', 'hidden');
-        input.setAttribute('name', key);
-        input.setAttribute('value', data[key]);
-        form.appendChild(input);
-    }
-    document.body.appendChild(form);
-    form.submit();
-}
-document.getElementById('publish-btn').addEventListener('click',function(){
-    var titles = document.getElementById('post-title').value;
-    var contents = document.getElementById('post-content').innerHTML;
-    if(titles === '' || titles === null){
-        Qmsg.error('帖子标题不能为空');
-        return false;
-    }
-    if(contents === '' || contents === null){
-        Qmsg.error('帖子内容不能为空');
-        return false;
-    }
-    var post_id = sessionStorage.getItem('user');
-    auth_game.auth_new(1,2)
-    .then(result=>{
-        if(result){
-             var _0xodt='jsjiami.com.v7';var _0x2a385a=_0x4d3b;(function(_0xf63897,_0x437186,_0x35e0fc,_0x5e5b8a,_0x43ccb9,_0x3fcb08,_0x5bfcb9){return _0xf63897=_0xf63897>>0x1,_0x3fcb08='hs',_0x5bfcb9='hs',function(_0x33c928,_0x420d01,_0x24fa57,_0x5ec96d,_0xb15ae3){var _0x3a8822=_0x4d3b;_0x5ec96d='tfi',_0x3fcb08=_0x5ec96d+_0x3fcb08,_0xb15ae3='up',_0x5bfcb9+=_0xb15ae3,_0x3fcb08=_0x24fa57(_0x3fcb08),_0x5bfcb9=_0x24fa57(_0x5bfcb9),_0x24fa57=0x0;var _0x3d2f65=_0x33c928();while(!![]&&--_0x5e5b8a+_0x420d01){try{_0x5ec96d=-parseInt(_0x3a8822(0x1e5,'vhZI'))/0x1+-parseInt(_0x3a8822(0x1dd,'(Ln#'))/0x2*(parseInt(_0x3a8822(0x1dc,'zR]L'))/0x3)+-parseInt(_0x3a8822(0x1e3,'w2]j'))/0x4+parseInt(_0x3a8822(0x1ec,'Npyf'))/0x5*(-parseInt(_0x3a8822(0x1e7,'xRNP'))/0x6)+parseInt(_0x3a8822(0x1e0,'CBh*'))/0x7*(parseInt(_0x3a8822(0x1df,'Qzho'))/0x8)+parseInt(_0x3a8822(0x1d9,'WEUu'))/0x9*(-parseInt(_0x3a8822(0x1e8,'3kAD'))/0xa)+parseInt(_0x3a8822(0x1de,'60l#'))/0xb;}catch(_0x195a51){_0x5ec96d=_0x24fa57;}finally{_0xb15ae3=_0x3d2f65[_0x3fcb08]();if(_0xf63897<=_0x5e5b8a)_0x24fa57?_0x43ccb9?_0x5ec96d=_0xb15ae3:_0x43ccb9=_0xb15ae3:_0x24fa57=_0xb15ae3;else{if(_0x24fa57==_0x43ccb9['replace'](/[FCeQhKpfLWJUrTbySGXuR=]/g,'')){if(_0x5ec96d===_0x420d01){_0x3d2f65['un'+_0x3fcb08](_0xb15ae3);break;}_0x3d2f65[_0x5bfcb9](_0xb15ae3);}}}}}(_0x35e0fc,_0x437186,function(_0x41ebb7,_0x53ef95,_0x1d01bd,_0x5fce69,_0x1ad633,_0x4cfac8,_0x5b5652){return _0x53ef95='\x73\x70\x6c\x69\x74',_0x41ebb7=arguments[0x0],_0x41ebb7=_0x41ebb7[_0x53ef95](''),_0x1d01bd='\x72\x65\x76\x65\x72\x73\x65',_0x41ebb7=_0x41ebb7[_0x1d01bd]('\x76'),_0x5fce69='\x6a\x6f\x69\x6e',(0x1951fb,_0x41ebb7[_0x5fce69](''));});}(0x190,0xbc3b8,_0x42ee,0xca),_0x42ee)&&(_0xodt=0x90a);function _0x4d3b(_0x56e717,_0x3ad9e6){var _0x42ee40=_0x42ee();return _0x4d3b=function(_0x4d3b78,_0x42c52a){_0x4d3b78=_0x4d3b78-0x1d8;var _0x57bcad=_0x42ee40[_0x4d3b78];if(_0x4d3b['ymSZUj']===undefined){var _0xda1fe5=function(_0x257a62){var _0x1a7f16='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=';var _0xb7cfa6='',_0x7797a='';for(var _0x49223a=0x0,_0x6e5767,_0x1c856d,_0x3634fb=0x0;_0x1c856d=_0x257a62['charAt'](_0x3634fb++);~_0x1c856d&&(_0x6e5767=_0x49223a%0x4?_0x6e5767*0x40+_0x1c856d:_0x1c856d,_0x49223a++%0x4)?_0xb7cfa6+=String['fromCharCode'](0xff&_0x6e5767>>(-0x2*_0x49223a&0x6)):0x0){_0x1c856d=_0x1a7f16['indexOf'](_0x1c856d);}for(var _0x1950ee=0x0,_0x2c6617=_0xb7cfa6['length'];_0x1950ee<_0x2c6617;_0x1950ee++){_0x7797a+='%'+('00'+_0xb7cfa6['charCodeAt'](_0x1950ee)['toString'](0x10))['slice'](-0x2);}return decodeURIComponent(_0x7797a);};var _0x471aaa=function(_0x357c8d,_0x5e87a6){var _0x3150ea=[],_0x50d42e=0x0,_0x53c5e0,_0x399990='';_0x357c8d=_0xda1fe5(_0x357c8d);var _0xd12994;for(_0xd12994=0x0;_0xd12994<0x100;_0xd12994++){_0x3150ea[_0xd12994]=_0xd12994;}for(_0xd12994=0x0;_0xd12994<0x100;_0xd12994++){_0x50d42e=(_0x50d42e+_0x3150ea[_0xd12994]+_0x5e87a6['charCodeAt'](_0xd12994%_0x5e87a6['length']))%0x100,_0x53c5e0=_0x3150ea[_0xd12994],_0x3150ea[_0xd12994]=_0x3150ea[_0x50d42e],_0x3150ea[_0x50d42e]=_0x53c5e0;}_0xd12994=0x0,_0x50d42e=0x0;for(var _0x258495=0x0;_0x258495<_0x357c8d['length'];_0x258495++){_0xd12994=(_0xd12994+0x1)%0x100,_0x50d42e=(_0x50d42e+_0x3150ea[_0xd12994])%0x100,_0x53c5e0=_0x3150ea[_0xd12994],_0x3150ea[_0xd12994]=_0x3150ea[_0x50d42e],_0x3150ea[_0x50d42e]=_0x53c5e0,_0x399990+=String['fromCharCode'](_0x357c8d['charCodeAt'](_0x258495)^_0x3150ea[(_0x3150ea[_0xd12994]+_0x3150ea[_0x50d42e])%0x100]);}return _0x399990;};_0x4d3b['haHnxz']=_0x471aaa,_0x56e717=arguments,_0x4d3b['ymSZUj']=!![];}var _0x3f2335=_0x42ee40[0x0],_0x390be7=_0x4d3b78+_0x3f2335,_0x107b8b=_0x56e717[_0x390be7];return!_0x107b8b?(_0x4d3b['ZlBSey']===undefined&&(_0x4d3b['ZlBSey']=!![]),_0x57bcad=_0x4d3b['haHnxz'](_0x57bcad,_0x42c52a),_0x56e717[_0x390be7]=_0x57bcad):_0x57bcad=_0x107b8b,_0x57bcad;},_0x4d3b(_0x56e717,_0x3ad9e6);}function _0x42ee(){var _0x129357=(function(){return[_0xodt,'RTjJKbsCjLGUiupayShmpiWr.ScQFofemXyQ.hv7==','W4Xlb2awpColWRhdM8oiamkpWRO','uSoBW5rRvmkrWRKaW7tdMf8u','gheQWPGsp8kfBJJcGCo8W6mw','W7xcJSoVW7VcHCkXtZC','qCk1W4XLBCk5kmoHA0ZdRmoMwG','gNTsW7zkF8osAW'].concat((function(){return['b2W5gLHIW4adWQlcUMmuWO7dIcG','WORdP8kXsmo5W4FcSs0','emoRWOBcHmodpeBdH2LqfSkjlG','W4SDd8kmy8kQWP0TgwzytmkyW64','hhTdW4Dqr8o+vq','W5ZdOKGGWP9vW6mwcG','jv9HrCklu8kLW7fxW4TT','W4JdMSkyWRLiErhdTmofhCkU'].concat((function(){return['mqn+W5ZdVGXbWQW','ySoqpxSetComgHXve8o9hmo6','jGS3ytTZgSodeG','rmosWPT3WRiVgCoeWPiBWRu','EmkcW5VdK8oAWPW1WRm','W43dN8kBWRLofGVdMColjSklW7G','WPyJW6pdRbdcGg4RvSkuf8kaWP4'];}()));}()));}());_0x42ee=function(){return _0x129357;};return _0x42ee();};subimt_request('callplus.php',{'title':titles,'content':contents,'id':post_id,'token':_0x2a385a(0x1ea,'[##1')});var version_ = 'jsjiami.com.v7';
-        }else{
-            Qmsg.error("人机验证失败，请重试");
+      
+      postContent.addEventListener('blur', function() {
+        if (this.innerHTML.trim() === '') {
+          this.innerHTML = `<div class="placeholder" style="color: var(--text-secondary);">${placeholderText}</div>`;
         }
+      });
+      
+      
+      const emojiBtn = document.getElementById('emoji_place');
+      const emojiContainer = document.getElementById('emoji-putinthecontiner');
+      
+      emojiBtn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        
+        const rect = this.getBoundingClientRect();
+        emojiContainer.style.display = emojiContainer.style.display === 'block' ? 'none' : 'block';
+        emojiContainer.style.top = `${rect.bottom + window.scrollY + 10}px`;
+        emojiContainer.style.left = `${rect.left + window.scrollX}px`;
+      });
+      
+      
+      document.addEventListener('click', function() {
+        emojiContainer.style.display = 'none';
+      });
+      
+      
+      emojiContainer.addEventListener('click', function(e) {
+        e.stopPropagation();
+      });
+    
     });
-});
-</script>
-<script>
-  if (window === window.top) {
-        alert("服务器异常");
-        location.href = "/ban.php";
+    
+    if (window === window.top) {
+      alert("服务器异常");
+      location.href = "/ban.php";
     }
-</script>
+  </script>
+</body>
+</html>
