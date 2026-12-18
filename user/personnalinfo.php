@@ -26,14 +26,12 @@ if($stmt->execute()){
     }else{
         $stmt->close();
         $conn->close();
-        require('../404.php');
-        exit;
+        die('查询异常');
     }
 }else{
     $stmt->close();
     $conn->close();
-    require('../404.php');
-    exit;
+    die('异常错误');
 }
 $level = floor($result_personal['spkcin']/1000);
 $bars_json = json_decode($result_personal['bars'], true);

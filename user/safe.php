@@ -1,5 +1,5 @@
 <?php
-define('openss',false);
+define('openss',true);
 define('__ROOT__', $_SERVER['DOCUMENT_ROOT'] . '/');
 function md5_allfile_put($directory, $jsonFile) {
     $md5Values = [];

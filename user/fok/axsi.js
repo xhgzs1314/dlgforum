@@ -156,10 +156,6 @@ function post_givecoin(){
     });
     }
     var userid = sessionStorage.getItem("user");
-    if(__juiopl_userid_gunjol === null || __juiopl_userid_gunjol === ''){
-        Qmsg.error('请先登录');
-        return false;
-    }
     var givevalue = document.getElementById("other-input").value;
     if(poster_idd === userid){
         Qmsg.error('不能给自己打赏');
@@ -210,10 +206,6 @@ function postconment() {
     });
     }
     var usserr_id = sessionStorage.getItem("user");
-    if(__juiopl_userid_gunjol === null || __juiopl_userid_gunjol === ''){
-        Qmsg.error('请先登录');
-        return false;
-    }
     var commentvalue = document.getElementById("comment-input").innerHTML;
     if (commentvalue === '') {
         Qmsg.error('评论不能为空');
@@ -299,10 +291,6 @@ function __json_about__notshowcomments() {
 x_all_people.forEach(function (item) {
     item.addEventListener('click', function () {
         const elsepare = item.parentElement.parentElement;
-        if(__juiopl_userid_gunjol === null || __juiopl_userid_gunjol === ''){
-            Qmsg.error('请先登录');
-            return false;
-        }
         let frombyid = elsepare.getAttribute('data-cool');
         layer.open({
             type: 1, 
@@ -346,10 +334,6 @@ x_all_people.forEach(function (item) {
                     });
                 });
                 document.getElementById('replyBtn').addEventListener('click', function() {
-                    if(__juiopl_userid_gunjol === null || __juiopl_userid_gunjol === ''){
-                        Qmsg.error('请先登录');
-                        return false;
-                    }
                     const replyContent = document.getElementById('replyInput').innerHTML.trim();
                     if (replyContent === '') {
                         Qmsg.error('回复内容不能为空');
@@ -460,10 +444,6 @@ x_all_people.forEach(function (item) {
                         boolt = false;
                     }
                 }
-                if(__juiopl_userid_gunjol === null || __juiopl_userid_gunjol === ''){
-                    Qmsg.error('请先登录');
-                    return false;
-                }
                 if(becomment_id !== myid || boolt === false){
                     layer.alert('熬夜开发中...泥不要再click窝了');
                     return false;
@@ -551,9 +531,6 @@ x_all_people.forEach(function (item) {
         }
         const all_comments = document.querySelectorAll('.comment-likes');
         all_comments.forEach(function (item) {
-            if(__juiopl_userid_gunjol === null || __juiopl_userid_gunjol === ''){
-                return false;
-            }
             const headman = item.parentElement.parentElement;
             const copid = headman.getAttribute('data-cool');
             const useridmy = sessionStorage.getItem('user');
@@ -638,10 +615,7 @@ x_all_people.forEach(function (item) {
             }
 
         }
-        const fewter_bsae = document.getElementById('likes_gives_gooder');
-        if(__juiopl_userid_gunjol === null || __juiopl_userid_gunjol === ''){
-            return false;
-        }
+        const fewter_bsae = document.getElementById('likes_gives_gooder')
         indexeddb_check(`post_${post_idd}`, `likes`)
             .then(result_s=>{
                 if(!result_s.exists){
@@ -722,10 +696,7 @@ x_all_people.forEach(function (item) {
             }
 
         }
-        const fewter_bsae = document.getElementById('likes_gives_saveer');
-        if(__juiopl_userid_gunjol === null || __juiopl_userid_gunjol === ''){
-            return false;
-        }
+        const fewter_bsae = document.getElementById('likes_gives_saveer')
         indexeddb_check(`post_${post_idd}`, `saves`)
             .then(result_s=>{
                 if(!result_s.exists){
@@ -869,7 +840,7 @@ x_all_people.forEach(function (item) {
           function songetbtn_delte(){
             const btns_willcl = document.querySelector('.menu-button');
             if(poster_idd !== sessionStorage.getItem('user')){
-                btns_willcl.style.visibility = 'hidden';
+                btns_willcl.style.display = 'none';
                 return false;
             }
             btns_willcl.addEventListener('click', function() {

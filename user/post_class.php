@@ -1,42 +1,13 @@
 <?php
-function cookie_checkuserinlist($value) {
-    $listss = [];
-    if (!isset($_COOKIE) || empty($_COOKIE)) {
-        return [false,-1]; 
-    }
-    foreach ($_COOKIE as $key => $cookieValue) {
-        if (strpos($key, 'user_key_') === 0) {
-            $listss[] = $cookieValue;
-            if ($cookieValue === $value) {
-                return [true, $listss];
-            }
-        }
-    }
-    return [false, $listss];
-  }
-if (isset($_COOKIE['user_key'])) {
-    $currentUser = $_COOKIE['user_key'];
-    $gettis_bolaos = cookie_checkuserinlist($currentUser);
-    if($gettis_bolaos[0]){
-      $currentUser = $gettis_bolaos[1];
-    }else{
-    $currentUser = [-1];
-    }
-  }else{
-    $currentUser = [-1];
-  }
+require('../cofd/safetp.php');
 require('../cofd/common.php');
-if($currentUser[0] == null || $currentUser[0] == ''|| $currentUser[0] == -1){
-    $levels_user = 0;
-}else{
-    $sql2 = "SELECT spkcin FROM user WHERE id = ?";
-    $stmt2 = $conn->prepare($sql2);
-    $stmt2->bind_param("s", $currentUser[0]);
-    $stmt2->execute();
-    $result2 = $stmt2->get_result();
-    $row2 = $result2->fetch_assoc();
-    $levels_user = floor((int)$row2['spkcin'] / 1000);
-}
+$sql2 = "SELECT spkcin FROM user WHERE id = ?";
+$stmt2 = $conn->prepare($sql2);
+$stmt2->bind_param("s", $currentUser[0]);
+$stmt2->execute();
+$result2 = $stmt2->get_result();
+$row2 = $result2->fetch_assoc();
+$levels_user = floor((int)$row2['spkcin'] / 1000);
 $sql = "SELECT names, describeion,id,levels FROM post_class";
 $result = $conn->query($sql);
 ?>
@@ -48,7 +19,6 @@ $result = $conn->query($sql);
     <title>板块-ALL</title>
 </head>
 <style>
-
 body {
     font-family: "Segoe UI", Arial, sans-serif;
     background-color: #f5f5f5;
@@ -64,15 +34,10 @@ body {
     width: 80%;
     max-width: 1200px;
     background-color: #fff;
-    box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
     padding: 20px;
-    border-radius: 12px;
+    border-radius: 8px;
     margin-top: 20px;
-    transition: box-shadow 0.3s ease;
-}
-
-.container:hover {
-    box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
 }
 
 .title {
@@ -81,11 +46,6 @@ body {
     font-size: 2.5em;
     margin-bottom: 20px;
     font-weight: bold;
-    background: linear-gradient(to right, #4CAF50, #8BC34A);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
 }
 
 .category-list {
@@ -98,17 +58,11 @@ body {
 .category {
     flex: 1 1 300px;
     background-color: #f9f9f9;
-    padding: 20px;
-    border-radius: 12px;
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    padding: 15px;
+    border-radius: 8px;
+    box-shadow: 0 0 5px rgba(0, 0, 0, 0.1);
     overflow: hidden;
     position: relative;
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-.category:hover {
-    transform: translateY(-10px);
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
 }
 
 .category-title {
@@ -128,52 +82,27 @@ body {
     font-size: 1em;
     color: #333;
     line-height: 1.6;
-    padding: 15px;
+    padding: 10px;
     background-color: #fff;
-    border-radius: 12px;
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+    box-shadow: 0 0 5px rgba(0, 0, 0, 0.1);
     margin-top: 10px;
     overflow-y: auto;
     max-height: 200px;
 }
 
 .announcement::-webkit-scrollbar {
-    width: 10px;
+    width: 8px;
 }
 
 .announcement::-webkit-scrollbar-thumb {
     background: #4CAF50;
-    border-radius: 5px;
+    border-radius: 4px;
 }
 
 .announcement::-webkit-scrollbar-track {
     background: #f1f1f1;
-    border-radius: 5px;
-}
-
-
-@media (max-width: 768px) {
-    .container {
-        padding: 15px;
-    }
-
-    .title {
-        font-size: 2em;
-    }
-
-    .category {
-        flex: 1 1 100%;
-        margin-bottom: 20px;
-    }
-
-    .category-title {
-        font-size: 1.2em;
-    }
-
-    .announcement {
-        font-size: 0.9em;
-        padding: 10px;
-    }
+    border-radius: 4px;
 }
 </style>
 <body>

@@ -16,6 +16,7 @@ if($auth_token != token) {
     header('HTTP/1.0 405 Forbidden');
     exit;
 }
+require('../cofd/safetp.php');
 require '../cofd/common.php';
 $search = $_POST['search_p'] ?? 'all_post_toshow'; 
 $pageSize = 5; 
@@ -24,7 +25,7 @@ $offset = ($page - 1) * $pageSize;
 if($search == 'all_post_toshow'){
     $sql = "SELECT id,phead, pbody,zt,encourage,likes,poot FROM post LIMIT $pageSize OFFSET $offset";
 }else{
-    $sql = "SELECT id,phead, pbody,zt,encourage,likes,poot FROM post WHERE phead LIKE '%$search%' LIMIT $pageSize OFFSET $offset";
+    $sql = "SELECT id,phead, pbody,zt,encourage,likes,poot FROM post WHERE class='$search' LIMIT $pageSize OFFSET $offset";
 }
 $result = $conn->query($sql);
 echo '<style>
@@ -125,7 +126,76 @@ echo '<style>
 #postgivesaveer{
     color: #ffdd57;  
 }
+.notification-bar {
+    background-color: #1e1e1e;
+    color: #fff;
+    padding: 10px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    white-space: nowrap;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5);
+    position: relative;
+    height: 125px;
+    margin-bottom: 15px;
+}
+
+.notification-title {
+    font-size: 18px;
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 10px;
+}
+
+.notification-content {
+    overflow-y: auto;
+    height: 90px;
+}
+.notification-bar::-webkit-scrollbar {
+    background-color: #888;   
+    border-radius: 5px;      
+    display: none;            
+
+}
+
+.notification-content::-webkit-scrollbar {
+    background-color: #888;   
+    border-radius: 5px;       
+}
+.notification {
+    display: block;
+    padding: 5px 10px;
+    margin-bottom: 5px;
+    border-radius: 5px;
+    background-color: #333;
+    animation: slideIn 5s linear infinite;
+}
+
+@keyframes slideIn {
+    0% { transform: translateY(100%); }
+    100% { transform: translateY(-100%); }
+}
+
 </style>';
+?>
+<div class="notification-bar">
+    <div class="notification-title">公告栏</div>
+    <div class="notification-content">
+        <?php
+        $fromw = $search; 
+        $sql = "SELECT titlea, contentb FROM notice_class WHERE fromw='$fromw'";
+        $result33 = $conn->query($sql);
+
+        if ($result33->num_rows > 0) {
+            while ($row24 = $result33->fetch_assoc()) {
+                $title = $row24['titlea'];
+                $content = $row24['contentb'];
+                echo '<div class="notification" onclick="showNotification(\'' . $title . '\', \'' . $content . '\')">' . htmlspecialchars($title) . '</div>';
+            }
+        }
+        ?>
+    </div>
+</div>
+<?php
 if ($result->num_rows > 0) {
     echo '<div class="post-list">';
     while ($row = $result->fetch_assoc()) {
@@ -157,7 +227,7 @@ if ($result->num_rows > 0) {
     exit;
 }
 
-$totalSql = "SELECT COUNT(*) AS total FROM post WHERE phead LIKE '%$search%'";
+$totalSql = "SELECT COUNT(*) AS total FROM post WHERE class = '$search'";
 $totalResult = $conn->query($totalSql);
 $totalRow = $totalResult->fetch_assoc();
 $totalPosts = $totalRow['total'];
@@ -175,4 +245,9 @@ echo '</div>';
     var newgetinfo = <?php echo json_encode($filecontent); ?>;
     eval(newgetinfo);
     document.getElementById('fuckingscript').remove();
+</script>
+<script>
+    function showNotification(title, content) {
+        parent.layer.alert(content);
+    }
 </script>

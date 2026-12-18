@@ -1,4 +1,5 @@
 <?php
+require('../cofd/safetp.php');
 error_reporting(0);
 define('token','yhalpomxhys0183');
 if ($_SERVER['REQUEST_METHOD']!== 'POST') {
@@ -138,7 +139,7 @@ if(floor((int)$nowspkcin / 1000) < (int)$gogfu_level){
 
 body, html {
     font-family: 'Roboto Mono', monospace;
-    background: linear-gradient(-45deg, #ffccbc, #ff6f61, #d94e5d);
+    background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
     background-size: 400% 400%;
     animation: gradientBG 15s ease infinite;
 
@@ -491,8 +492,7 @@ body::-webkit-scrollbar{
 .page-title-bar {
         font-size: 24px;
         font-weight: bold;
-
-
+        margin-right: 30px;
     }
     </style>
 </head>

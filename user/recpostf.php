@@ -1,4 +1,5 @@
 <?php
+require('../cofd/safetp.php');
 require('../cofd/common.php');
 $sql_s = "SELECT id,phead,pbody,encourage,likes,timei,zt FROM post";
 $stmt = $conn->prepare($sql_s);
@@ -34,35 +35,25 @@ $posts = array_filter($posts, function($post) {
   <title>帖子推荐</title>
 </head>
 <style>
-
-body {
-  font-family: 'Arial', sans-serif;
+    body {
+  font-family: Arial, sans-serif;
   margin: 0;
   padding: 0;
   background-color: #f4f4f4;
-  color: #333;
-  line-height: 1.6;
 }
 
 .container {
-  max-width: 1200px; 
+  max-width: 800px;
   margin: 20px auto;
   padding: 20px;
   background: #fff;
   border-radius: 8px;
-  box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
-  transition: box-shadow 0.3s ease;
-}
-
-.container:hover {
-  box-shadow: 0 0 20px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
 }
 
 h1 {
   text-align: center;
   color: #333;
-  font-size: 2.5rem;
-  margin-bottom: 20px;
 }
 
 .sort-options {
@@ -73,13 +64,11 @@ h1 {
 .sort-btn {
   margin: 0 10px;
   padding: 10px 20px;
-  background-color: #007bff;
+  background-color: #007BFF;
   color: #fff;
   border: none;
   border-radius: 4px;
   cursor: pointer;
-  font-size: 1rem;
-  transition: background-color 0.3s ease;
 }
 
 .sort-btn:hover {
@@ -92,67 +81,27 @@ h1 {
 
 .post-item {
   background: #f9f9f9;
-  padding: 20px;
-  margin-bottom: 15px;
+  padding: 15px;
+  margin-bottom: 10px;
   border: 1px solid #ddd;
-  border-radius: 8px;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-.post-item:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+  border-radius: 4px;
 }
 
 .post-title {
-  font-size: 1.5rem;
+  font-size: 18px;
   font-weight: bold;
   color: #333;
-  margin-bottom: 10px;
 }
 
 .post-content {
-  font-size: 1rem;
+  font-size: 14px;
   color: #666;
-  margin-bottom: 10px;
 }
 
 .post-info {
-  font-size: 0.9rem;
+  font-size: 12px;
   color: #999;
   margin-top: 5px;
-}
-
-
-@media (max-width: 768px) {
-  .container {
-    padding: 15px;
-  }
-
-  h1 {
-    font-size: 2rem;
-  }
-
-  .sort-btn {
-    padding: 8px 15px;
-    font-size: 0.9rem;
-  }
-
-  .post-item {
-    padding: 15px;
-  }
-
-  .post-title {
-    font-size: 1.2rem;
-  }
-
-  .post-content {
-    font-size: 0.9rem;
-  }
-
-  .post-info {
-    font-size: 0.8rem;
-  }
 }
 </style>
 <body>
