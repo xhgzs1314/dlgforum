@@ -1,106 +1,114 @@
-# 熙鹤轻量论坛v1 — 部署与运维文档
+# 熙鹤轻量论坛-星空1.76 — 部署与运维文档
 
 ## 版本定位
 
-轻量论坛线的初始版本，形成于 2024-06-15，在十个版本目录中排第 1。程序为 PHP + MySQL 的传统多页面应用，无框架、无 Composer 依赖、无前端构建步骤，全部业务脚本可直接由 Web 服务器解释执行。本版本确立发帖审核流程，后续版本在此基础上扩展社交与商业化模块。
+轻量论坛线的第二个版本，形成于 2024-07-02，在十个版本目录中排第 2。本版本在初始版本基础上增加公共聊天室与个人私信，前台界面改为星空主题，运行环境门槛由 PHP 7.4 降至 7.2。
 
 ## 技术架构
 
-**运行模型**：每个页面是一次独立 HTTP 请求，公共逻辑由 `cofd/common.php` 引入，`install/inl.sql` 建表。没有路由层，URL 对应真实文件路径。
+**运行模型**：沿用多页面 PHP 应用结构，公共入口为 `cofd/common.php`，无路由层、无框架。`new mysqli` 建立连接并保存为全局 `$conn`。
 
-**配置层**：`config.php` 只有 `$db_host`、`$db_user`、`$db_pass`、`$db_name` 四个变量，初始值为 `localhost / 555555 / 555555 / 555555`。本版本不存在 `setting.php`，站点名称等常量写在各页面内。`cofd/common.php` 以 `__DIR__.'/../config.php'` 引入配置，使用 `new mysqli` 建立连接，结果保存到全局变量 `$conn`，连接失败时直接 `die`。
+**配置层**：`config.php` 仍为四个数据库变量，初值 `localhost / 555555 / 555555 / 555555`。本版本不存在 `setting.php`。站点级参数分散在：
 
-**数据库层**：`install/inl.sql` 建 4 张表，均为 MyISAM，未声明字符集，未调用 `set_charset`：
+- `api/config.json`：数组形式，首项为聊天室人数上限（示例值 5000），第二项为公共聊天室公告。
+- `api/config2.json`：首项为私信条数上限（示例值 2000），第二项为私信提示文本。
+- `admin/xuplwzxy/xydoc.php`：管理员昵称、QQ、简介，由后台表单写回。
+
+**数据库层**：`install/inl.sql` 建 5 张表，比 v1 增加 `messages`，并扩宽 `post.fromer`：
 
 | 表 | 关键字段 | 说明 |
 |---|---|---|
-| `users` | `username`, `password` | 后台账号表，种子数据 `admin/123456`，无主键 |
-| `user` | `id`, `username`, `password`, `tximg`, `uname` | 前台用户表，`id` 为 `rand()` 生成的 7 位数字，`tximg` 存头像 URL |
-| `post` | `id`, `phead`, `pbody`, `zt`, `fromer` | 帖子表，`zt='0'` 待审、`'1'` 通过，`fromer` 存发帖人 `user.id` |
-| `mail` | `id`, `title`, `content`, `user_for` | 公告表，`user_for='0'` 表示全员 |
+| `users` | `username`, `password` | 后台账号，明文 `admin/123456` |
+| `user` | `id`, `username`, `password`, `tximg`, `uname` | 前台用户 |
+| `post` | `id`, `phead`, `pbody`, `zt`, `fromer VARCHAR(400)` | `fromer` 由 100 扩为 400，为私聊留出路径字段空间 |
+| `mail` | `id`, `title`, `content`, `user_for` | 公告 |
+| `messages` | `id INT AUTO_INCREMENT PRIMARY KEY`, `home`, `homelink`, `tperson` | 私聊会话索引；`homelink` 指向会话记录文件，`tperson` 以 `A|B`/`B|A` 双写防重复 |
 
-**会话与鉴权**：登录态由 Cookie `user_key` 与浏览器 `sessionStorage.user` 双载体构成，值均为 `user.id`。没有 `session_start()`，没有 token，密码明文存储与比对。`cofd/safetp.php` 引入 `cofd/blacklist.php` 做 IP 黑名单匹配，并把服务端 cookie 值注入页面，由前端比对 `sessionStorage.user`，不一致则跳 `/ban.php`。后台另用 `sessionStorage.users` 保存管理员名，`cofd/locokie.php` 负责校验。
+**会话与鉴权**：与 v1 相同，`user_key` Cookie + `sessionStorage.user/user_nm/sspng`。`cofd/safetp.php` 做 IP 黑名单与前端一致性校验，`ban.php` 访问即封 IP。口令明文，无 token，无 `user_key_*` 多账号机制。
 
 **请求流程**：
 
-1. 发帖：`user/zgsq.php` 表单 → `user/callplus.php?title=&content=&id=`，生成 8 位不重复帖子 ID，`INSERT` 时 `zt='0'`，跳转 `../user/`。
-2. 详情：`user/gctdxq.php?id=`，`GET id` 直接拼入 SQL，`zt='0'` 时终止输出。
-3. 登录：`user/login.php` → `user/calllog.php`，明文比对后写 `user_key` 与 sessionStorage，跳转 `./index.php`。
-4. 后台登录：`admin/login.php` → `admin/call/calllog.php`，写 `sessionStorage.users`。
+1. 发帖：与 v1 一致，`user/zgsq.php` → `user/callplus.php?title=&content=&id=`，`zt='0'` 待审。
+2. 详情：`user/gctdxq.php?id=`，SQL 直接拼接，`zt='0'` 拒绝访问，本版增加作者 ID 复制按钮。
+3. 公共聊天：`user/send.php` 接收 `POST message/username/userid/png`，以 `FILE_APPEND` 追加到相对路径 `lts.txt`；`user/gavef.php` 读取并渲染记录。
+4. 私聊会话：`user/addtalk.php` 在 `api/message/{id}alx{id}.txt` 创建会话文件并写 `messages`；`user/deltalk.php` 按 `homelink` 删除文件与记录，用 HTTP 状态码 250/400/600 表示业务结果。
+5. 私聊消息：`user/message.php` 读取 `api/config2.json`，写 cookie `address` 为会话文件路径；`user/send2.php` 按 `$_COOKIE['address']` 写入消息。
 
-**文件存储**：无上传落盘逻辑，头像存外链 URL。写入操作包括 `ban.php` 写 `cofd/blacklist.php`、`install/call.php` 写 `config.php`、`admin/call/callbo.php` 等写 `admin/xuplwzxy/xydoc.php`，均无文件锁。`.htaccess` 与 `nginx.htaccess` 都是空文件，无伪静态规则。
+**文件存储**：聊天室与私聊全部基于文件，不使用数据库存消息。写文件点包括 `user/lts.txt`、`api/message/*.txt`、`cofd/blacklist.php`、`admin/xuplwzxy/xydoc.php`、`api/config.json`。所有写入均无 `flock()`，高并发下 JSON 行可能交错。`send2.php` 的目标路径来自客户端 cookie，属可控写入面。`.htaccess` 与 `nginx.htaccess` 为空文件。
 
 ## 运行环境
 
-- PHP 7.4 及以上。`cofd/common.php` 用 `version_compare` 校验，低于 7.4.0 时输出"php版本必须是7.4及以上"并退出。
-- MySQL，需支持 MyISAM。
-- Web 服务器须允许 PHP 脚本执行；`user/`、`cofd/`、`admin/xuplwzxy/` 目录需对 Web 进程可写。
-- 程序使用 `/ban.php`、`/wh.php` 等站点根绝对路径跳转，必须部署在域名根目录。
+- PHP 7.2 及以上，`cofd/common.php` 用 `version_compare(phpversion(),'7.2.0')` 校验。
+- MySQL，支持 MyISAM。
+- 可写目录：`user/`（聊天记录）、`api/` 与 `api/message/`（私聊会话）、`cofd/`（黑名单）、`admin/xuplwzxy/`（管理员配置）。
+- 必须部署在站点根目录，业务跳转使用 `/ban.php`、`/wh.php` 等根绝对路径。
 
 ## 功能模块
 
-- 用户注册：四位图形验证码，用户名上限 10 字符，`user/callreg.php` 以 `rand()` 生成数字 ID。
-- 用户登录：`user/calllog.php` 明文比对口令，写 cookie 与 sessionStorage。
-- 发帖与审核：`user/zgsq.php` 提交，`user/callplus.php` 落库并置待审，后台 `admin/set.php` 审核。
-- 浏览与检索：`user/gctd.php` 列表分页，`user/callsearch.php` 标题搜索，`user/gctdxq.php` 只读详情。
-- 资料修改：`user/forme.php`、`user/update.php` 更新用户名与头像外链。
-- 站内通知：`user/notice.php` 读取 `mail` 表公告。
-- 后台管理：`admin/set.php` 提供站点设置、帖子列表、帖子审核、公告管理。
-- 管理员资料：`admin/call/callbo.php`、`admin/call/callxywz.php` 等将配置写入 `admin/xuplwzxy/xydoc.php`。
+- 继承 v1 的注册登录、发帖审核、搜索详情、资料修改、站内通知与后台管理。
+- 公共聊天室：`user/lts.php` 读取 `api/config.json` 加载界面，`user/lts/chatpublic.js` 轮询拉取 `user/gavef.php`，后台配置入口 `admin/lts-pz.php`、`admin/call/calllts.php`。
+- 个人私信：会话列表 `user/sxp.php`、创建 `user/addtalk.php`、查找对象 `user/dopi.php`、消息读写 `user/message.php` 与 `user/send2.php`、删除 `user/deltalk.php`。
+- 详情辅助：帖子详情页显示作者 ID 并提供复制到剪贴板，用于发起私聊。
+- 星空主题：`user/index.php`、`user/zgsq.php`、`user/forme.php` 使用深色渐变、荧光绿导航、星体动画。
+- 表单校验：发帖与资料表单增加空值检查。
 
 ## 目录结构
 
 | 目录 | 用途 | 运维关注 |
 |---|---|---|
-| `admin/` | 后台入口、审核、站点设置 | `xuplwzxy/` 下的 PHP 配置文件需可写 |
-| `api/` | 空目录或占位 | 后续版本用于聊天室配置 |
-| `ast/` | 样式、脚本、字体 | 静态资源，可直接 CDN 化 |
-| `cofd/` | 公共连接、黑名单、登录校验 | `blacklist.php` 需可写 |
-| `install/` | 安装表单、SQL 导入、建表脚本 | 安装完成后须删除 |
-| `pay/` | 支付占位 | 本版本无支付逻辑 |
-| `user/` | 前台页面与处理脚本 | 部分脚本直接拼 SQL |
-| `yhxplus/` | 鉴权资源占位 | 本版本未启用 |
+| `admin/` | 后台管理与聊天室配置 | `call/calllts.php` 写 `api/config.json` |
+| `api/` | `config.json`、`config2.json`、`message/` 会话文件 | 需可写，需纳入备份 |
+| `ast/` | 前端资源，新增 `lts.css` | 静态文件 |
+| `cofd/` | 公共连接与登录校验 | `blacklist.php` 需可写 |
+| `install/` | 安装入口与建表脚本，新增 `messages` 表 | 安装后删除 |
+| `user/` | 前台页面，新增 `lts/` 与私信脚本 | `lts.txt` 需可写 |
 
 ## 部署
 
-1. 将目录内容部署到站点根目录，确认可经由 `http://域名/index.php` 访问。
-2. 创建 MySQL 数据库，将 `config.php` 四项参数改为实际凭据。
-3. 访问 `/install/`，按表单填写数据库信息。`install/call.php` 逐行读取 `inl.sql` 执行，随后覆写 `config.php`。
-4. 手工删除整个 `install/` 目录。本版本没有 `safebe.php` 自清理机制。
-5. 修改 `users` 表与 `user` 表中的默认口令 `123456`。
-6. 设置目录权限：`user/`、`cofd/`、`admin/xuplwzxy/` 可写，其余只读。
-7. 验证：访问前台注册与登录，后台使用 `admin/123456` 登录并审核一篇测试帖。
+1. 部署到站点根目录。
+2. 创建数据库并填写 `config.php` 四项参数。
+3. 访问 `/install/`，导入 `inl.sql`，确认 `messages` 表已建立。
+4. 创建 `api/message/` 目录并赋予 Web 用户写权限。
+5. 删除 `install/` 目录。
+6. 修改 `users` 与 `user` 表默认口令。
+7. 验证：分别以两个账号登录，创建私聊会话并发送消息；打开公共聊天室发送一条消息，检查 `user/lts.txt` 是否增长。
 
 ## 版本变更
 
-初始版本，无前序版本。
+相对 v1，本版本变更为：
+
+1. 新增公共聊天室，含前台页面、轮询脚本与后台配置入口。
+2. 新增个人私信，建表脚本增加 `messages` 表与 `api/message/` 文件目录。
+3. 帖子详情页增加作者 ID 复制。
+4. 前台页面改为星空主题，表单增加空值校验。
+5. PHP 版本门槛由 7.4 降至 7.2。
 
 ## 运维注意事项
 
-**备份范围**：MySQL 整库（4 张表）；`config.php`；`cofd/blacklist.php`；`admin/xuplwzxy/xydoc.php`；静态资源目录。由于头像为外链，用户头像不在本地备份范围内。
+**备份范围**：数据库 5 张表；`config.php`；`api/config.json`、`api/config2.json`；`api/message/*.txt`；`user/lts.txt`；`cofd/blacklist.php`；`admin/xuplwzxy/xydoc.php`。
 
 **安全事项**：
 
-- `ban.php` 被访问即把当前 IP 写入黑名单，无后台解封脚本。误触后需手工编辑 `cofd/blacklist.php` 删除对应 IP。
-- 口令明文存储，业务脚本存在 SQL 拼接（`user/gctdxq.php`、`user/update.php`），不应暴露在公网环境而不加防护。
-- `user_key` 未设置 HttpOnly、Secure、SameSite；退出只删除 `sessionStorage.user`，不清除 Cookie，浏览器关闭前仍会被识别为登录。
-- 不要给 Web 用户整个源码目录的写权限，仅需上述三个目录可写。
+- `user/send2.php` 以 `$_COOKIE['address']` 为写入路径，客户端可构造该 cookie 指向其他可写文件，部署时应限制 Web 用户写权限范围。
+- 口令明文；`ban.php` 误触即永久封 IP，需手工编辑黑名单解除。
+- 私聊用 HTTP 250/400/600 表示业务结果，部分代理或 CDN 会改写非标准状态码，导致前端判断失效。
+- 聊天与配置写入均无文件锁，高并发场景可能出现行交错或配置写空。
 
 **故障排查**：
 
-- 页面显示"连接失败"：检查 `config.php` 凭据是否仍为占位值。
-- 全站跳 `ban.php`：检查 `sessionStorage.user` 与 `user_key` 是否一致，以及 `cofd/blacklist.php` 是否误写本机 IP。
-- 发帖后前台不可见：检查 `post.zt` 是否仍为 `0`，到后台审核。
-- 安装后访问异常：确认 `install/` 已删除，`config.php` 已被正确覆写。
+- 聊天室无消息：检查 `user/lts.txt` 是否存在且可写，确认 `api/config.json` 格式正确。
+- 私聊创建失败：检查 `api/message/` 权限，以及 `messages.homelink` 是否写入正确路径。
+- 清空 cookie 后私聊写失败：`address` cookie 丢失，`send2.php` 无目标路径。
+- 页面跳 `ban.php`：检查黑名单文件与 `sessionStorage.user` 一致性。
 
-**外部依赖**：默认头像外链 `keaitupian.cn`、后台 QQ 头像 `q1.qlogo.cn`、前端 CDN `cdn.bootcss.com`、`fonts.googleapis.com`。离线环境下头像与字体不可用，但不影响业务功能。
+**外部依赖**：头像外链 `keaitupian.cn`、后台 QQ 头像 `q1.qlogo.cn`、CDN `cdn.jsdelivr.net/npm/layui-src`、`cdn.bootcss.com`、`fonts.googleapis.com`、`cdnjs.cloudflare.com`。无邮件组件。
 
 ## 已知限制
 
-- 无回帖或评论模块，`post` 表不含回复记录。
-- 无聊天室、私信、商城、签到、邮箱验证与在线支付。
-- 密码明文，Cookie 无安全属性，退出不彻底。
-- `.htaccess` 为空，无目录索引禁止与敏感文件保护。
+- `gavef.php`、`gavef2.php` 为聊天与私信记录读取脚本，不是赠送功能。
+- 聊天与私信以文件存储，依赖目录写权限，无数据库事务与并发控制。
+- 帖子表结构未变，无回帖或评论模块。
+- 口令明文，Cookie 无安全属性，退出不彻底。
 
 ## 许可
 

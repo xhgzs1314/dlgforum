@@ -1,0 +1,139 @@
+
+.im-container {
+    display: flex;
+    height: 100vh;
+    margin: 0;
+    background: #0d1117; 
+    color: #fff; 
+    overflow: hidden; 
+}
+
+
+.im-left-panel {
+    width: 250px;
+    border-right: 1px solid #3e4c5a; 
+    padding: 10px;
+    overflow-y: auto;
+    background: linear-gradient(45deg, #0d1117, #1e2327); 
+}
+
+
+.im-right-panel {
+    flex-grow: 1;
+    padding: 10px;
+    overflow-y: auto;
+    background: radial-gradient(circle, rgba(255,255,255,0.1), #0d1117); 
+}
+
+
+.contact-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+    cursor: pointer;
+    padding: 10px;
+    border-radius: 10px; 
+    background: rgba(255, 255, 255, 0.1); 
+    transition: transform 0.2s, box-shadow 0.2s; 
+}
+
+.contact-item:hover {
+    transform: translateY(-5px); 
+    box-shadow: 0 10px 20px rgba(255, 255, 255, 0.2); 
+}
+
+.avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 20px;
+    margin-right: 10px;
+    background-size: cover;
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.5); 
+}
+
+.info {
+    margin-left: 10px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: 'Arial', sans-serif; 
+}
+
+
+iframe#chat-frame {
+    width: 100%;
+    height: 100%;
+    border: none;
+    border-radius: 5px; 
+}
+
+
+ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+a {
+    text-decoration: none;
+    color: #fff;
+    transition: color 0.3s; 
+}
+
+a:hover {
+    color: #8be9fd; 
+}
+
+
+.contextmenu {
+    width: 200px;
+    border: none;
+    box-shadow: 0 0 20px 5px rgba(0, 0, 0, 0.5); 
+    background: linear-gradient(to bottom, #1a2a6c, #b21f1f, #fdbb2d); 
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    display: none;
+    z-index: 9999999;
+    border-radius: 10px; 
+    overflow: hidden;
+}
+
+.contextmenu li {
+    height: 40px;
+    line-height: 40px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2); 
+}
+
+.contextmenu li:last-child {
+    border-bottom: none;
+}
+
+.contextmenu li a {
+    display: block;
+    padding: 0 20px;
+    color: #fff;
+    text-decoration: none;
+    transition: background-color 0.3s, color 0.3s;
+}
+
+.contextmenu li a:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+    color: #8be9fd; 
+    font-weight: bold;
+}
+
+.contextmenu:before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.2), transparent 70%);
+    pointer-events: none;
+    z-index: 1;
+    animation: glow 2s infinite alternate; 
+}
+
+

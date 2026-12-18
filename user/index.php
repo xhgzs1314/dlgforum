@@ -28,6 +28,129 @@ if($arr[0] == "2"){
 	<script type="text/javascript" src="../ast/js/jquery.min.js"></script>
 	<script type="text/javascript" src="../ast/js/bootstrap.min.js"></script>
 </head>
+<style>
+	.layui-layout-body {
+  background-color: #1e1e2f; 
+}
+
+.layui-layout-admin {
+  color: #fff; 
+  font-family: 'Roboto', sans-serif; 
+}
+
+.layui-header {
+  background: linear-gradient(135deg, #0f0c29 0%, #302b63 100%); 
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5); 
+}
+
+.layui-logo {
+  color: #00ff9d; 
+  font-weight: bold; 
+  transition: color 0.3s ease; 
+}
+
+.layui-logo:hover {
+  color: #fff; 
+}
+.layui-side {
+  background: linear-gradient(135deg, #0f0c29 0%, #302b63 100%); 
+  box-shadow: 0 0 20px rgba(0, 255, 157, 0.5); 
+  color: #fff;
+  font-family: 'Orbitron', sans-serif; 
+}
+
+
+.layui-nav-tree .layui-nav-item {
+  margin: 5px 0; 
+  transition: all 0.3s ease;
+}
+
+.layui-nav-tree .layui-nav-item:first-child {
+  margin-top: 20px; 
+}
+
+.layui-nav-tree .layui-nav-item:last-child {
+  margin-bottom: 20px; 
+}
+
+
+.layui-nav-tree .layui-nav-item a {
+  padding: 15px 25px; 
+  border-radius: 5px; 
+  background-color: rgba(255, 255, 255, 0.1); 
+  color: #fff; 
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2); 
+}
+
+.layui-nav-tree .layui-nav-item a:hover,
+.layui-nav-tree .layui-this > a {
+  background-color: rgba(0, 255, 157, 0.3); 
+  color: #00ff9d; 
+  box-shadow: 0 5px 15px rgba(0, 255, 157, 0.7); 
+  transform: translateY(-2px); 
+}
+
+
+.layui-nav-tree .layui-nav-child {
+  background: transparent; 
+}
+
+.layui-nav-tree .layui-nav-child a {
+  padding: 10px 20px; 
+  color: #bbb; 
+  margin-top: 5px; 
+}
+
+.layui-nav-tree .layui-nav-child a:hover {
+  color: #fff; 
+  background-color: rgba(255, 255, 255, 0.1); 
+}
+
+
+.layui-nav-item .logout-btn {
+  background: #ff4d4d; 
+  color: #fff; 
+  padding: 10px 20px; 
+  border: none; 
+  border-radius: 5px; 
+  transition: all 0.3s ease; 
+}
+
+.layui-nav-item .logout-btn:hover {
+  background: #ff6a6a; 
+}
+
+
+@keyframes star-glow {
+  0% {
+    background-position: 0 0;
+  }
+  100% {
+    background-position: -100% 5000%;
+  }
+}
+@keyframes glow {
+  0%, 100% { text-shadow: 0 0 5px #00ff9d; }
+  50% { text-shadow: 0 0 20px #00ff9d; }
+}
+
+
+.layui-side {
+  animation: star-glow 60s linear infinite;
+}
+
+
+.preloader::before {
+  content: '';
+  display: block;
+  margin: 20px auto;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: radial-gradient(circle at center, #fff 20%, transparent 60%);
+  animation: spin 2s linear infinite;
+}
+	</style>
 <body class="layui-layout-body">
 	<div class="layui-layout layui-layout-admin">
 		<div class="layui-header">
@@ -78,6 +201,15 @@ if($arr[0] == "2"){
 							  </li>
 							  <li class="layui-nav-item">
 							    <dd><a href="notice.php">消息通知</a></dd>
+							  </dl>
+							  </li>
+							  <li class="layui-nav-item">
+							    <dd><a href="lts.php">聊天室</a></dd>
+							  </dl>
+							  </li>
+							  </li>
+							  <li class="layui-nav-item">
+							    <dd><a href="sxp.php">个人私信</a></dd>
 							  </dl>
 							  </li>
 							  <li class="layui-nav-item">

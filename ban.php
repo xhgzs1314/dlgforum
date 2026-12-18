@@ -1,12 +1,2 @@
-<?php
-require('./cofd/blacklist.php');
-$ip = $_SERVER['REMOTE_ADDR'];
-if (in_array($ip, $blacklist)) {
-  } else{
-    array_push($blacklist, $ip);
-    $arrayAsString = var_export($blacklist, true);
-$newArrFileContent = "<?php\n\$blacklist = $arrayAsString;\n";
-file_put_contents('./cofd/blacklist.php', $newArrFileContent);
-  }
-?>
-<h3>你已被拉入黑名单！若有疑问请联系管理员</h3>
+<h2>不用担心进入这个页面只有2种原因：</h2>
+<h3>*账号登录有效期到时，重新登录即可</br></br>*黑号崽</h3>

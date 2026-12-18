@@ -213,6 +213,7 @@ input[type="password"]::placeholder {
                 <a href="javascript:void(0)"><i class="mdi mdi-palette"></i> 网站资源管理</a>
                 <ul class="nav nav-subnav">
                   <li> <a href="wzxym.php">网站信息设置</a> </li>
+                  <li> <a href="lts-pz.php">聊天室配置</a> </li>
                 </ul>
               </li>
 			  </li>

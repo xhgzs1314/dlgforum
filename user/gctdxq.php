@@ -44,6 +44,7 @@ $row2 = $result2->fetch_assoc();
             border-radius: 10px;
             overflow: hidden; 
             display: flex;
+            position: relative;
             flex-direction: column;
             min-height: calc(100vh - 120px); 
         }
@@ -74,12 +75,25 @@ $row2 = $result2->fetch_assoc();
 .xhxwn {
     border-bottom: 1px solid rgba(255, 255, 255, 0.5); 
 }
+#element-id-233 {
+    position: absolute;
+    bottom: 20px; 
+    right: 20px; 
+    background: #333;
+    color: #fff;
+    padding: 10px;
+    border-radius: 5px;
+    cursor: pointer;
+}
 
     </style>
 </head>
 <body>
+
     <div class="post-container">
-        <img src=<?php echo $row2['tximg']; ?>  class="avatar">
+    <a href="javascript:void(0);" onclick="img_message();">  
+    <img src="<?php echo $row2['tximg']; ?>" class="avatar">  
+</a>
         <div class="xhxwn">作者：<?php
         echo $row2['uname'];
         ?>
@@ -88,6 +102,32 @@ $row2 = $result2->fetch_assoc();
         <div class="post-content">
             <?php echo $content; ?>
         </div>
+        <div id="element-id-233">用户ID：<?php echo $poster; ?> </div>
     </div>
+    <input type="hidden" id="hiddenInput" value=<?php echo $poster; ?>>
 </body>
 </html>
+<script>
+    document.getElementById('element-id-233').addEventListener('click', function() {
+    var posterId = this.textContent.split('用户ID：')[1].trim();
+    var tempTextarea = document.createElement('textarea');
+    tempTextarea.value = posterId; 
+    tempTextarea.style.position = 'absolute'; 
+    tempTextarea.style.left = '-9999px';
+    document.body.appendChild(tempTextarea);
+    tempTextarea.focus();
+    tempTextarea.select();
+    try {
+        var successful = document.execCommand('copy');
+        if (successful) {
+            alert('用户ID已复制到剪贴板，现在可以私聊了！');
+        } else {
+            alert('复制失败，请手动复制');
+        }
+    } catch (err) {
+        console.error('复制失败，请手动复制');
+    }
+    document.body.removeChild(tempTextarea);
+}); 
+    
+   </script>

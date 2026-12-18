@@ -1,0 +1,97 @@
+:root {
+    --primary-color: #1a2a6c; 
+    --secondary-color: #b4a7d6; 
+    --accent-color: #00d2ff; 
+    --text-color: #fff; 
+    --shadow-color: rgba(0, 210, 255, 0.5); 
+  }
+.modal2 {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(10, 10, 35, 0.9); 
+  }
+  
+  
+  .modal2-content {
+    position: relative;
+    background: rgba(255, 255, 255, 0.1);
+    margin: 10% auto; 
+    padding: 20px;
+    box-shadow: 0 4px 30px var(--shadow-color);
+    border: 1px solid #888;
+    width: 80%; 
+    max-width: 500px; 
+    border-radius: 5px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    text-align: center; 
+    animation: modal22222FadeIn 0.5s ease-out; 
+  }
+  
+  
+  .close2 {
+    position: absolute;
+    right: 20px;
+    top: 20px;
+    font-size: 24px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  
+  .close2:hover,
+  .close2:focus {
+    color: #999;
+    text-decoration: none;
+  }
+  
+  
+  @keyframes modal2FadeIn {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
+  
+  .modal2-header, .modal2-footer {
+    padding: 10px;
+  }
+  
+  .modal2-body {
+    padding: 20px;
+    color: #00d2ff;
+  }
+  
+  
+  .button-jump2 {
+    padding: 10px 20px; 
+    border: none; 
+    border-radius: 5px; 
+    background-image: linear-gradient(to right, #4facfe 0%, #00f2fe 100%); 
+    color: white; 
+    font-size: 16px; 
+    font-weight: 600; 
+    cursor: pointer; 
+    transition: all 0.3s ease; 
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2); 
+    outline: none; 
+  }
+  
+  .button-jump2:hover {
+    background-image: linear-gradient(to right, #00f2fe 0%, #4facfe 100%); 
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3); 
+    transform: translateY(-2px); 
+  }
+  
+  
+  .modal2-content.show {
+    animation: fadeIn 0.5s ease-in;
+  }
+  
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }

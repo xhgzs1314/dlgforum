@@ -7,33 +7,78 @@ $offset = ($page - 1) * $pageSize;
 $sql = "SELECT id,phead, pbody,zt FROM post WHERE phead LIKE '%$search%' LIMIT $pageSize OFFSET $offset";
 $result = $conn->query($sql);
 echo '<style>
-    .post-container {
-        border: 1px solid #ddd;
-        padding: 10px;
-        margin-bottom: 10px;
-        border-radius: 5px;
+
+.post-container {
+    border: 1px solid rgba(255, 255, 255, 0.2); 
+    padding: 20px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+    background: rgba(0, 0, 0, 0.4); 
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.5); 
+    overflow: hidden; 
+    transition: transform 0.3s ease; 
+}
+
+.post-container:hover {
+    transform: translateY(-5px); 
+}
+
+
+.post-title {
+    margin: 0;
+    color: #fff; 
+    font-size: 1.5em; 
+    text-shadow: 0 0 5px #00b3ff; 
+}
+
+
+.pagination {
+    text-align: center;
+    margin-top: 30px;
+}
+
+.pagination a {
+    margin: 0 5px;
+    padding: 10px 15px;
+    border: 1px solid rgba(255, 255, 255, 0.2); 
+    background: linear-gradient(45deg, #007bff, #0000ff); 
+    border-radius: 20px; 
+    text-decoration: none;
+    color: #fff; 
+    transition: background 0.3s ease, box-shadow 0.3s ease; 
+}
+
+.pagination a:hover {
+    background: linear-gradient(45deg, #0000ff, #007bff); 
+    box-shadow: 0 0 10px #007bff; 
+}
+
+.pagination a.active {
+    background: #00ff99; 
+    color: #000; 
+    box-shadow: 0 0 15px #00ff99; 
+    border-color: transparent; 
+}
+
+
+@keyframes buttonPulse {
+    0% {
+        transform: scale(1);
     }
-    .post-title {
-        margin: 0;
-        color: #333;
+    50% {
+        transform: scale(1.05);
     }
-    .pagination {
-        text-align: center;
-        margin-top: 20px;
+    100% {
+        transform: scale(1);
     }
-    .pagination a {
-        margin: 0 5px;
-        padding: 5px 10px;
-        border: 1px solid #ddd;
-        border-radius: 5px;
-        text-decoration: none;
-        color: #333;
-    }
-    .pagination a.active {
-        background-color: #007bff;
-        color: white;
-        border-color: #007bff;
-    }
+}
+
+
+.pagination a.active {
+    animation: buttonPulse 2s infinite ease-in-out;
+}
+
+
 </style>';
 if ($result->num_rows > 0) {
     echo '<div class="post-list">';

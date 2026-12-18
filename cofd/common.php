@@ -6,9 +6,9 @@ if ($conn->connect_error) {
     die("连接失败: " . $conn->connect_error);    
 }  
 $currentVersion = phpversion();  
-if (version_compare($currentVersion, '7.4.0') >= 0) { 
+if (version_compare($currentVersion, '7.2.0') >= 0) { 
  }else{
-	 echo 'php版本必须是7.4及以上';
+	 echo 'php版本必须是7.2及以上';
 	 exit;
  }
 ?>

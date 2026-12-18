@@ -8,20 +8,27 @@ require('../cofd/safetp.php');
     <title>发布帖子</title>
     <style>
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f4f4f9;
+            font-family: 'SF Pro Display', 'Segoe UI', sans-serif;
+            background: radial-gradient(circle, #202030, #000);
             display: flex;
             justify-content: center;
             align-items: center;
             height: 100vh;
             margin: 0;
+            overflow: hidden;
         }
         .form-container {
-            background-color: white;
-            padding: 50px;
-            border-radius: 10px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-            width: 600px; 
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+            width: 600px;
+        }
+
+        .form-group button {
+            background-color: #5e81ac;
+            transition: background-color 0.3s ease, transform 0.2s ease;
+            width: 100%;
         }
         .form-group {
     margin-bottom: 20px;
@@ -29,32 +36,44 @@ require('../cofd/safetp.php');
         .form-group label {
             display: block;
             margin-bottom: 5px;
-            color: #333;
+            color: #7db9e8;
         }
         .form-group input[type="text"],
-        .form-group textarea {
-            width: 100%; 
-            padding: 12px;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-            box-sizing: border-box;
-        }
+.form-group textarea {
+    border: none;
+    border-bottom: 2px solid #5e81ac; 
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1); 
+    outline: none; 
+    width: 100%;
+    background-color: rgba(255, 255, 255, 0.2); 
+    color: #fff; 
+}
+.form-group input[type="text"]:focus,
+.form-group textarea:focus {
+    border-bottom-color: #7db9e8; 
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3); 
+}
         .form-group textarea {
             resize: vertical; 
+            width: 100%;
         }
-        .form-group button {
-    padding: 10px 20px;
-    border: none;
-    border-radius: 5px;
-    background-color: #007bff;
-    color: white;
-    font-size: 16px;
-    cursor: pointer;
-    transition: background-color 0.3s ease;
-}
-.form-group button:hover {
-    background-color: #0056b3;
-}
+        .form-group button:hover {
+            background-color: #4a698d;
+            transform: scale(1.02);
+        }
+
+        .form-container::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('../ast/photo/star.png') no-repeat center;
+            background-size: cover;
+            opacity: 0.1;
+            z-index: -1;
+        }
     </style>
 </head>
 <body>
@@ -76,6 +95,7 @@ require('../cofd/safetp.php');
             </div>
         </form>
     </div>
+    <div class="stars"></div>
 </body>
 <script>
 function regzc(){
@@ -85,8 +105,46 @@ function regzc(){
     var encodedUser = encodeURIComponent(post_user);
     var encodedPass = encodeURIComponent(post_pass);
     var encodedid = encodeURIComponent(post_id);
+    if(encodedUser == "" || encodedPass == ""){
+        alert("请输入标题和内容");
+        return false;
+    }
     var query = 'title=' + encodedUser + '&content=' + encodedPass + '&id=' + encodedid;
     location = 'callplus.php?' + query;
 }
 </script>
+<script>
+        // ... 脚本内容保持不变 ...
+
+        // 添加一些简单的星星闪烁动画（可选）
+        const stars = document.querySelector('.stars');
+        const starsCount = 200;
+        for(let i = 0; i < starsCount; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.style.left = `${Math.random() * 100}%`;
+            star.style.top = `${Math.random() * 100}%`;
+            star.style.opacity = Math.random();
+            stars.appendChild(star);
+        }
+
+        // 添加CSS动画
+        const styleSheet = document.createElement('style');
+        styleSheet.type = 'text/css';
+        styleSheet.innerHTML = `
+            .star {
+                position: absolute;
+                width: 2px;
+                height: 2px;
+                background: white;
+                border-radius: 50%;
+                animation: twinkle 1s infinite;
+            }
+            @keyframes twinkle {
+                0%, 100% { opacity: 1; }
+                50% { opacity: 0.5; }
+            }
+        `;
+        document.head.appendChild(styleSheet);
+    </script>
 </html>
