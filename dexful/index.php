@@ -1,11 +1,5 @@
 <?php 
-echo "<script>";
-echo "var value = sessionStorage.getItem('user');";
-echo "if (value === null || value === '') {";
-echo "    alert('未登录！');";
-echo "    location = './lgreg.php';";
-echo "}";
-echo "</script>";
+
 require('../admin/xuplwzxy/ccywm.php');
 if($arr[0] == "2"){
 	echo "<script>alert('网站维护中'); window.location.href = '/wh.php';</script>";

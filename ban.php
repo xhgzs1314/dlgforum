@@ -63,7 +63,7 @@
             * 账号登录有效期到时，重新登录即可<br><br>
             * 你或许发现了某个不得了的BUG
         </h3>
-        <a href="/user/" class="button">重新登录</a>
+        <a href="/dexful/lgreg.php" class="button">重新登录</a>
     </div>
 </body>
 </html>

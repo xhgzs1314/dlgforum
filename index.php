@@ -163,10 +163,10 @@ require('setting.php');
 <script src="/yhxplus/stable/authgame/auth1.1.js"></script>
 <script>
   document.getElementById('newworld').addEventListener('click',function(){
-    window.location.href='/user/';
+    window.location.href='/dexful/';
   });
   document.getElementById('usercenter').addEventListener('click',function(){
-    window.location.href='/user/';
+    window.location.href='/dexful/';
   });
   document.getElementById('aboutus').addEventListener('click',function(){
     popup_msg_box.yh_popup_new(
