@@ -1,0 +1,38 @@
+<?php
+require('../cofd/common.php');
+$title = $_GET['title'];
+$content = $_GET['content'];
+$id2 = $_GET['id'];
+function generateUniqueId($conn, $length = 8) {
+    $characters = '0123456789';
+    $id = '';
+    do {
+        $id = '';
+        for ($i = 0; $i < $length; $i++) {
+            $id .= $characters[rand(0, strlen($characters) - 1)];
+        }
+        $result = $conn->query("SELECT 1 FROM post WHERE id = '$id'");
+        if ($result !== false && $result->num_rows > 0) {
+            $id = ''; 
+        } else {
+            break;
+        }
+    } while ($id === '');
+    return $id;
+}
+
+$id = generateUniqueId($conn);
+if ($id === false) {
+    die("id处理异常");
+}
+$sqlInsert = "INSERT INTO post (id, phead, pbody, zt, fromer) VALUES ('$id', '$title', '$content', '0','$id2')";
+if ($conn->query($sqlInsert) === TRUE) {
+} else {
+    die("帖子发布失败");
+}
+$conn->close();
+echo "<script>alert('帖子发布成功，请耐心等待审核'); window.location.href = '../user/';</script>";
+exit();
+?>
+
+
