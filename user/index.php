@@ -22,6 +22,62 @@ if ($arr[0] == "2") {
 require('safe.php');
 require($_SERVER['DOCUMENT_ROOT'] . '/setting.php');
 $site_title = htmlspecialchars($setting_dexs_array['title'], ENT_QUOTES, 'UTF-8');
+
+/* IA-01/G-01：侧栏板块树（分类折叠 + 权限/等级过滤） */
+$sideBoardsHtml = '';
+$sideCats = array();
+$sideFlatBoards = array();
+$sideSupportsTree = dg_post_class_supports_tree($conn);
+$sideUid = $sess ? (string)$sess['uid'] : '';
+$sideLevel = $sideUid !== '' ? dg_user_cultivation_level($conn, $sideUid) : 0;
+$sideVisible = $sideUid !== '' ? dg_perm_visible_board_ids($conn, $sideUid, false) : array();
+{
+    $pcRows = array();
+    $res = $conn->query("SELECT * FROM post_class");
+    if ($res) {
+        while ($r = $res->fetch_assoc()) {
+            $r['type'] = isset($r['type']) ? (string)$r['type'] : 'board';
+            $r['parent_id'] = isset($r['parent_id']) ? (string)$r['parent_id'] : '';
+            $r['slug'] = isset($r['slug']) ? (string)$r['slug'] : '';
+            $r['position'] = (int)($r['position'] ?? 0);
+            $r['levels'] = (int)($r['levels'] ?? 0);
+            $pcRows[] = $r;
+        }
+        $res->close();
+    }
+    usort($pcRows, function ($a, $b) {
+        if ($a['position'] !== $b['position']) return $a['position'] - $b['position'];
+        return strcmp((string)$a['names'], (string)$b['names']);
+    });
+    $sideBoardAllowed = function ($row) use ($sideUid, $sideLevel, $sideVisible) {
+        if ($sideVisible !== null && !in_array((string)$row['id'], $sideVisible, true)) {
+            return false; // 权限不可见
+        }
+        return $sideLevel >= $row['levels']; // 等级达标
+    };
+    $sideCatsById = array();
+    if ($sideSupportsTree) {
+        foreach ($pcRows as $r) {
+            if ($r['type'] === 'category') {
+                $sideCatsById[$r['id']] = array('row' => $r, 'boards' => array());
+            }
+        }
+    }
+    foreach ($pcRows as $r) {
+        if ($r['type'] === 'category') continue;
+        if (!$sideBoardAllowed($r)) continue;
+        if ($sideSupportsTree && isset($sideCatsById[$r['parent_id']])) {
+            $sideCatsById[$r['parent_id']]['boards'][] = $r;
+        } else {
+            $sideFlatBoards[] = $r;
+        }
+    }
+    foreach ($sideCatsById as $grp) {
+        if (count($grp['boards']) || trim((string)$grp['row']['describeion']) !== '') {
+            $sideCats[] = $grp;
+        }
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="zh-CN">
@@ -73,6 +129,27 @@ $site_title = htmlspecialchars($setting_dexs_array['title'], ENT_QUOTES, 'UTF-8'
 				<a class="nav-item" href="/user/channels" data-route="/user/channels" data-href="post_class.php" data-group="帖子中心" data-title="板块总览"><i class="fas fa-layer-group" aria-hidden="true"></i>板块总览</a>
 				<a class="nav-item" href="/user/search" data-route="/user/search" data-href="gctd.php" data-group="帖子中心" data-title="搜索帖子"><i class="fas fa-magnifying-glass" aria-hidden="true"></i>搜索帖子</a>
 			</div>
+
+			<?php if (count($sideCats) || count($sideFlatBoards)): ?>
+			<div class="nav-group nav-group--boards">
+				<div class="nav-group__label"><i class="fas fa-layer-group" aria-hidden="true"></i>万法阁 · 板块</div>
+				<?php foreach ($sideCats as $grp): ?>
+					<details class="nav-cat" open>
+						<summary class="nav-cat__head">
+							<i class="fas fa-chevron-right nav-cat__chev" aria-hidden="true"></i>
+							<span class="nav-cat__name"><?php echo htmlspecialchars((string)$grp['row']['names'], ENT_QUOTES, 'UTF-8'); ?></span>
+							<span class="nav-cat__count"><?php echo count($grp['boards']); ?></span>
+						</summary>
+						<?php foreach ($grp['boards'] as $b): ?>
+							<a class="nav-item nav-item--sub" href="<?php echo dg_e(dg_board_href($b)); ?>"><i class="fas fa-hashtag" aria-hidden="true"></i><?php echo htmlspecialchars((string)$b['names'], ENT_QUOTES, 'UTF-8'); ?></a>
+						<?php endforeach; ?>
+					</details>
+				<?php endforeach; ?>
+				<?php foreach ($sideFlatBoards as $b): ?>
+					<a class="nav-item nav-item--sub" href="<?php echo dg_e(dg_board_href($b)); ?>"><i class="fas fa-hashtag" aria-hidden="true"></i><?php echo htmlspecialchars((string)$b['names'], ENT_QUOTES, 'UTF-8'); ?></a>
+				<?php endforeach; ?>
+			</div>
+			<?php endif; ?>
 
 			<div class="nav-group">
 				<div class="nav-group__label"><i class="fas fa-user-astronaut" aria-hidden="true"></i>洞府 · 个人</div>

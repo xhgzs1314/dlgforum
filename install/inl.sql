@@ -94,14 +94,19 @@ CREATE TABLE `post` (
   KEY `idx_post_zt` (`zt`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- 板块
+-- 板块（IA-01：type/parent_id/slug/position 支撑 分类→板块→帖子 三级容器）
 DROP TABLE IF EXISTS `post_class`;
 CREATE TABLE `post_class` (
   `id` varchar(255) NOT NULL,
   `names` varchar(255) DEFAULT NULL,
   `levels` varchar(255) DEFAULT NULL,
   `describeion` varchar(255) DEFAULT NULL,
-  PRIMARY KEY (`id`)
+  `type` varchar(16) NOT NULL DEFAULT 'board',
+  `parent_id` varchar(255) DEFAULT NULL,
+  `slug` varchar(128) DEFAULT NULL,
+  `position` int(11) NOT NULL DEFAULT 0,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uniq_post_class_slug` (`slug`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- 商城商品

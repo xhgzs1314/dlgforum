@@ -26,7 +26,7 @@ function comment_unique_id($conn)
 
 function comment_post_author($conn, $postid)
 {
-    $stmt = $conn->prepare("SELECT fromer, phead FROM post WHERE id = ? LIMIT 1");
+    $stmt = $conn->prepare("SELECT fromer, phead, class FROM post WHERE id = ? LIMIT 1");
     $stmt->bind_param('s', $postid);
     $stmt->execute();
     $row = $stmt->get_result()->fetch_assoc();
@@ -66,6 +66,17 @@ if (mb_strlen($plnr) > 2000) {
 $post = comment_post_author($conn, $postid);
 if (!$post) {
     dg_json_response(array('type' => 'error', 'message' => '帖子不存在'), 404);
+}
+/* G-01：板块回复权限（reply 覆盖 → 回落 content.comment），noclass 不受板块约束 */
+$postBoard = (string)($post['class'] ?? '');
+if ($postBoard !== '' && $postBoard !== 'noclass') {
+    if (!dg_perm_board($conn, $userid, $postBoard, 'reply', false)) {
+        dg_log('perm', 'comment_denied', array('uid' => $userid, 'post_id' => $postid, 'board' => $postBoard));
+        dg_json_response(array('type' => 'error', 'message' => '没有在该板块回复的权限'), 403);
+    }
+} elseif (!dg_perm_has($conn, $userid, 'content.comment', false)) {
+    dg_log('perm', 'comment_denied_global', array('uid' => $userid, 'post_id' => $postid));
+    dg_json_response(array('type' => 'error', 'message' => '没有发表评论的权限'), 403);
 }
 $timenow = date('Y-m-d H:i:s');
 $ttt = '0';

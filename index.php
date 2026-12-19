@@ -3,10 +3,26 @@ require('setting.php');
 require('cofd/common.php');
 $forums = [];
 $forumNames = [];
-$sql_forums = "SELECT id, names, describeion, levels FROM post_class ORDER BY levels ASC";
+// IA-01：只展示板块（排除分类容器）；旧库无 type 列时全部视为板块
+$sql_forums = "SELECT * FROM post_class";
 $result_forums = $conn->query($sql_forums);
+$forumRows = [];
 if ($result_forums && $result_forums->num_rows > 0) {
     while($row = $result_forums->fetch_assoc()) {
+        if ((isset($row['type']) ? (string)$row['type'] : 'board') === 'category') {
+            continue;
+        }
+        $forumRows[] = $row;
+    }
+    $result_forums->close();
+}
+usort($forumRows, function ($a, $b) {
+    $pa = (int)($a['position'] ?? 0);
+    $pb = (int)($b['position'] ?? 0);
+    if ($pa !== $pb) return $pa - $pb;
+    return strcmp((string)$a['names'], (string)$b['names']);
+});
+foreach ($forumRows as $row) {
         $forum_id = (string)$row['id'];
         $stmt_count = $conn->prepare("SELECT COUNT(*) as cnt FROM post WHERE class = ?");
         $stmt_count->bind_param('s', $forum_id);
@@ -35,7 +51,6 @@ if ($result_forums && $result_forums->num_rows > 0) {
             'icon' => $icon,
             'posts' => $post_count
         ];
-    }
 }
 $posts = [];
 $sql_posts = "SELECT p.id, p.phead, p.fromer, p.timei, p.poot, p.class,

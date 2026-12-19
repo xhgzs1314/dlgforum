@@ -29,6 +29,44 @@ body.dg-results {
   backdrop-filter: none !important;
   box-shadow: none !important;
 }
+
+/* IA-01：板块面包屑 */
+.dg-board-crumb {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  max-width: 900px;
+  margin: 0 auto 14px;
+  padding: 10px 16px;
+  border-radius: var(--dg-r-lg);
+  border: 1px solid var(--dg-border);
+  background: color-mix(in srgb, var(--dg-surface) 60%, transparent);
+  font-size: 13px;
+  color: var(--dg-text-2);
+}
+.dg-board-crumb__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--dg-accent);
+  text-decoration: none;
+  font-weight: 600;
+}
+.dg-board-crumb__back:hover { text-decoration: underline; }
+.dg-board-crumb__back i { font-size: 11px; }
+.dg-board-crumb__sep { color: var(--dg-text-3); opacity: .6; }
+.dg-board-crumb__cat { color: var(--dg-text-2); }
+.dg-board-crumb strong { color: var(--dg-text); font-size: 14px; }
+.dg-board-crumb__slug {
+  margin-left: auto;
+  font-family: var(--dg-font-mono);
+  font-size: 11px;
+  color: var(--dg-text-3);
+  background: var(--dg-surface-2);
+  border-radius: 6px;
+  padding: 2px 8px;
+}
 .dg-results .notification-title {
   display: flex;
   align-items: center;

@@ -138,6 +138,39 @@ if (is_file($extFile)) {
 // 默认角色种子（如不存在）
 migrate_query($conn, "INSERT IGNORE INTO role (name, slug, color, position, is_default) VALUES ('成员', 'member', NULL, 0, 1), ('管理员', 'admin', '#5865F2', 100, 0)", false);
 
+// R6（IA-01/G-01）：post_class 升级为 分类→板块 三级容器，并补默认授权
+$pcColumns = array(
+    'type' => "ADD COLUMN `type` varchar(16) NOT NULL DEFAULT 'board'",
+    'parent_id' => "ADD COLUMN `parent_id` varchar(255) DEFAULT NULL",
+    'slug' => "ADD COLUMN `slug` varchar(128) DEFAULT NULL",
+    'position' => "ADD COLUMN `position` int(11) NOT NULL DEFAULT 0",
+);
+foreach ($pcColumns as $col => $ddl) {
+    if (!migrate_column_exists($conn, 'post_class', $col)) {
+        migrate_query($conn, "ALTER TABLE `post_class` " . $ddl, false);
+        echo "added post_class.$col\n";
+    }
+}
+// slug 回填：迁移时刻尚无自定义 slug，统一以 id 作为初始 slug（id 为主键必唯一）
+if (migrate_column_exists($conn, 'post_class', 'slug')) {
+    migrate_query($conn, "UPDATE `post_class` SET `slug` = `id` WHERE `slug` IS NULL OR `slug` = ''");
+    if (!migrate_index_exists($conn, 'post_class', 'uniq_post_class_slug')) {
+        migrate_query($conn, "ALTER TABLE `post_class` ADD UNIQUE KEY `uniq_post_class_slug` (`slug`)", false);
+        echo "added unique index post_class.slug\n";
+    }
+}
+// 默认授权种子（INSERT IGNORE 幂等）
+migrate_query($conn, "INSERT IGNORE INTO permission (role_id, perm_key, allowed)
+SELECT r.id, k.perm_key, 1 FROM role r
+JOIN (SELECT 'content.post' AS perm_key UNION SELECT 'content.comment' UNION SELECT 'mod.delete_post' UNION SELECT 'mod.ban_user'
+      UNION SELECT 'admin.panel' UNION SELECT 'admin.settings' UNION SELECT 'admin.boards' UNION SELECT 'admin.posts'
+      UNION SELECT 'admin.roles' UNION SELECT 'admin.members') k ON 1=1
+WHERE r.slug = 'admin'", false);
+migrate_query($conn, "INSERT IGNORE INTO permission (role_id, perm_key, allowed)
+SELECT r.id, k.perm_key, 1 FROM role r
+JOIN (SELECT 'content.post' AS perm_key UNION SELECT 'content.comment') k ON 1=1
+WHERE r.slug = 'member'", false);
+
 // 升级旧明文密码为哈希（不改变口令本身）
 $res = $conn->query("SELECT username, password FROM users");
 while ($row = $res->fetch_assoc()) {

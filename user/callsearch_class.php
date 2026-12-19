@@ -23,6 +23,46 @@ if ($page < 1) {
     $page = 1;
 }
 $offset = ($page - 1) * $pageSize;
+
+/* IA-01/G-01：解析板块键（slug 优先、id 兜底）并校验查看权限；须在帖子查询前归一为板块 id */
+$sessClass = dg_user_session();
+$uidClass = $sessClass ? (string)$sessClass['uid'] : '';
+$boardRow = null;
+$boardDenied = false;
+if ($search !== 'all_post_toshow') {
+    if (dg_table_has_column($conn, 'post_class', 'slug')) {
+        $bstmt = $conn->prepare("SELECT * FROM post_class WHERE slug = ? OR id = ? ORDER BY (slug = ?) DESC LIMIT 1");
+        $bstmt->bind_param('sss', $search, $search, $search);
+    } else {
+        $bstmt = $conn->prepare("SELECT * FROM post_class WHERE id = ? LIMIT 1");
+        $bstmt->bind_param('s', $search);
+    }
+    $bstmt->execute();
+    $boardRow = $bstmt->get_result()->fetch_assoc();
+    $bstmt->close();
+    if ($boardRow && (string)($boardRow['type'] ?? 'board') === 'category') {
+        $boardRow = null; // 分类不是帖子容器
+    }
+    if ($boardRow && !dg_perm_board($conn, $uidClass, (string)$boardRow['id'], 'view', false)) {
+        $boardDenied = true;
+    }
+    if ($boardRow) {
+        // 帖子/公告/计数均以板块 id 为准（slug 仅用于 URL 解析）
+        $search = (string)$boardRow['id'];
+    }
+}
+$boardCatName = '';
+if ($boardRow && !empty($boardRow['parent_id']) && dg_table_has_column($conn, 'post_class', 'parent_id')) {
+    $cstmt2 = $conn->prepare("SELECT names FROM post_class WHERE id = ? LIMIT 1");
+    $cstmt2->bind_param('s', $boardRow['parent_id']);
+    $cstmt2->execute();
+    $crow2 = $cstmt2->get_result()->fetch_assoc();
+    $cstmt2->close();
+    if ($crow2) {
+        $boardCatName = (string)$crow2['names'];
+    }
+}
+
 if ($search === 'all_post_toshow') {
     $stmt = $conn->prepare("SELECT id,phead,pbody,zt,encourage,likes,poot FROM post ORDER BY timei DESC LIMIT ? OFFSET ?");
     $stmt->bind_param('ii', $pageSize, $offset);
@@ -308,6 +348,29 @@ echo '<style>
 </style><link rel="stylesheet" href="/ast/fontawe/css/all.min.css"><link rel="stylesheet" href="/ast/dg/tokens.css"><link rel="stylesheet" href="/ast/dg/results.css"><script src="/ast/dg/theme.js"></script>';
 echo '<body class="dg-page dg-results">';
 
+/* G-01：板块查看权限拒绝 → 有样式的拒绝态（而非帖子列表） */
+if ($boardDenied) {
+    echo '<div class="dg-empty" style="margin:24px 0;">'
+        . '<span class="dg-empty__icon"><i class="fas fa-lock" aria-hidden="true"></i></span>'
+        . '<h3>此处法域对你关闭</h3>'
+        . '<p>该板块设置了权限，当前身份无权查看其中的内容。</p>'
+        . '<p><a data-dg-back href="/user/channels" style="color:#60a5fa;text-decoration:underline;">← 返回板块总览</a></p>'
+        . '</div>';
+    exit;
+}
+
+/* IA-01：板块面包屑（分类 · 板块 · slug） */
+if ($boardRow) {
+    $crumbSlug = (string)($boardRow['slug'] ?? '') !== '' ? (string)$boardRow['slug'] : (string)$boardRow['id'];
+    echo '<div class="dg-board-crumb">'
+        . '<a data-dg-back href="/user/channels" class="dg-board-crumb__back"><i class="fas fa-arrow-left" aria-hidden="true"></i> 板块总览</a>'
+        . '<span class="dg-board-crumb__sep">/</span>'
+        . ($boardCatName !== '' ? '<span class="dg-board-crumb__cat">' . htmlspecialchars($boardCatName, ENT_QUOTES, 'UTF-8') . '</span><span class="dg-board-crumb__sep">/</span>' : '')
+        . '<strong>' . htmlspecialchars((string)$boardRow['names'], ENT_QUOTES, 'UTF-8') . '</strong>'
+        . '<code class="dg-board-crumb__slug">/user/c/' . htmlspecialchars($crumbSlug, ENT_QUOTES, 'UTF-8') . '</code>'
+        . '</div>';
+}
+
 echo '<div class="notification-bar">
     <div class="notification-title"><i class="fas fa-bullhorn"></i> 公告栏</div>
     <div class="notification-content">';
@@ -393,10 +456,12 @@ echo '</div>';
 </script>
 <script>
     function showNotification(title, content) {
-        if (window.layer && layer.alert) {
-            layer.alert(content, { title: title, icon: 1, skin: 'layui-layer-molv' });
-        } else if (window.DG && DG.toast) {
+        // 外壳 DG.toast 样式常驻；layer 全局 JS 会在切页间缓存但 layui.css 属模块资源，
+        // 从详情页返回板块页后再用 layer.alert 会出现无样式弹层，故优先走外壳 toast。
+        if (window.DG && DG.toast) {
             DG.toast(title + '：' + content, 'info', 4000);
+        } else if (window.layer && layer.alert) {
+            layer.alert(content, { title: title, icon: 1, skin: 'layui-layer-molv' });
         } else {
             alert(title + '：' + content);
         }

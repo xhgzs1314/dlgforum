@@ -70,6 +70,14 @@ if(floor((int)$nowspkcin / 1000) < $gogfu_level){
     require($_SERVER['DOCUMENT_ROOT'].'/notfoundpost.php');
     exit;
 }
+/* G-01：板块查看权限拒绝 → 与无帖同样处理（不泄露内容） */
+if ($mg_neuo !== '' && $mg_neuo !== 'noclass') {
+    if (!dg_perm_board($conn, (string)$sessReader['uid'], $mg_neuo, 'view', false)) {
+        dg_log('perm', 'post_view_denied', array('uid' => (string)$sessReader['uid'], 'post_id' => $mn, 'board' => $mg_neuo));
+        require($_SERVER['DOCUMENT_ROOT'].'/notfoundpost.php');
+        exit;
+    }
+}
 $safeTitle = dg_e($title);
 $safeClass = dg_e($mg_neuo_name);
 $safeAuthor = dg_e($row2['uname']);

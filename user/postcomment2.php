@@ -27,13 +27,24 @@ if ($plnr === '' || $postid === '' || $befrom === '') {
 if (mb_strlen($plnr) > 2000) {
     $plnr = mb_substr($plnr, 0, 2000);
 }
-$chk = $conn->prepare("SELECT 1 FROM post WHERE id = ? LIMIT 1");
+$chk = $conn->prepare("SELECT class FROM post WHERE id = ? LIMIT 1");
 $chk->bind_param('s', $postid);
 $chk->execute();
-$postExists = $chk->get_result()->num_rows > 0;
+$postRow = $chk->get_result()->fetch_assoc();
 $chk->close();
-if (!$postExists) {
+if (!$postRow) {
     dg_json_response(array('type' => 'error', 'message' => '帖子不存在'), 404);
+}
+/* G-01：楼中楼回复同受板块回复权限约束 */
+$postBoard = (string)($postRow['class'] ?? '');
+if ($postBoard !== '' && $postBoard !== 'noclass') {
+    if (!dg_perm_board($conn, $userid, $postBoard, 'reply', false)) {
+        dg_log('perm', 'comment_reply_denied', array('uid' => $userid, 'post_id' => $postid, 'board' => $postBoard));
+        dg_json_response(array('type' => 'error', 'message' => '没有在该板块回复的权限'), 403);
+    }
+} elseif (!dg_perm_has($conn, $userid, 'content.comment', false)) {
+    dg_log('perm', 'comment_reply_denied_global', array('uid' => $userid, 'post_id' => $postid));
+    dg_json_response(array('type' => 'error', 'message' => '没有发表评论的权限'), 403);
 }
 $cid_fr = '';
 do {

@@ -44,6 +44,33 @@ if ($fromclass === '') {
     $fromclass = 'noclass';
 }
 
+/* G-01：板块发帖权限校验（view/post/等级），noclass 不受板块约束 */
+if ($fromclass !== 'noclass') {
+    $bchk = $conn->prepare("SELECT * FROM post_class WHERE id = ? LIMIT 1");
+    $bchk->bind_param('s', $fromclass);
+    $bchk->execute();
+    $boardRow = $bchk->get_result()->fetch_assoc();
+    $bchk->close();
+    $denyMsg = '';
+    if (!$boardRow || (string)($boardRow['type'] ?? 'board') === 'category') {
+        $denyMsg = '发布板块不存在';
+    } elseif (!dg_perm_board($conn, $fromer, (string)$boardRow['id'], 'view', false)) {
+        $denyMsg = '没有查看该板块的权限';
+    } elseif (!dg_perm_board($conn, $fromer, (string)$boardRow['id'], 'post', false)) {
+        $denyMsg = '没有在该板块发帖的权限';
+    } elseif (dg_user_cultivation_level($conn, $fromer) < (int)($boardRow['levels'] ?? 0)) {
+        $denyMsg = '道行不足，无法在该板块发帖';
+    }
+    if ($denyMsg !== '') {
+        dg_log('perm', 'post_denied', array('uid' => $fromer, 'class' => $fromclass, 'reason' => $denyMsg));
+        if ($isAjax) {
+            dg_json_response(array('type' => 'error', 'message' => $denyMsg), 403);
+        }
+        echo "<script>alert('" . dg_e($denyMsg) . "');window.location.href = '../user/';</script>";
+        exit;
+    }
+}
+
 function generateUniquePostId($conn, $length = 8)
 {
     do {

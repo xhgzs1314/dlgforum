@@ -137,7 +137,47 @@ CREATE TABLE IF NOT EXISTS `unread` (
   UNIQUE KEY `uniq_unread_scope` (`user_id`, `scope_type`, `scope_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- G-01：板块级权限覆盖（IA-01 频道级权限的论坛形态）
+-- role_id = 0 代表 @everyone；mode 1=allow 0=deny；不存在的行 = 继承全局
+CREATE TABLE IF NOT EXISTS `board_overwrite` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `board_id` varchar(255) NOT NULL,
+  `role_id` int(11) NOT NULL DEFAULT 0,
+  `perm_key` varchar(32) NOT NULL,
+  `mode` tinyint(1) NOT NULL DEFAULT 1,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uniq_board_overwrite` (`board_id`, `role_id`, `perm_key`),
+  KEY `idx_board_overwrite_board` (`board_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- 默认角色种子
 INSERT IGNORE INTO `role` (`name`, `slug`, `color`, `position`, `is_default`) VALUES
   ('成员', 'member', NULL, 0, 1),
   ('管理员', 'admin', '#5865F2', 100, 0);
+
+-- G-01 默认授权种子：admin 角色持有全部权限键；member 角色持有基础内容权限
+INSERT IGNORE INTO `permission` (`role_id`, `perm_key`, `allowed`)
+SELECT r.id, k.perm_key, 1
+FROM `role` r
+JOIN (
+  SELECT 'content.post' AS perm_key
+  UNION SELECT 'content.comment'
+  UNION SELECT 'mod.delete_post'
+  UNION SELECT 'mod.ban_user'
+  UNION SELECT 'admin.panel'
+  UNION SELECT 'admin.settings'
+  UNION SELECT 'admin.boards'
+  UNION SELECT 'admin.posts'
+  UNION SELECT 'admin.roles'
+  UNION SELECT 'admin.members'
+) k ON 1=1
+WHERE r.slug = 'admin';
+
+INSERT IGNORE INTO `permission` (`role_id`, `perm_key`, `allowed`)
+SELECT r.id, k.perm_key, 1
+FROM `role` r
+JOIN (
+  SELECT 'content.post' AS perm_key
+  UNION SELECT 'content.comment'
+) k ON 1=1
+WHERE r.slug = 'member';

@@ -224,6 +224,14 @@ input[type="password"]::placeholder {
                 <a href="javascript:void(0)"><i class="fas fa-rocket"></i>板块管理</a>
                 <ul class="nav nav-subnav">
                   <li> <a href="classlist.php">板块列表</a> </li>
+                  <li> <a href="classperm.php">板块权限</a> </li>
+				</ul>
+              </li>
+              <li class="nav-item nav-item-has-subnav">
+                <a href="javascript:void(0)"><i class="fas fa-user-shield"></i>角色与权限</a>
+                <ul class="nav nav-subnav">
+                  <li> <a href="rolelist.php">角色列表</a> </li>
+                  <li> <a href="userrole.php">成员角色</a> </li>
 				</ul>
               </li>
               <li class="nav-item nav-item-has-subnav">

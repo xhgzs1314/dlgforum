@@ -23,14 +23,46 @@ if ($page < 1) {
     $page = 1;
 }
 $offset = ($page - 1) * $pageSize;
+/* G-01：搜索结果只落在当前用户可见的板块（noclass/空板块恒可见） */
+$sessS = dg_user_session();
+$uidS = $sessS ? (string)$sessS['uid'] : '';
+$visS = $uidS !== '' ? dg_perm_visible_board_ids($conn, $uidS, false) : null;
+$visSql = '';
+$visTypes = '';
+$visParams = array();
+if (is_array($visS)) {
+    $visParams = $visS;
+    $visTypes = str_repeat('s', count($visS));
+    if (count($visS)) {
+        $visSql = " AND (post.class IN (" . implode(',', array_fill(0, count($visS), '?')) . ") OR post.class IN ('noclass','') OR post.class IS NULL)";
+    } else {
+        $visSql = " AND (post.class IN ('noclass','') OR post.class IS NULL)";
+    }
+}
 if ($search === 'all_post_toshow') {
-    $stmt = $conn->prepare("SELECT id,phead,pbody,zt,encourage,likes,poot FROM post ORDER BY timei DESC LIMIT ? OFFSET ?");
-    $stmt->bind_param('ii', $pageSize, $offset);
+    $stmt = $conn->prepare("SELECT id,phead,pbody,zt,encourage,likes,poot FROM post WHERE 1=1" . $visSql . " ORDER BY timei DESC LIMIT ? OFFSET ?");
+    $typesAll = $visTypes . 'ii';
+    $paramsAll = array_merge($visParams, array($pageSize, $offset));
+    $refs = array();
+    $refs[] = &$typesAll;
+    foreach ($paramsAll as $k => $v) {
+        $paramsAll[$k] = $v;
+        $refs[] = &$paramsAll[$k];
+    }
+    call_user_func_array(array($stmt, 'bind_param'), $refs);
 } else {
     $like = '%' . $search . '%';
     // I-01：标题/正文/评论全文匹配（参数化 LIKE，兼容中文与无 ngram 的 MySQL 5.7）
-    $stmt = $conn->prepare("SELECT id,phead,pbody,zt,encourage,likes,poot FROM post WHERE phead LIKE ? OR pbody LIKE ? OR EXISTS (SELECT 1 FROM comments c WHERE c.post_id = post.id AND c.comment LIKE ?) ORDER BY timei DESC LIMIT ? OFFSET ?");
-    $stmt->bind_param('sssii', $like, $like, $like, $pageSize, $offset);
+    $stmt = $conn->prepare("SELECT id,phead,pbody,zt,encourage,likes,poot FROM post WHERE (phead LIKE ? OR pbody LIKE ? OR EXISTS (SELECT 1 FROM comments c WHERE c.post_id = post.id AND c.comment LIKE ?))" . $visSql . " ORDER BY timei DESC LIMIT ? OFFSET ?");
+    $typesAll = 'sss' . $visTypes . 'ii';
+    $paramsAll = array_merge(array($like, $like, $like), $visParams, array($pageSize, $offset));
+    $refs = array();
+    $refs[] = &$typesAll;
+    foreach ($paramsAll as $k => $v) {
+        $paramsAll[$k] = $v;
+        $refs[] = &$paramsAll[$k];
+    }
+    call_user_func_array(array($stmt, 'bind_param'), $refs);
 }
 $stmt->execute();
 $result = $stmt->get_result();
@@ -255,14 +287,25 @@ if ($result->num_rows > 0) {
 }
 
 if ($search === 'all_post_toshow') {
-    $countStmt = $conn->prepare("SELECT COUNT(*) AS total FROM post");
-    $countStmt->execute();
+    $countStmt = $conn->prepare("SELECT COUNT(*) AS total FROM post WHERE 1=1" . $visSql);
+    $cTypes = $visTypes;
+    $cParams = $visParams;
 } else {
-    $countStmt = $conn->prepare("SELECT COUNT(*) AS total FROM post WHERE phead LIKE ? OR pbody LIKE ? OR EXISTS (SELECT 1 FROM comments c WHERE c.post_id = post.id AND c.comment LIKE ?)");
+    $countStmt = $conn->prepare("SELECT COUNT(*) AS total FROM post WHERE (phead LIKE ? OR pbody LIKE ? OR EXISTS (SELECT 1 FROM comments c WHERE c.post_id = post.id AND c.comment LIKE ?))" . $visSql);
     $likeCount = '%' . $search . '%';
-    $countStmt->bind_param('sss', $likeCount, $likeCount, $likeCount);
-    $countStmt->execute();
+    $cTypes = 'sss' . $visTypes;
+    $cParams = array_merge(array($likeCount, $likeCount, $likeCount), $visParams);
 }
+if (count($cParams)) {
+    $cRefs = array();
+    $cRefs[] = &$cTypes;
+    foreach ($cParams as $k => $v) {
+        $cParams[$k] = $v;
+        $cRefs[] = &$cParams[$k];
+    }
+    call_user_func_array(array($countStmt, 'bind_param'), $cRefs);
+}
+$countStmt->execute();
 $totalRow = $countStmt->get_result()->fetch_assoc();
 $countStmt->close();
 $totalPosts = (int)$totalRow['total'];

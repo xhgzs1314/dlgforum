@@ -169,7 +169,7 @@
   }
 
   /* ---------------- 面包屑与导航高亮 ---------------- */
-  function setActiveNav(navPath) {
+  function setActiveNav(navPath, pathname) {
     navItems.forEach(function (el) {
       var r = el.getAttribute('data-route');
       var on = !!navPath && r === navPath;
@@ -177,6 +177,15 @@
       if (on) el.setAttribute('aria-current', 'page');
       else el.removeAttribute('aria-current');
     });
+    // IA-01：侧栏板块链接按当前路由高亮
+    var subs = document.querySelectorAll('.side .nav-item--sub');
+    for (var i = 0; i < subs.length; i++) {
+      var href = subs[i].getAttribute('href') || '';
+      var onSub = !!pathname && href !== '' && pathname.replace(/\/+$/, '') === href.replace(/\/+$/, '');
+      subs[i].classList.toggle('is-active', onSub);
+      if (onSub) subs[i].setAttribute('aria-current', 'page');
+      else subs[i].removeAttribute('aria-current');
+    }
   }
 
   function setCrumb(group, title) {
@@ -185,20 +194,26 @@
   }
 
   /* ---------------- 资源加载 ---------------- */
-  function getModuleAssetRoot() {
-    var el = document.getElementById('dgModuleAssets');
+  function getAssetRoot(id, attr) {
+    var el = document.getElementById(id);
     if (!el) {
       el = document.createElement('div');
-      el.id = 'dgModuleAssets';
-      el.setAttribute('data-dg-module-assets', '1');
+      el.id = id;
+      el.setAttribute(attr, '1');
       document.head.appendChild(el);
     }
     return el;
   }
+  function getModuleAssetRoot() { return getAssetRoot('dgModuleAssets', 'data-dg-module-assets'); }
+  function getLibraryAssetRoot() { return getAssetRoot('dgLibraryAssets', 'data-dg-library-assets'); }
 
   function applyModuleAssets(doc) {
     var root = getModuleAssetRoot();
     root.innerHTML = '';
+    // 公共库样式（layui 等）常驻：JS 库按 loadedLibs 缓存一次，CSS 不能在切页时被清掉，
+    // 否则返回板块页后 layer.alert 仍在但样式已消失（公告栏点击即为该症状）。
+    var libRoot = getLibraryAssetRoot();
+    var existing = document.querySelectorAll('head > link[rel="stylesheet"], #dgModuleAssets link[rel="stylesheet"], #dgLibraryAssets link[rel="stylesheet"]');
     // stylesheets
     var links = doc.querySelectorAll('link[rel="stylesheet"]');
     var seen = {};
@@ -210,14 +225,13 @@
       if (seen[abs]) return;
       seen[abs] = 1;
       // 跳过外壳已加载的公共样式
-      var existing = document.querySelectorAll('head > link[rel="stylesheet"]');
       for (var i = 0; i < existing.length; i++) {
         if (existing[i].href === abs) return;
       }
       var link = document.createElement('link');
       link.rel = 'stylesheet';
       link.href = abs;
-      root.appendChild(link);
+      (/\/ast\/layui\//.test(abs) ? libRoot : root).appendChild(link);
     });
     // style blocks (head + body)
     var styles = doc.querySelectorAll('style');
@@ -427,7 +441,7 @@
       title = new URLSearchParams(parsed.search || '').get('q') ? '搜索结果' : '搜索帖子';
     }
     setCrumb(group, title);
-    setActiveNav(parsed.route.nav);
+    setActiveNav(parsed.route.nav, parsed.pathname);
     document.title = title + ' · 聚落大厅';
     closeSide();
 
@@ -599,10 +613,215 @@
       else navigate('/user/search');
     });
   }
+
+  /* ---------------- I-05 全局搜索弹层（Ctrl/Cmd + K，任意页面可唤起） ---------------- */
+  var searchPalette = null;
+  var searchInput = null;
+  var searchResults = null;
+  var searchStatus = null;
+  var searchTimer = null;
+  var searchSeq = 0;
+  var searchActive = -1;
+  var searchLastFocus = null;
+
+  function buildSearchPalette() {
+    if (searchPalette) return;
+    var box = document.createElement('div');
+    box.className = 'dg-search-palette';
+    box.id = 'dgSearchPalette';
+    box.setAttribute('hidden', '');
+    box.setAttribute('aria-hidden', 'true');
+    box.innerHTML =
+      '<div class="dg-search-backdrop" data-dg-search-close></div>' +
+      '<div class="dg-search-dialog" role="dialog" aria-modal="true" aria-label="全局搜索">' +
+        '<form class="dg-search-form" role="search">' +
+          '<i class="fas fa-magnifying-glass" aria-hidden="true"></i>' +
+          '<input type="search" id="dgSearchInput" autocomplete="off" aria-label="全局搜索" placeholder="搜索帖子标题、正文与评论…" />' +
+          '<kbd>ESC</kbd>' +
+        '</form>' +
+        '<div class="dg-search-status" role="status"></div>' +
+        '<div class="dg-search-results" role="listbox" aria-label="搜索结果"></div>' +
+        '<div class="dg-search-footer"><span>↑↓ 选择 · Enter 打开</span><button type="button" data-dg-search-all>查看全部结果 →</button></div>' +
+      '</div>';
+    document.body.appendChild(box);
+    searchPalette = box;
+    searchInput = box.querySelector('#dgSearchInput');
+    searchResults = box.querySelector('.dg-search-results');
+    searchStatus = box.querySelector('.dg-search-status');
+    box.querySelector('.dg-search-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var active = searchResults.querySelector('.dg-search-result.is-active');
+      if (active) openSearchResult(active.getAttribute('data-id'));
+      else openAllSearch();
+    });
+    box.addEventListener('click', function (e) {
+      if (!e.target.closest) return;
+      if (e.target.closest('[data-dg-search-close]')) { closeSearchPalette(); return; }
+      if (e.target.closest('[data-dg-search-all]')) { openAllSearch(); return; }
+      var item = e.target.closest('.dg-search-result');
+      if (item) openSearchResult(item.getAttribute('data-id'));
+    });
+    searchInput.addEventListener('input', scheduleSearch);
+    searchInput.addEventListener('keydown', function (e) {
+      var items = searchResults.querySelectorAll('.dg-search-result');
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        if (!items.length) return;
+        var next = searchActive + (e.key === 'ArrowDown' ? 1 : -1);
+        if (next < 0) next = items.length - 1;
+        if (next >= items.length) next = 0;
+        setSearchActive(next);
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        closeSearchPalette();
+      }
+    });
+  }
+
+  function setSearchStatus(text) {
+    if (searchStatus) searchStatus.textContent = text;
+  }
+
+  function clearSearchResults() {
+    searchActive = -1;
+    if (searchResults) searchResults.innerHTML = '';
+  }
+
+  function setSearchActive(index) {
+    var items = searchResults.querySelectorAll('.dg-search-result');
+    if (!items.length) return;
+    searchActive = index;
+    for (var i = 0; i < items.length; i++) {
+      items[i].classList.toggle('is-active', i === index);
+      if (i === index) items[i].setAttribute('aria-selected', 'true');
+      else items[i].removeAttribute('aria-selected');
+    }
+    items[index].scrollIntoView({ block: 'nearest' });
+  }
+
+  function appendHighlight(parent, text, query) {
+    var needle = (query || '').toLowerCase();
+    if (!needle) { parent.textContent = text; return; }
+    var hay = text.toLowerCase();
+    var pos = 0;
+    var at;
+    while ((at = hay.indexOf(needle, pos)) !== -1) {
+      parent.appendChild(document.createTextNode(text.slice(pos, at)));
+      var mark = document.createElement('mark');
+      mark.className = 'dg-search-hit';
+      mark.textContent = text.slice(at, at + needle.length);
+      parent.appendChild(mark);
+      pos = at + needle.length;
+    }
+    parent.appendChild(document.createTextNode(text.slice(pos)));
+  }
+
+  function renderSearchResults(items, query) {
+    clearSearchResults();
+    if (!items.length) {
+      setSearchStatus('没有找到相关帖子，试试其它关键词');
+      return;
+    }
+    items.forEach(function (it) {
+      var row = document.createElement('div');
+      row.className = 'dg-search-result';
+      row.setAttribute('role', 'option');
+      row.setAttribute('data-id', it.id);
+      var title = document.createElement('div');
+      title.className = 'dg-search-result__title';
+      appendHighlight(title, it.title, query);
+      var snippet = document.createElement('div');
+      snippet.className = 'dg-search-result__snippet';
+      appendHighlight(snippet, it.snippet, query);
+      var tag = document.createElement('span');
+      tag.className = 'dg-search-result__tag';
+      tag.textContent = it.class || '帖子';
+      row.appendChild(title);
+      row.appendChild(snippet);
+      row.appendChild(tag);
+      searchResults.appendChild(row);
+    });
+    setSearchStatus('找到 ' + items.length + ' 条结果 · Enter 打开第一条');
+    setSearchActive(0);
+  }
+
+  function scheduleSearch() {
+    clearTimeout(searchTimer);
+    var q = (searchInput.value || '').trim();
+    var seq = ++searchSeq;
+    if (!q) {
+      clearSearchResults();
+      setSearchStatus('输入关键词，即时搜索全站帖子');
+      return;
+    }
+    setSearchStatus('搜索中…');
+    searchTimer = setTimeout(function () {
+      fetch('/user/api_search.php?q=' + encodeURIComponent(q), {
+        credentials: 'same-origin',
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+      })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (data) {
+          if (seq !== searchSeq || !searchPalette || searchPalette.hidden) return;
+          if (!data || data.type !== 'success') {
+            clearSearchResults();
+            setSearchStatus('搜索服务暂不可用');
+            return;
+          }
+          renderSearchResults(data.results || [], q);
+        })
+        .catch(function () {
+          if (seq !== searchSeq || !searchPalette || searchPalette.hidden) return;
+          clearSearchResults();
+          setSearchStatus('搜索服务暂不可用');
+        });
+    }, 180);
+  }
+
+  function openSearchResult(id) {
+    if (!id) return;
+    closeSearchPalette();
+    navigate('/user/t/' + encodeURIComponent(id));
+  }
+
+  function openAllSearch() {
+    var q = searchInput ? (searchInput.value || '').trim() : '';
+    closeSearchPalette();
+    navigate('/user/search' + (q ? '?q=' + encodeURIComponent(q) : ''));
+  }
+
+  function openSearchPalette(prefill) {
+    buildSearchPalette();
+    searchLastFocus = document.activeElement;
+    searchPalette.hidden = false;
+    searchPalette.setAttribute('aria-hidden', 'false');
+    var q = typeof prefill === 'string' ? prefill : ((quickInput && quickInput.value) || '').trim();
+    searchInput.value = q;
+    searchSeq++;
+    clearTimeout(searchTimer);
+    clearSearchResults();
+    if (q) scheduleSearch();
+    else setSearchStatus('输入关键词，即时搜索全站帖子');
+    try { searchInput.focus(); searchInput.select(); } catch (e) {}
+  }
+
+  function closeSearchPalette() {
+    if (!searchPalette || searchPalette.hidden) return;
+    searchSeq++;
+    clearTimeout(searchTimer);
+    searchPalette.hidden = true;
+    searchPalette.setAttribute('aria-hidden', 'true');
+    if (searchLastFocus && document.contains(searchLastFocus)) {
+      try { searchLastFocus.focus({ preventScroll: true }); } catch (e) {}
+    }
+    searchLastFocus = null;
+  }
+
   document.addEventListener('keydown', function (e) {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
-      if (quickInput && quickInput.offsetParent !== null) quickInput.focus();
+      if (searchPalette && !searchPalette.hidden) closeSearchPalette();
+      else openSearchPalette();
     }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'i' && !e.shiftKey && !e.altKey) {
       var t = e.target;
@@ -612,7 +831,10 @@
         navigate('/user/inbox');
       }
     }
-    if (e.key === 'Escape') closeSide();
+    if (e.key === 'Escape') {
+      closeSide();
+      closeSearchPalette();
+    }
   });
 
   /* ---------------- 未读徽章（H-01）：启动拉取 + 30s 轮询 ---------------- */

@@ -1,15 +1,67 @@
 <?php
 require('../cofd/safetp.php');
 require('../cofd/common.php');
-$post_classes = [];
-$sql = "SELECT id, names FROM post_class";
-$result = $conn->query($sql);
-if ($result && $result->num_rows > 0) {
-    while ($row = $result->fetch_assoc()) {
-        $post_classes[] = $row;
+/* IA-01/G-01：发布板块下拉 = 分类分组 + 权限/等级过滤 */
+$uidZ = (string)$currentUser[0];
+$userLevelZ = dg_user_cultivation_level($conn, $uidZ);
+$visibleZ = dg_perm_visible_board_ids($conn, $uidZ, false);
+$supportsTreeZ = dg_post_class_supports_tree($conn);
+$rowsZ = array();
+$resZ = $conn->query("SELECT * FROM post_class");
+if ($resZ) {
+    while ($r = $resZ->fetch_assoc()) {
+        $r['type'] = isset($r['type']) ? (string)$r['type'] : 'board';
+        $r['parent_id'] = isset($r['parent_id']) ? (string)$r['parent_id'] : '';
+        $r['slug'] = isset($r['slug']) ? (string)$r['slug'] : '';
+        $r['position'] = (int)($r['position'] ?? 0);
+        $r['levels'] = (int)($r['levels'] ?? 0);
+        $rowsZ[] = $r;
+    }
+    $resZ->close();
+}
+usort($rowsZ, function ($a, $b) {
+    if ($a['position'] !== $b['position']) return $a['position'] - $b['position'];
+    return strcmp((string)$a['names'], (string)$b['names']);
+});
+$catsZ = array();
+if ($supportsTreeZ) {
+    foreach ($rowsZ as $r) {
+        if ($r['type'] === 'category') {
+            $catsZ[$r['id']] = array('name' => (string)$r['names'], 'boards' => array());
+        }
     }
 }
+$flatZ = array();
+foreach ($rowsZ as $r) {
+    if ($r['type'] === 'category') continue;
+    if ($visibleZ !== null && !in_array((string)$r['id'], $visibleZ, true)) continue;
+    $canPost = dg_perm_board($conn, $uidZ, (string)$r['id'], 'post', false);
+    $levelOk = $userLevelZ >= $r['levels'];
+    $item = array(
+        'id' => (string)$r['id'],
+        'name' => (string)$r['names'],
+        'can_post' => $canPost,
+        'level_ok' => $levelOk,
+        'levels' => $r['levels'],
+    );
+    if ($supportsTreeZ && isset($catsZ[$r['parent_id']])) {
+        $catsZ[$r['parent_id']]['boards'][] = $item;
+    } else {
+        $flatZ[] = $item;
+    }
+}
+$groupZ = array_values($catsZ);
 $conn->close();
+function zq_option($item) {
+    $disabled = (!$item['can_post'] || !$item['level_ok']) ? ' disabled' : '';
+    $suffix = !$item['level_ok']
+        ? ' · 道行不足 Lv' . (int)$item['levels']
+        : (!$item['can_post'] ? ' · 无发帖权限' : '');
+    return '<option value="' . htmlspecialchars($item['id'], ENT_QUOTES, 'UTF-8') . '"' . $disabled . ' data-id="'
+        . htmlspecialchars($item['id'], ENT_QUOTES, 'UTF-8') . '">'
+        . htmlspecialchars($item['name'], ENT_QUOTES, 'UTF-8') . htmlspecialchars($suffix, ENT_QUOTES, 'UTF-8')
+        . '</option>';
+}
 ?>
 <!DOCTYPE html>
 <html lang="zh-CN">
@@ -165,11 +217,16 @@ $conn->close();
     <div class="composer__row">
       <label for="post-class"><i class="fas fa-layer-group" aria-hidden="true"></i> 发布板块</label>
       <select id="post-class" aria-label="选择发布板块">
-        <?php foreach ($post_classes as $class): ?>
-          <option value="<?php echo htmlspecialchars($class['id']); ?>" data-id="<?php echo htmlspecialchars($class['id']); ?>">
-            <?php echo htmlspecialchars($class['names']); ?>
-          </option>
+        <?php $zHasOption = false; ?>
+        <?php foreach ($groupZ as $grp): if (!count($grp['boards'])) continue; $zHasOption = true; ?>
+          <optgroup label="<?php echo htmlspecialchars($grp['name'], ENT_QUOTES, 'UTF-8'); ?>">
+            <?php foreach ($grp['boards'] as $item) echo zq_option($item); ?>
+          </optgroup>
         <?php endforeach; ?>
+        <?php foreach ($flatZ as $item) { echo zq_option($item); $zHasOption = true; } ?>
+        <?php if (!$zHasOption): ?>
+          <option value="" disabled>暂无可发帖的板块</option>
+        <?php endif; ?>
       </select>
     </div>
 

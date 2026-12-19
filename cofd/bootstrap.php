@@ -6,6 +6,7 @@
 require_once __DIR__ . '/secrets.php';
 require_once __DIR__ . '/logger.php';
 require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/perm.php';
 
 if (!defined('DG_BOOTSTRAPPED')) {
     define('DG_BOOTSTRAPPED', true);
