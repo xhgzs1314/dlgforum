@@ -1,4 +1,4 @@
-# Nginx 部署时请在 server 块中加入以下规则（本文件为参考，不参与 Apache 解析）
+# Nginx 部署时请在 server 块中加入以下规则
 # location ~ ^/(cofd|vendor|phpmailer|node_modules|docs)/ { deny all; }
 # location ~ ^/cofd/(logs|secrets\.local\.php|installed\.lock) { deny all; }
 # location ~ ^/api/message/ { deny all; }

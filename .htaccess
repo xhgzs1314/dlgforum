@@ -25,8 +25,6 @@ RedirectMatch 403 ^/user/lts\.txt$
 RedirectMatch 403 ^/admin/lib/
 RedirectMatch 403 ^/admin/logs/
 Options -Indexes
-
-# IA-02 / IA-06：语义化前端路由交由应用外壳处理
 <IfModule mod_rewrite.c>
     RewriteEngine On
     RewriteRule ^user/(feed|channels|search|chat|compose|notices|messages|profile|checkin|shop|me)/?$ user/index.php [L,QSA]
