@@ -27,6 +27,124 @@ $conn->close();
   <link rel="stylesheet" href="/ast/layui/css/layui.css">
   <script src="/ast/layui/layui.js"></script>
   <script src="/ast/message/message.min.js"></script>
+  <style>
+    .composer-tabs {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      border-radius: var(--dg-r-pill);
+      border: 1px solid var(--dg-border);
+      background: color-mix(in srgb, var(--dg-surface) 72%, transparent);
+    }
+    .composer-tabs button {
+      height: 30px;
+      padding: 0 14px;
+      border: 0;
+      border-radius: var(--dg-r-pill);
+      background: transparent;
+      color: var(--dg-text-2);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background var(--dg-dur-2) var(--dg-ease), color var(--dg-dur-2) var(--dg-ease);
+    }
+    .composer-tabs button:hover { color: var(--dg-text); }
+    .composer-tabs button.is-active {
+      color: var(--dg-on-accent);
+      background: var(--dg-accent);
+      box-shadow: var(--dg-glow);
+    }
+    .toolbar button {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--dg-border);
+      background: color-mix(in srgb, var(--dg-surface) 70%, transparent);
+      color: var(--dg-text-2);
+      font-size: 12.5px;
+      cursor: pointer;
+      transition: all var(--dg-dur-1) var(--dg-ease);
+    }
+    .toolbar button:hover {
+      color: var(--dg-accent);
+      border-color: var(--dg-accent-line);
+      background: var(--dg-accent-soft);
+    }
+    .toolbar .tb-sep {
+      width: 1px;
+      height: 18px;
+      margin: 0 4px;
+      background: var(--dg-border-strong);
+    }
+    .md-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      align-items: stretch;
+    }
+    #post-md {
+      width: 100%;
+      min-height: 320px;
+      padding: 14px;
+      border-radius: var(--dg-r-sm);
+      border: 1px solid var(--dg-border-strong);
+      background: color-mix(in srgb, var(--dg-surface) 82%, transparent);
+      color: var(--dg-text);
+      font-family: var(--dg-font-mono);
+      font-size: 13.5px;
+      line-height: 1.7;
+      resize: vertical;
+      tab-size: 4;
+    }
+    #post-md:focus {
+      outline: none;
+      border-color: var(--dg-accent);
+      box-shadow: 0 0 0 3px var(--dg-accent-soft);
+    }
+    .md-preview {
+      min-height: 320px;
+      max-height: 560px;
+      overflow: auto;
+      padding: 14px 16px;
+      border-radius: var(--dg-r-sm);
+      border: 1px solid var(--dg-border);
+      background: color-mix(in srgb, var(--dg-surface) 55%, transparent);
+      font-size: 14px;
+      line-height: 1.75;
+      overflow-wrap: break-word;
+    }
+    .md-preview__empty { color: var(--dg-text-3); font-size: 13px; }
+    .md-preview h3, .md-preview h4, .md-preview h5 { margin: 14px 0 8px; }
+    .md-preview blockquote {
+      margin: 10px 0;
+      padding: 8px 14px;
+      border-left: 3px solid var(--dg-accent-line);
+      background: var(--dg-accent-soft);
+      border-radius: 0 8px 8px 0;
+      color: var(--dg-text-2);
+    }
+    .md-preview ul, .md-preview ol { padding-left: 22px; margin: 8px 0; }
+    .md-preview img { max-width: 100%; border-radius: 8px; }
+    .md-preview .dg-inline-code {
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--dg-surface-2);
+      border: 1px solid var(--dg-border);
+      font-family: var(--dg-font-mono);
+      font-size: .9em;
+      color: var(--dg-gold);
+    }
+    @media (max-width: 800px) {
+      .md-split { grid-template-columns: 1fr; }
+      .md-preview { min-height: 180px; }
+    }
+  </style>
 </head>
 <body class="dg-page">
 <div class="dg-grain" aria-hidden="true"></div>
@@ -57,22 +175,59 @@ $conn->close();
 
     <div class="divider"></div>
 
-    <div class="toolbar" role="toolbar" aria-label="编辑工具">
-      <button id="image_place" type="button" aria-label="插入图片">
-        <i class="fas fa-image" aria-hidden="true"></i> 图片
-      </button>
-      <button id="video_place" type="button" aria-label="插入视频">
-        <i class="fas fa-video" aria-hidden="true"></i> 视频
-      </button>
-      <button id="emoji_place" type="button" aria-label="插入表情">
-        <i class="fas fa-face-smile" aria-hidden="true"></i> 表情
-      </button>
+    <div class="composer-tabs" role="tablist" aria-label="编辑模式">
+      <button type="button" id="composerTabRtf" class="is-active" role="tab" aria-selected="true"><i class="fas fa-pen-nib" aria-hidden="true"></i> 富文本</button>
+      <button type="button" id="composerTabMd" role="tab" aria-selected="false"><i class="fas fa-code" aria-hidden="true"></i> Markdown</button>
     </div>
 
-    <div id="post-content" contenteditable="true" role="textbox" aria-multiline="true" aria-label="帖子内容" data-placeholder="在这里写下详细内容…"></div>
+    <div class="toolbar" id="composerToolbarRtf" role="toolbar" aria-label="富文本编辑工具">
+      <button data-cmd="bold" type="button" title="粗体"><i class="fas fa-bold" aria-hidden="true"></i></button>
+      <button data-cmd="italic" type="button" title="斜体"><i class="fas fa-italic" aria-hidden="true"></i></button>
+      <button data-cmd="strike" type="button" title="删除线"><i class="fas fa-strikethrough" aria-hidden="true"></i></button>
+      <span class="tb-sep" aria-hidden="true"></span>
+      <button data-cmd="h" type="button" title="标题">H</button>
+      <button data-cmd="quote" type="button" title="引用"><i class="fas fa-quote-left" aria-hidden="true"></i></button>
+      <button data-cmd="ul" type="button" title="列表"><i class="fas fa-list-ul" aria-hidden="true"></i></button>
+      <span class="tb-sep" aria-hidden="true"></span>
+      <button data-cmd="inlinecode" type="button" title="行内代码">&lt;/&gt;</button>
+      <button data-cmd="codeblock" type="button" title="代码块"><i class="fas fa-code" aria-hidden="true"></i> 代码块</button>
+      <button data-cmd="link" type="button" title="链接"><i class="fas fa-link" aria-hidden="true"></i></button>
+      <span class="tb-sep" aria-hidden="true"></span>
+      <button data-cmd="image" type="button" aria-label="插入图片"><i class="fas fa-image" aria-hidden="true"></i> 图片</button>
+      <button data-cmd="video" type="button" aria-label="插入视频"><i class="fas fa-video" aria-hidden="true"></i> 视频</button>
+      <button id="emoji_place" type="button" aria-label="插入表情"><i class="fas fa-face-smile" aria-hidden="true"></i> 表情</button>
+    </div>
+
+    <div class="toolbar" id="composerToolbarMd" role="toolbar" aria-label="Markdown 编辑工具" style="display:none">
+      <button data-cmd="bold" type="button" title="粗体"><i class="fas fa-bold" aria-hidden="true"></i></button>
+      <button data-cmd="italic" type="button" title="斜体"><i class="fas fa-italic" aria-hidden="true"></i></button>
+      <button data-cmd="strike" type="button" title="删除线"><i class="fas fa-strikethrough" aria-hidden="true"></i></button>
+      <span class="tb-sep" aria-hidden="true"></span>
+      <button data-cmd="h" type="button" title="标题">H</button>
+      <button data-cmd="quote" type="button" title="引用"><i class="fas fa-quote-left" aria-hidden="true"></i></button>
+      <button data-cmd="ul" type="button" title="列表"><i class="fas fa-list-ul" aria-hidden="true"></i></button>
+      <span class="tb-sep" aria-hidden="true"></span>
+      <button data-cmd="inlinecode" type="button" title="行内代码">&lt;/&gt;</button>
+      <button data-cmd="codeblock" type="button" title="代码块"><i class="fas fa-code" aria-hidden="true"></i> 代码块</button>
+      <button data-cmd="link" type="button" title="链接"><i class="fas fa-link" aria-hidden="true"></i></button>
+      <span class="tb-sep" aria-hidden="true"></span>
+      <button data-cmd="image" type="button" aria-label="插入图片"><i class="fas fa-image" aria-hidden="true"></i> 图片</button>
+      <button data-cmd="video" type="button" aria-label="插入视频"><i class="fas fa-video" aria-hidden="true"></i> 视频</button>
+    </div>
+
+    <div id="composerPaneRtf">
+      <div id="post-content" contenteditable="true" role="textbox" aria-multiline="true" aria-label="帖子内容" data-placeholder="在这里写下详细内容…"></div>
+    </div>
+
+    <div id="composerPaneMd" style="display:none">
+      <div class="md-split">
+        <textarea id="post-md" placeholder="支持 Markdown：&#10;# 标题&#10;**粗体** *斜体* ~~删除~~&#10;`行内代码` 与 ```代码块```&#10;> 引用、- 列表、[链接](url)、![图片](url)&#10;输入 @ 可提及同修" aria-label="Markdown 正文"></textarea>
+        <div class="md-preview" id="mdPreview" aria-live="polite"></div>
+      </div>
+    </div>
 
     <div class="composer__foot">
-      <span class="composer__tip"><i class="far fa-circle-check" aria-hidden="true"></i> 发布前请确认内容符合聚落公约</span>
+      <span class="composer__tip"><i class="far fa-circle-check" aria-hidden="true"></i> 发布前请确认内容符合聚落公约 · 输入 @ 可提及同修</span>
       <button id="publish-btn" type="button">
         <i class="fas fa-paper-plane" aria-hidden="true"></i> 发布帖子
       </button>
@@ -102,45 +257,8 @@ $conn->close();
 
 <script src="/yhxplus/stable/authgame/auth1.1.js"></script>
 <script>window.auth_game = { auth_new: function () { return Promise.resolve(true); } };</script>
-<script src="other/j4.js"></script>
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-  var postContent = document.getElementById('post-content');
-  var placeholderText = '在这里写下详细内容…';
-
-  function setPlaceholder() {
-    if (postContent.innerHTML.trim() === '') {
-      postContent.innerHTML = '<div class="placeholder">' + placeholderText + '</div>';
-    }
-  }
-  setPlaceholder();
-
-  postContent.addEventListener('focus', function() {
-    var placeholder = this.querySelector('.placeholder');
-    if (placeholder) this.removeChild(placeholder);
-  });
-  postContent.addEventListener('blur', function() {
-    if (this.innerHTML.trim() === '' || this.innerHTML.trim() === '<br>') {
-      setPlaceholder();
-    }
-  });
-
-  var emojiBtn = document.getElementById('emoji_place');
-  var emojiContainer = document.getElementById('emoji-putinthecontiner');
-  emojiBtn.addEventListener('click', function(e) {
-    e.stopPropagation();
-    var rect = this.getBoundingClientRect();
-    emojiContainer.style.display = emojiContainer.style.display === 'block' ? 'none' : 'block';
-    emojiContainer.style.top = (rect.bottom + window.scrollY + 10) + 'px';
-    emojiContainer.style.left = (rect.left + window.scrollX) + 'px';
-  });
-  document.addEventListener('click', function() {
-    emojiContainer.style.display = 'none';
-  });
-  emojiContainer.addEventListener('click', function(e) {
-    e.stopPropagation();
-  });
-});
-</script>
+<script src="/ast/dg/md.js"></script>
+<script src="/ast/dg/mention.js"></script>
+<script src="/ast/dg/composer.js"></script>
 </body>
 </html>

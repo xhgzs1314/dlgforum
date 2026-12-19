@@ -43,6 +43,7 @@
     { name: 'chat', pattern: /^\/user\/chat\/?$/, group: '聊天室', title: '公共聊天室', nav: '/user/chat', page: 'lts.php' },
     { name: 'compose', pattern: /^\/user\/compose\/?$/, group: '创作', title: '发布帖子', nav: '/user/compose', page: 'zgsq.php' },
     { name: 'notices', pattern: /^\/user\/notices\/?$/, group: '个人中心', title: '消息通知', nav: '/user/notices', page: 'notice.php' },
+    { name: 'inbox', pattern: /^\/user\/inbox\/?$/, group: '个人中心', title: '收件箱', nav: '/user/inbox', page: 'inbox.php' },
     { name: 'messages', pattern: /^\/user\/messages\/?$/, group: '个人中心', title: '个人私信', nav: '/user/messages', page: 'sxp.php' },
     { name: 'profile', pattern: /^\/user\/profile\/?$/, group: '个人中心', title: '资料修改', nav: '/user/profile', page: 'forme.php' },
     { name: 'checkin', pattern: /^\/user\/checkin\/?$/, group: '个人中心', title: '个人签到', nav: '/user/checkin', page: 'daydate.php' },
@@ -407,6 +408,10 @@
       document.body.classList.add.apply(document.body.classList, moduleClasses);
     }
 
+    // H-03：内容页关闭外壳噪点叠加，避免内容被压暗/视觉挤压（首页保留）
+    var grain = document.querySelector('body.shell > .dg-grain');
+    if (grain) grain.style.display = parsed.route.name === 'feed' ? '' : 'none';
+
     // 清理上一页挂在 window/document 上的监听与定时器（先解绑再替换 DOM）
     cleanupModule();
 
@@ -442,6 +447,12 @@
     }
   }
 
+  // shell 内部导航历史（语义 URL），供模块页“返回”按钮使用
+  var shellHistory = [];
+  if (location.pathname + location.search) {
+    shellHistory.push(location.pathname + location.search);
+  }
+
   function navigate(path, opts) {
     opts = opts || {};
     var target = canonicalizePath(path);
@@ -451,13 +462,31 @@
     }
     var full;
     try { full = new URL(target, location.origin); } catch (e) { return; }
+    var current = location.pathname + location.search;
+    var next = full.pathname + full.search;
     // gctd 搜索页（无 q）直接进入 search 页
     if (opts.replace) {
-      try { history.replaceState({ route: target }, '', full.pathname + full.search); } catch (e) {}
-    } else if (location.pathname + location.search !== full.pathname + full.search) {
-      try { history.pushState({ route: target }, '', full.pathname + full.search); } catch (e) {}
+      try { history.replaceState({ route: target }, '', next); } catch (e) {}
+      if (shellHistory.length) shellHistory[shellHistory.length - 1] = next;
+      else shellHistory.push(next);
+    } else if (current !== next) {
+      try { history.pushState({ route: target }, '', next); } catch (e) {}
+      shellHistory.push(next);
     }
     return renderLocation({ pathname: full.pathname, search: full.search });
+  }
+
+  function goBack(fallback) {
+    var back = '';
+    // 弹出当前页，找到上一个 shell 内部页面
+    if (shellHistory.length > 1) {
+      shellHistory.pop();
+      back = shellHistory[shellHistory.length - 1];
+    }
+    if (!back || back === location.pathname + location.search) {
+      back = fallback || '/user/';
+    }
+    return navigate(back, { replace: true });
   }
 
   /* ---------------- 侧栏/顶栏事件 ---------------- */
@@ -487,7 +516,18 @@
   });
 
   window.addEventListener('popstate', function () {
+    var current = location.pathname + location.search;
+    if (shellHistory[shellHistory.length - 1] !== current) shellHistory.push(current);
     renderLocation({ pathname: location.pathname, search: location.search }, { push: false });
+  });
+
+  /* 内容页返回按钮：事件委托到 shell，避免模块脚本异步加载期间点击无效 */
+  document.addEventListener('click', function (e) {
+    var backEl = e.target.closest && e.target.closest('#left-beback, [data-dg-back]');
+    if (!backEl || !contentHost || !contentHost.contains(backEl)) return;
+    e.preventDefault();
+    var fallback = backEl.getAttribute('data-dg-back') || '/user/';
+    goBack(fallback);
   });
 
   /* 拦截内容区内指向站内的链接（如排序 ?sort=time、语义链接等），走前端路由 */
@@ -564,8 +604,41 @@
       e.preventDefault();
       if (quickInput && quickInput.offsetParent !== null) quickInput.focus();
     }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'i' && !e.shiftKey && !e.altKey) {
+      var t = e.target;
+      var inEditor = t && t.isContentEditable;
+      if (!inEditor) {
+        e.preventDefault();
+        navigate('/user/inbox');
+      }
+    }
     if (e.key === 'Escape') closeSide();
   });
+
+  /* ---------------- 未读徽章（H-01）：启动拉取 + 30s 轮询 ---------------- */
+  var inboxBadge = document.getElementById('inboxBadge');
+  var unreadTimer = null;
+  function refreshUnread() {
+    if (!inboxBadge) return Promise.resolve();
+    return fetch('/user/api_unread.php', { credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        if (!j || j.type !== 'success') return;
+        var total = Number(j.total) || 0;
+        inboxBadge.hidden = total <= 0;
+        if (total > 0) {
+          inboxBadge.textContent = total > 99 ? '99+' : String(total);
+          inboxBadge.classList.add('is-on');
+        } else {
+          inboxBadge.textContent = '0';
+          inboxBadge.classList.remove('is-on');
+        }
+      })
+      .catch(function () {});
+  }
+  refreshUnread();
+  unreadTimer = origSetInterval(refreshUnread, 30000);
+  window.addEventListener('focus', refreshUnread);
 
   /* 退出登录 */
   window.logout = function () {
@@ -630,7 +703,9 @@
   /* ---------------- 对外 API（供子页面脚本调用） ---------------- */
   window.DGShell = {
     navigate: navigate,
+    back: goBack,
     refresh: function () { navigate(location.pathname + location.search, { replace: true }); },
+    refreshUnread: refreshUnread,
     openPost: function (id, title) {
       var p = '/user/t/' + encodeURIComponent(id);
       if (title && title.trim()) p += '?title=' + encodeURIComponent(title.trim());

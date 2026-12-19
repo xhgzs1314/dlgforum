@@ -1,21 +1,39 @@
 <?php
 /**
- * 发布帖子（N-01/N-05）
+ * 发布帖子（N-01/N-05/F-03/H-01）
+ * - 传统表单提交：沿用 alert + 跳转（兼容旧客户端）
+ * - AJAX（X-Requested-With: XMLHttpRequest）：返回 JSON，由 SPA 局部提示
+ * - 发布成功后解析 @提及（mention 表）并给被提及者累加未读
  */
 require_once __DIR__ . '/../cofd/bootstrap.php';
-require_once __DIR__ . '/../cofd/safetp.php';
 require_once __DIR__ . '/../cofd/common.php';
+require_once __DIR__ . '/../cofd/mention.php';
+require_once __DIR__ . '/../cofd/unread.php';
+// 注意：本文件不 require safetp.php —— safetp 会向响应注入 token 脚本，
+// 会污染 AJAX JSON 响应；此处直接用 dg_user_session() 判会话。
 
 dg_require_post_raw_token();
+
+$isAjax = isset($_SERVER['HTTP_X_REQUESTED_WITH']) && strtolower((string)$_SERVER['HTTP_X_REQUESTED_WITH']) === 'xmlhttprequest';
 
 $title = isset($_POST['title']) ? trim((string)$_POST['title']) : '';
 $content = isset($_POST['content']) ? (string)$_POST['content'] : '';
 $fromclass = isset($_POST['fromclass']) ? trim((string)$_POST['fromclass']) : '';
 $sess = dg_user_session();
+if (!$sess) {
+    if ($isAjax) {
+        dg_json_response(array('type' => 'error', 'message' => '未登录或登录已过期'), 401);
+    }
+    header('Location: /user/lgreg.php');
+    exit;
+}
 $fromer = (string)$sess['uid'];
 $time_now = date('Y-m-d H:i:s');
 
 if ($title === '' || $content === '') {
+    if ($isAjax) {
+        dg_json_response(array('type' => 'error', 'message' => '标题和内容不能为空'), 400);
+    }
     echo "<script>alert('标题和内容不能为空');window.location.href = '../user/';</script>";
     exit;
 }
@@ -47,13 +65,29 @@ $stmt = $conn->prepare("INSERT INTO post (id, phead, pbody, zt, fromer, timei, c
 $stmt->bind_param('sssssss', $id, $title, $content2, $zt, $fromer, $time_now, $fromclass);
 if ($stmt->execute()) {
     $stmt->close();
+    // F-03：解析正文中的 @提及（mention 表 is_read=0 即未读，排除作者本人）
+    try {
+        dg_mentions_create($conn, $fromer, 'post', $id, null, $content2);
+    } catch (Throwable $e) {
+        dg_log('unread', 'post_mention_failed', array('post_id' => $id, 'error' => $e->getMessage()));
+    }
     dg_log('content', 'post_created', array('post_id' => $id, 'uid' => $fromer, 'class' => $fromclass));
+    if ($isAjax) {
+        dg_json_response(array(
+            'type' => 'success',
+            'message' => '帖子发布成功，等待审核',
+            'post_id' => $id,
+        ));
+    }
     $conn->close();
     echo "<script>alert('帖子发布成功，请耐心等待审核');window.location.href = '../user/';</script>";
     exit;
 }
 $stmt->close();
 dg_log('content', 'post_create_failed', array('uid' => $fromer, 'error' => $conn->error));
+if ($isAjax) {
+    dg_json_response(array('type' => 'error', 'message' => '帖子发布失败，请稍后重试'), 500);
+}
 $conn->close();
 echo "<script>alert('帖子发布失败，请稍后重试');window.location.href = '../user/';</script>";
 exit;

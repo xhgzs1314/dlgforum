@@ -27,7 +27,7 @@ RedirectMatch 403 ^/admin/logs/
 Options -Indexes
 <IfModule mod_rewrite.c>
     RewriteEngine On
-    RewriteRule ^user/(feed|channels|search|chat|compose|notices|messages|profile|checkin|shop|me)/?$ user/index.php [L,QSA]
+    RewriteRule ^user/(feed|channels|search|chat|compose|notices|messages|profile|checkin|shop|me|inbox)/?$ user/index.php [L,QSA]
     RewriteRule ^user/t/([^/]+)/?$ user/index.php [L,QSA]
     RewriteRule ^user/c/([^/]+)/?$ user/index.php [L,QSA]
 </IfModule>

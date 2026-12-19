@@ -8,7 +8,26 @@ html, body.shell {
 }
 body.shell {
   overflow: hidden;
+  /* 模块 CSS 的 body.dg-* { padding } 会污染外壳 grid，导致 .app 偏移出视口、底部内容被裁切。
+     shell 下统一清零，模块内部留白由其自身容器负责。 */
+  padding: 0 !important;
 }
+
+/* 模块 CSS 的 body.<module> * 选择器在 shell 中会误伤外壳；保护图标字体不被 inherit 覆盖 */
+body.shell .fas,
+body.shell .far,
+body.shell .fa-solid,
+body.shell .fa-regular,
+body.shell .fa-classic {
+  font-family: "Font Awesome 6 Free" !important;
+}
+body.shell .fab,
+body.shell .fa-brands {
+  font-family: "Font Awesome 6 Brands" !important;
+}
+
+/* 模块页自带的 dg-grain 在 shell 内一律隐藏（首页外壳 grain 保留） */
+#contentHost .dg-grain { display: none !important; }
 
 .app {
   position: relative;
@@ -232,6 +251,13 @@ body.shell {
   border-radius: 99px;
   background: var(--dg-surface-2);
   color: var(--dg-text-3);
+}
+/* 未读徽章（H-01）：有未读时高亮 */
+.nav-item__badge.nav-unread.is-on {
+  background: var(--dg-accent);
+  color: var(--dg-on-accent);
+  font-weight: 700;
+  box-shadow: 0 0 0 3px var(--dg-accent-soft);
 }
 .nav-item.is-active .nav-item__badge {
   background: color-mix(in srgb, var(--dg-accent) 22%, transparent);

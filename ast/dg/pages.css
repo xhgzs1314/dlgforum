@@ -976,3 +976,83 @@
   .search-container button { padding: 0 16px; }
   .search-container button span { display: none; }
 }
+
+/* ============================================================
+   Markdown 渲染 / 代码块（J-01 / J-04）
+   ============================================================ */
+.dg-code-block {
+  margin: 14px 0;
+  border-radius: 10px;
+  border: 1px solid var(--dg-border-strong);
+  background: var(--dg-bg-2);
+  overflow: hidden;
+}
+.dg-code-block__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--dg-border);
+  background: color-mix(in srgb, var(--dg-surface-2) 70%, transparent);
+}
+.dg-code-block__lang {
+  font-family: var(--dg-font-mono);
+  font-size: 11px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--dg-text-3);
+}
+.dg-code-block__copy {
+  border: 0;
+  background: transparent;
+  color: var(--dg-text-3);
+  font-size: 12px;
+  cursor: pointer;
+  padding: 2px 8px;
+  border-radius: 6px;
+  transition: color var(--dg-dur-1) var(--dg-ease), background var(--dg-dur-1) var(--dg-ease);
+}
+.dg-code-block__copy:hover { color: var(--dg-accent); background: var(--dg-accent-soft); }
+.dg-code-block pre {
+  margin: 0;
+  padding: 14px 16px;
+  overflow-x: auto;
+  background: transparent;
+}
+.dg-code-block pre code,
+.post-content pre code {
+  display: block;
+  font-family: var(--dg-font-mono);
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--dg-text);
+  background: transparent;
+  border: 0;
+  padding: 0;
+  white-space: pre;
+}
+.post-content pre {
+  margin: 14px 0;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--dg-border-strong);
+  background: var(--dg-bg-2);
+  overflow-x: auto;
+}
+.dg-inline-code,
+.post-content code:not(pre code),
+.comment-text code {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--dg-surface-2);
+  border: 1px solid var(--dg-border);
+  font-family: var(--dg-font-mono);
+  font-size: .9em;
+  color: var(--dg-gold);
+}
+.dg-tok-comment { color: var(--dg-text-3); font-style: italic; }
+.dg-tok-string { color: var(--dg-ok); }
+.dg-tok-number { color: var(--dg-gold); }
+.dg-tok-keyword { color: var(--dg-cinnabar); font-weight: 600; }
+.dg-tok-func { color: var(--dg-jade); }
+.dg-tok-tag { color: var(--dg-cinnabar); }

@@ -14,9 +14,10 @@ body.dg-profile {
 }
 body.dg-profile::before,
 body.dg-profile::after { display: none !important; }
+body.shell.dg-profile { padding: 0 !important; }
 
 .dg-profile .dashboard {
-  max-width: 980px !important;
+  max-width: 100% !important;
   margin: 0 auto;
   padding: 0 !important;
 }

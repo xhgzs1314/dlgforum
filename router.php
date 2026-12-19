@@ -1,8 +1,8 @@
 <?php
 /**
- * PHP 内置开发服务器路由（IA-02 / IA-06）
+ * PHP 内置开发服务器路由
  * 启动：php -S 127.0.0.1:8090 -t . router.php
- * 作用：把语义化前端路由交给 /user/index.php（应用外壳），其余请求按原逻辑处理。
+ * 作用：语义化前端路由
  */
 if (isset($_SERVER['REQUEST_URI']) && ($_SERVER['REQUEST_URI'] === '/' || strpos($_SERVER['REQUEST_URI'], '/?') === 0)) {
     return false;
@@ -26,7 +26,7 @@ if ($path === false || $path === null) {
 
 $semanticPatterns = array(
     '#^/user/?$#',
-    '#^/user/(feed|channels|search|chat|compose|notices|messages|profile|checkin|shop|me)/?$#',
+    '#^/user/(feed|channels|search|chat|compose|notices|messages|profile|checkin|shop|me|inbox)/?$#',
     '#^/user/t/[^/]+/?$#',
     '#^/user/c/[^/]+/?$#',
 );

@@ -76,6 +76,7 @@ $site_title = htmlspecialchars($setting_dexs_array['title'], ENT_QUOTES, 'UTF-8'
 
 			<div class="nav-group">
 				<div class="nav-group__label"><i class="fas fa-user-astronaut" aria-hidden="true"></i>洞府 · 个人</div>
+				<a class="nav-item" href="/user/inbox" data-route="/user/inbox" data-href="inbox.php" data-group="个人中心" data-title="收件箱"><i class="fas fa-inbox" aria-hidden="true"></i>收件箱<span class="nav-item__badge nav-unread" id="inboxBadge" hidden>0</span></a>
 				<a class="nav-item" id="btn_personnals" href="/user/me" data-route="/user/me" data-action="personnals" data-href="personnalinfo.php" data-group="个人中心" data-title="个人面板"><i class="fas fa-id-badge" aria-hidden="true"></i>个人面板</a>
 				<a class="nav-item" href="/user/profile" data-route="/user/profile" data-href="forme.php" data-group="个人中心" data-title="资料修改"><i class="fas fa-user-pen" aria-hidden="true"></i>资料修改</a>
 				<a class="nav-item" href="/user/notices" data-route="/user/notices" data-href="notice.php" data-group="个人中心" data-title="消息通知"><i class="fas fa-bell" aria-hidden="true"></i>消息通知</a>

@@ -13,8 +13,7 @@ body.dg-shop {
   color: var(--dg-text) !important;
   font-family: var(--dg-font-sans) !important;
 }
-body.dg-shop * { font-family: inherit; }
-
+/* shell 中 body.dg-shop 会命中整个外壳，切勿用 body.dg-shop * 改字体 */
 .dg-shop .header {
   position: relative;
   max-width: 1080px;

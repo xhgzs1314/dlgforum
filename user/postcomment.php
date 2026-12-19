@@ -4,6 +4,8 @@
  */
 require_once __DIR__ . '/../cofd/bootstrap.php';
 require_once __DIR__ . '/../cofd/common.php';
+require_once __DIR__ . '/../cofd/unread.php';
+require_once __DIR__ . '/../cofd/mention.php';
 
 function comment_unique_id($conn)
 {
@@ -84,6 +86,26 @@ if ($stmt->execute()) {
         $mail->close();
     } catch (Throwable $e) {
         dg_log('content', 'comment_mail_failed', array('error' => $e->getMessage()));
+    }
+    // H-01：给帖子作者与本帖历史评论者累加未读（排除评论者本人）
+    try {
+        $watchers = array($post['fromer']);
+        $w = $conn->prepare("SELECT DISTINCT user_id FROM `comments` WHERE post_id = ? AND user_id <> ? LIMIT 200");
+        if ($w) {
+            $w->bind_param('ss', $postid, $userid);
+            $w->execute();
+            $wres = $w->get_result();
+            while ($wr = $wres->fetch_assoc()) {
+                $watchers[] = (string)$wr['user_id'];
+            }
+            $w->close();
+        }
+        $watchers = array_values(array_unique(array_diff($watchers, array($userid))));
+        dg_unread_bump($conn, $watchers, 'post', $postid);
+        // F-03：解析 @提及并写入 mention 表（is_read=0 即未读，徽章直接统计该表）
+        dg_mentions_create($conn, $userid, 'comment', $postid, $cid_fr, $plnr);
+    } catch (Throwable $e) {
+        dg_log('unread', 'comment_unread_failed', array('error' => $e->getMessage()));
     }
     dg_log('content', 'comment_created', array('post_id' => $postid, 'uid' => $userid));
     $response = array('type' => 'success', 'message' => '评论成功');

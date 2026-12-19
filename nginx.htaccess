@@ -4,3 +4,5 @@
 # location ~ ^/api/message/ { deny all; }
 # location = /user/lts.txt { deny all; }
 # location ~ ^/admin/(lib|logs)/ { deny all; }
+# D-06 上传目录：禁止脚本执行
+# location ~ ^/uploads/.*\.(php|php[0-9]|phtml|phar|asp|aspx|jsp|cgi|pl|py|sh)$ { deny all; }

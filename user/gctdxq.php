@@ -2,6 +2,8 @@
 require_once __DIR__ . '/../cofd/bootstrap.php';
 require_once __DIR__ . '/../cofd/safetp.php';
 require_once __DIR__ . '/../cofd/common.php';
+require_once __DIR__ . '/../cofd/unread.php';
+require_once __DIR__ . '/../cofd/mention.php';
 if (!isset($_SERVER['REQUEST_METHOD']) || strtoupper($_SERVER['REQUEST_METHOD']) !== 'POST') {
     http_response_code(405);
     exit;
@@ -28,6 +30,12 @@ $stmt->close();
 if (!$row || (int)$row['zt'] == 0) {
     require($_SERVER['DOCUMENT_ROOT'].'/notfoundpost.php');
     exit;
+}
+// H-01：登录用户进入详情页即清除该帖未读与该帖提及的未读标记
+$sessReader = dg_user_session();
+if ($sessReader && !empty($sessReader['uid'])) {
+    dg_unread_mark_read($conn, (string)$sessReader['uid'], 'post', $mn);
+    dg_mentions_mark_post_read($conn, (string)$sessReader['uid'], $mn);
 }
 $title = (string)$row['phead'];
 $content = (string)$row['pbody'];
@@ -68,6 +76,25 @@ $safeAuthor = dg_e($row2['uname']);
 $safeAvatar = dg_e($row2['tximg']);
 $safePoster = dg_e($poster);
 $safeContent = dg_sanitize_html($content);
+// 详情页内联 SVG 图标（替代 FontAwesome，避免字体图标违和）
+$dg_icons = array(
+    'back' => '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>',
+    'bars' => '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
+    'comment' => '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.9-.9L3 20l1.1-4.2A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4z"/></svg>',
+    'like' => '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10v11H3V10z"/><path d="M7 10l5-7a2 2 0 0 1 3 2l-1 5h6a2 2 0 0 1 2 2.4l-2 8a2 2 0 0 1-2 1.6H7"/></svg>',
+    'comment_slash' => '<svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.5 4.2A8.4 8.4 0 0 1 12 4a8.4 8.4 0 0 1 9 7.5"/><path d="M21 11.5a8.4 8.4 0 0 1-1.2 4.1M8 5.3a8.4 8.4 0 0 0-5 6.2L3 20l4.2-1.5"/></svg>',
+    'smile' => '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/></svg>',
+    'send' => '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>',
+    'info' => '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>',
+    'file' => '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>',
+    'bookmark' => '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg>',
+    'coin' => '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9h6M9 13h6M12 6v12"/></svg>',
+    'gift' => '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v9h14v-9M12 8v13M12 8S9 3 7 5s5 3 5 3zM12 8s3-5 5-3-5 3-5 3z"/></svg>'
+);
+function dg_icon($name) {
+    global $dg_icons;
+    return isset($dg_icons[$name]) ? $dg_icons[$name] : '';
+}
 ?>
 <!DOCTYPE html>
 <html lang="zh">
@@ -80,7 +107,6 @@ $safeContent = dg_sanitize_html($content);
     <script src='/ast/message/message.min.js'></script>
     <link rel='stylesheet' href='/yhxplus/stable/authgame/auth1.1.css'>
     <script src='/yhxplus/stable/authgame/auth1.1.js'></script>
-    <link rel="stylesheet" href="/ast/fontawe/css/all.min.css">
     <link rel="stylesheet" href="other/jukks.css">
     <title>帖子详情</title>
     <style>
@@ -292,9 +318,10 @@ $safeContent = dg_sanitize_html($content);
             border-bottom: 1px solid #f0f0f0;
         }
 
-        .comments-title i, .other-title i {
+        .comments-title svg, .other-title svg {
             margin-right: 10px;
             color: #667eea;
+            vertical-align: -2px;
         }
 
  
@@ -497,14 +524,14 @@ $safeContent = dg_sanitize_html($content);
             transform: translateY(-3px);
         }
 
-        .stat-item i {
-            font-size: 1.5rem;
+        .stat-item > svg, .stat-item > .dg-stat-icon {
             color: #667eea;
             margin-bottom: 8px;
             display: block;
         }
+        .stat-item > .dg-stat-icon svg { display: block; margin: 0 auto; }
 
-        .stat-item span {
+        .stat-item > span:not(.dg-stat-icon) {
             font-weight: 600;
             color: #2d3748;
         }
@@ -586,23 +613,26 @@ $safeContent = dg_sanitize_html($content);
             border-radius: 12px;
         }
 
-        .no-comments i {
-            font-size: 3rem;
-            margin-bottom: 16px;
+        .no-comments svg {
+            display: block;
+            margin: 0 auto 16px;
             color: #cbd5e0;
         }
     </style>
     <script src="/ast/dg/theme.js"></script>
     <link rel="stylesheet" href="/ast/dg/tokens.css">
     <link rel="stylesheet" href="/ast/dg/post-detail.css">
+    <link rel="stylesheet" href="/ast/dg/pages.css">
+    <script src="/ast/dg/md.js"></script>
+    <script src="/ast/dg/mention.js"></script>
 </head>
 <body class="dg-page dg-detail">
     <div class="gradient-bg"></div>
     
     <div class="top-bar">
-        <div style="color:#333" id="left-beback"><i class="fas fa-arrow-left fa-2x"></i></div>
+        <div style="color:#333" id="left-beback" data-dg-back="/user/c/<?php echo dg_e($mg_neuo); ?>" role="button" tabindex="0" aria-label="返回上一页"><?php echo dg_icon('back'); ?></div>
         <span style="color:#333" class="page-title-bar"><?php echo $safeClass;?>/<?php echo $safeTitle;?></span>
-        <div style="color: #333;" class="menu-button"><i class="fas fa-bars fa-2x"></i></div>
+        <div style="color: #333;" class="menu-button" aria-label="菜单"><?php echo dg_icon('bars'); ?></div>
     </div>
     
     <div class="post-container">
@@ -624,7 +654,7 @@ $safeContent = dg_sanitize_html($content);
     </div>
     
     <div class="comments-container">
-        <div class="comments-title"><i class="fas fa-comment"></i> 评论区</div>
+        <div class="comments-title"><?php echo dg_icon('comment'); ?> 评论区</div>
         
         <div id="comments-list">
             <?php
@@ -642,8 +672,8 @@ $safeContent = dg_sanitize_html($content);
                         echo '<div class="comment-text">' . htmlentities($row_comment['comment']) . '</div>';
                         echo '<div class="comment-date">' . htmlspecialchars($row_comment['created_at']) . '</div>';
                         echo '<div class="comment-actions">';
-                        echo '<div id="comment-btn-coms" class="comment-commentlikes"><i class="fas fa-comment"></i> 回复</div>';
-                        echo '<div class="comment-likes"><i class="fas fa-thumbs-up"></i> <span id="span_giveposterlikes">'.$row_comment['likes'].'</span></div>';
+                        echo '<div id="comment-btn-coms" class="comment-commentlikes">' . dg_icon('comment') . ' 回复</div>';
+                        echo '<div class="comment-likes">' . dg_icon('like') . ' <span id="span_giveposterlikes">'.$row_comment['likes'].'</span></div>';
                         echo '</div></div></div>';
                     }else{
                         $list_op_waiting[] = $row_comment;
@@ -651,7 +681,7 @@ $safeContent = dg_sanitize_html($content);
                 }
             } else {
                 echo '<div class="no-comments">';
-                echo '<i class="fas fa-comment-slash"></i>';
+                echo dg_icon('comment_slash');
                 echo '<p>还没有评论，快来抢沙发吧~</p>';
                 echo '</div>';
             }
@@ -661,39 +691,39 @@ $safeContent = dg_sanitize_html($content);
         
         <div class="comment-form">
             <div class="toolbar">
-                <button id="emoji_place"><i class="fas fa-smile"></i> 表情</button>
+                <button id="emoji_place"><?php echo dg_icon('smile'); ?> 表情</button>
             </div>
             <div id="comment-input" contenteditable="true"></div>
-            <button onclick="postconment()"><i class="fas fa-paper-plane"></i> 提交评论</button>
+            <button onclick="postconment()"><?php echo dg_icon('send'); ?> 提交评论</button>
         </div>
     </div>
     
     <div class="other-container">
-        <div class="other-title"><i class="fas fa-info-circle"></i> 帖子信息</div>
+        <div class="other-title"><?php echo dg_icon('info'); ?> 帖子信息</div>
         
         <div class="post-stats">
             <div class="stat-item">
-                <i class="fas fa-file-alt"></i>
+                <?php echo dg_icon('file'); ?>
                 <span><?php echo strlen($content); ?></span>
                 <p>字数</p>
             </div>
             <div class="stat-item">
-                <i class="fas fa-comment"></i>
+                <?php echo dg_icon('comment'); ?>
                 <span><?php echo $i_num_comment; ?></span>
                 <p>评论</p>
             </div>
             <div class="stat-item">
-                <i id="likes_gives_gooder" class="fas fa-thumbs-up"></i>
+                <span id="likes_gives_gooder" class="dg-stat-icon"><?php echo dg_icon('like'); ?></span>
                 <span id="postgiveencourage"><?php echo $row['encourage']; ?></span>
                 <p>点赞</p>
             </div>
             <div class="stat-item">
-                <i id="likes_gives_saveer" class="fas fa-bookmark"></i>
+                <span id="likes_gives_saveer" class="dg-stat-icon"><?php echo dg_icon('bookmark'); ?></span>
                 <span id="postgivesaveer"><?php echo $row['likes']; ?></span>
                 <p>收藏</p>
             </div>
             <div class="stat-item">
-                <i class="fas fa-money-bill"></i>
+                <?php echo dg_icon('coin'); ?>
                 <span id="span_givepostercoin"><?php echo $row['poot']; ?></span>
                 <p>穗币打赏</p>
             </div>
@@ -701,7 +731,7 @@ $safeContent = dg_sanitize_html($content);
         
         <div class="other-form">
             <textarea id="other-input" placeholder="输入你想要打赏的穗币数值" rows="3"></textarea>
-            <button onclick="post_givecoin()"><i class="fas fa-gift"></i> 打赏作者</button>
+            <button onclick="post_givecoin()"><?php echo dg_icon('gift'); ?> 打赏作者</button>
         </div>
     </div>
     
@@ -735,6 +765,32 @@ $safeContent = dg_sanitize_html($content);
     var search_content_beok = <?php echo json_encode($search_content); ?>;
     var __json_about__notshowcomment = <?php echo json_encode($list_op_waiting); ?>;
     eval(getencods);
+</script>
+<script>
+/* J-01/J-04/F-03：正文代码块高亮、@提及高亮、评论框 @ 补全（含动态评论） */
+(function () {
+  function initPostEnhance() {
+    try {
+      var contentEl = document.querySelector('.post-content');
+      if (contentEl && window.DGMD) DGMD.highlightRoot(contentEl);
+      if (window.DGMention) {
+        if (contentEl) DGMention.highlight(contentEl);
+        var listEl = document.getElementById('comments-list');
+        if (listEl) {
+          DGMention.highlight(listEl);
+          DGMention.observe(listEl);
+        }
+        var commentInput = document.getElementById('comment-input');
+        if (commentInput) DGMention.attach(commentInput);
+      }
+    } catch (e) {}
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initPostEnhance);
+  } else {
+    initPostEnhance();
+  }
+})();
 </script>
 <script>
     
@@ -778,7 +834,17 @@ $safeContent = dg_sanitize_html($content);
     });
 
     
-    document.getElementById('left-beback').addEventListener('click', function() {
-        history.back();
-    });
+    var backBtn = document.getElementById('left-beback');
+    if (backBtn) {
+        var doBack = function () {
+            var fallback = backBtn.getAttribute('data-dg-back') || '/user/';
+            if (window.DGShell && window.DGShell.back) window.DGShell.back(fallback);
+            else if (window.history.length > 1) history.back();
+            else window.location.href = fallback;
+        };
+        backBtn.addEventListener('click', doBack);
+        backBtn.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); doBack(); }
+        });
+    }
 </script>
