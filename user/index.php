@@ -1,10 +1,20 @@
 <?php
-echo "<script>";
-echo "var value = sessionStorage.getItem('user');";
-echo "if (value === null || value === '') {";
-echo "    location.replace('./lgreg.php');";
-echo "}";
-echo "</script>";
+require_once __DIR__ . '/../cofd/bootstrap.php';
+require_once __DIR__ . '/../cofd/safetp.php';
+require_once __DIR__ . '/../cofd/common.php';
+$sess = dg_user_session();
+if ($sess) {
+    $stmt_u = $conn->prepare("SELECT id, uname, tximg FROM user WHERE id = ? LIMIT 1");
+    $stmt_u->bind_param('s', $sess['uid']);
+    $stmt_u->execute();
+    $row_u = $stmt_u->get_result()->fetch_assoc();
+    $stmt_u->close();
+    if ($row_u) {
+        echo "<script>sessionStorage.setItem('user', " . dg_js((string)$row_u['id']) . ");";
+        echo "sessionStorage.setItem('user_nm', " . dg_js((string)$row_u['uname']) . ");";
+        echo "sessionStorage.setItem('sspng', " . dg_js((string)$row_u['tximg']) . ");</script>";
+    }
+}
 require($_SERVER['DOCUMENT_ROOT'] . '/admin/xuplwzxy/ccywm.php');
 if ($arr[0] == "2") {
 	echo "<script>alert('网站维护中'); window.location.href = '/wh.php';</script>";
@@ -19,8 +29,9 @@ $site_title = htmlspecialchars($setting_dexs_array['title'], ENT_QUOTES, 'UTF-8'
 	<meta charset="utf-8" />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 	<meta name="theme-color" content="#070a10" />
+	<base href="/user/" />
 	<title>聚落大厅 · <?php echo $site_title; ?></title>
-	<link rel="icon" href="../ast/photo/favicon.ico" type="image/x-icon" />
+	<link rel="icon" href="/ast/photo/favicon.ico" type="image/x-icon" />
 	<script src="/ast/dg/theme.js"></script>
 	<link rel="stylesheet" href="/ast/dg/tokens.css" />
 	<link rel="stylesheet" href="/ast/dg/shell.css" />
@@ -34,13 +45,13 @@ $site_title = htmlspecialchars($setting_dexs_array['title'], ENT_QUOTES, 'UTF-8'
 	<aside class="rail" aria-label="快捷入口">
 		<a class="rail__brand" href="/" aria-label="返回首页"><span class="dg-seal" aria-hidden="true">散</span></a>
 		<nav class="rail__nav" aria-label="聚落快捷导航">
-			<a class="rail__item" href="recpostf.php" data-href="recpostf.php" data-tip="帖子推荐"><i class="fas fa-scroll" aria-hidden="true"></i></a>
-			<a class="rail__item" href="post_class.php" data-href="post_class.php" data-tip="板块总览"><i class="fas fa-layer-group" aria-hidden="true"></i></a>
-			<a class="rail__item" href="lts.php" data-href="lts.php" data-tip="公共聊天室"><i class="fas fa-comments" aria-hidden="true"></i></a>
-			<a class="rail__item" href="zgsq.php" data-href="zgsq.php" data-tip="发布帖子"><i class="fas fa-feather-pointed" aria-hidden="true"></i></a>
+			<a class="rail__item" href="/user/" data-route="/user/" data-href="recpostf.php" data-tip="帖子推荐"><i class="fas fa-scroll" aria-hidden="true"></i></a>
+			<a class="rail__item" href="/user/channels" data-route="/user/channels" data-href="post_class.php" data-tip="板块总览"><i class="fas fa-layer-group" aria-hidden="true"></i></a>
+			<a class="rail__item" href="/user/chat" data-route="/user/chat" data-href="lts.php" data-tip="公共聊天室"><i class="fas fa-comments" aria-hidden="true"></i></a>
+			<a class="rail__item" href="/user/compose" data-route="/user/compose" data-href="zgsq.php" data-tip="发布帖子"><i class="fas fa-feather-pointed" aria-hidden="true"></i></a>
 		</nav>
 		<div class="rail__spacer"></div>
-		<a class="rail__item" href="javascript:;" data-action="personnals" data-href="personnalinfo.php" data-tip="个人面板"><i class="fas fa-id-badge" aria-hidden="true"></i></a>
+		<a class="rail__item" href="/user/me" data-route="/user/me" data-action="personnals" data-href="personnalinfo.php" data-tip="个人面板"><i class="fas fa-id-badge" aria-hidden="true"></i></a>
 		<span class="rail__avatar" id="railAvatar" aria-hidden="true"></span>
 	</aside>
 
@@ -58,29 +69,29 @@ $site_title = htmlspecialchars($setting_dexs_array['title'], ENT_QUOTES, 'UTF-8'
 		<nav class="side__scroll" aria-label="页面导航">
 			<div class="nav-group">
 				<div class="nav-group__label"><i class="fas fa-book-open" aria-hidden="true"></i>修行 · 内容</div>
-				<a class="nav-item" href="recpostf.php" data-href="recpostf.php" data-group="帖子中心" data-title="帖子推荐"><i class="fas fa-scroll" aria-hidden="true"></i>帖子推荐</a>
-				<a class="nav-item" href="post_class.php" data-href="post_class.php" data-group="帖子中心" data-title="板块总览"><i class="fas fa-layer-group" aria-hidden="true"></i>板块总览</a>
-				<a class="nav-item" href="gctd.php" data-href="gctd.php" data-group="帖子中心" data-title="搜索帖子"><i class="fas fa-magnifying-glass" aria-hidden="true"></i>搜索帖子</a>
+				<a class="nav-item" href="/user/" data-route="/user/" data-href="recpostf.php" data-group="帖子中心" data-title="帖子推荐"><i class="fas fa-scroll" aria-hidden="true"></i>帖子推荐</a>
+				<a class="nav-item" href="/user/channels" data-route="/user/channels" data-href="post_class.php" data-group="帖子中心" data-title="板块总览"><i class="fas fa-layer-group" aria-hidden="true"></i>板块总览</a>
+				<a class="nav-item" href="/user/search" data-route="/user/search" data-href="gctd.php" data-group="帖子中心" data-title="搜索帖子"><i class="fas fa-magnifying-glass" aria-hidden="true"></i>搜索帖子</a>
 			</div>
 
 			<div class="nav-group">
 				<div class="nav-group__label"><i class="fas fa-user-astronaut" aria-hidden="true"></i>洞府 · 个人</div>
-				<a class="nav-item" id="btn_personnals" href="javascript:;" data-action="personnals" data-href="personnalinfo.php" data-group="个人中心" data-title="个人面板"><i class="fas fa-id-badge" aria-hidden="true"></i>个人面板</a>
-				<a class="nav-item" href="forme.php" data-href="forme.php" data-group="个人中心" data-title="资料修改"><i class="fas fa-user-pen" aria-hidden="true"></i>资料修改</a>
-				<a class="nav-item" href="notice.php" data-href="notice.php" data-group="个人中心" data-title="消息通知"><i class="fas fa-bell" aria-hidden="true"></i>消息通知</a>
-				<a class="nav-item" href="sxp.php" data-href="sxp.php" data-group="个人中心" data-title="个人私信"><i class="fas fa-envelope-open-text" aria-hidden="true"></i>个人私信</a>
-				<a class="nav-item" href="daydate.php" data-href="daydate.php" data-group="个人中心" data-title="个人签到"><i class="fas fa-calendar-check" aria-hidden="true"></i>个人签到</a>
+				<a class="nav-item" id="btn_personnals" href="/user/me" data-route="/user/me" data-action="personnals" data-href="personnalinfo.php" data-group="个人中心" data-title="个人面板"><i class="fas fa-id-badge" aria-hidden="true"></i>个人面板</a>
+				<a class="nav-item" href="/user/profile" data-route="/user/profile" data-href="forme.php" data-group="个人中心" data-title="资料修改"><i class="fas fa-user-pen" aria-hidden="true"></i>资料修改</a>
+				<a class="nav-item" href="/user/notices" data-route="/user/notices" data-href="notice.php" data-group="个人中心" data-title="消息通知"><i class="fas fa-bell" aria-hidden="true"></i>消息通知</a>
+				<a class="nav-item" href="/user/messages" data-route="/user/messages" data-href="sxp.php" data-group="个人中心" data-title="个人私信"><i class="fas fa-envelope-open-text" aria-hidden="true"></i>个人私信</a>
+				<a class="nav-item" href="/user/checkin" data-route="/user/checkin" data-href="daydate.php" data-group="个人中心" data-title="个人签到"><i class="fas fa-calendar-check" aria-hidden="true"></i>个人签到</a>
 			</div>
 
 			<div class="nav-group">
 				<div class="nav-group__label"><i class="fas fa-bolt" aria-hidden="true"></i>灵犀 · 互动</div>
-				<a class="nav-item" href="lts.php" data-href="lts.php" data-group="聊天室" data-title="公共聊天室"><i class="fas fa-comments" aria-hidden="true"></i>公共聊天室<span class="nav-item__badge">LIVE</span></a>
+				<a class="nav-item" href="/user/chat" data-route="/user/chat" data-href="lts.php" data-group="聊天室" data-title="公共聊天室"><i class="fas fa-comments" aria-hidden="true"></i>公共聊天室<span class="nav-item__badge">LIVE</span></a>
 			</div>
 
 			<div class="nav-group">
 				<div class="nav-group__label"><i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i>造物 · 坊市</div>
-				<a class="nav-item" href="zgsq.php" data-href="zgsq.php" data-group="创作" data-title="发布帖子"><i class="fas fa-feather-pointed" aria-hidden="true"></i>发布帖子</a>
-				<a class="nav-item" href="spcoins.php" data-href="spcoins.php" data-group="坊市" data-title="论坛商城"><i class="fas fa-store" aria-hidden="true"></i>论坛商城</a>
+				<a class="nav-item" href="/user/compose" data-route="/user/compose" data-href="zgsq.php" data-group="创作" data-title="发布帖子"><i class="fas fa-feather-pointed" aria-hidden="true"></i>发布帖子</a>
+				<a class="nav-item" href="/user/shop" data-route="/user/shop" data-href="spcoins.php" data-group="坊市" data-title="论坛商城"><i class="fas fa-store" aria-hidden="true"></i>论坛商城</a>
 			</div>
 		</nav>
 
@@ -127,7 +138,7 @@ $site_title = htmlspecialchars($setting_dexs_array['title'], ENT_QUOTES, 'UTF-8'
 		<div class="frame-wrap" id="frameWrap">
 			<div class="frame-shell">
 				<div class="frame-loader" aria-hidden="true"></div>
-				<iframe name="right" id="right" src="recpostf.php" title="聚落内容区"></iframe>
+				<div class="content-host" id="contentHost" role="main" tabindex="-1"></div>
 			</div>
 		</div>
 	</section>

@@ -1,44 +1,67 @@
 <?php
-require('../cofd/common.php');
-require('../cofd/safetp.php');
-$jsonString = file_get_contents('../api/config2.json');
-$configData = json_decode($jsonString, true);
-$noticeText = is_array($configData) && isset($configData[1]) ? $configData[1] : '交友需谨慎，切莫透露隐私信息。';
-$lts_id = $_GET['lts_id'] ?? '';
-$tszid = $_GET['tszid'] ?? '';
-if($lts_id == ''){
-    echo "建立会话失败！原因：Error-id-airing";
-    die();
-}
-echo "<script>sessionStorage.setItem('ssslyxid', '" . $tszid . "');</script>";
-$stmt = $conn->prepare("SELECT * FROM messages WHERE home = ?");
-$stmt->bind_param("s", $lts_id);
-if ($stmt->execute()) {
-    $result = $stmt->get_result();
-    if ($result->num_rows > 0) {
-        while($row = $result->fetch_assoc()) {
-            $expire = time() + 3600;
-            $homelink = $row['homelink'];
-            setcookie('address', $homelink, [
-              'expires' => $expire,
-              'path'    => '/',
-              'samesite' => 'Strict'
-          ]);
-          $arr_us = explode('|', $row['tperson']);
-          echo "<script>sessionStorage.setItem('user_l1', '" . $arr_us[0] . "');</script>";
-          echo "<script>sessionStorage.setItem('user_l2', '" . $arr_us[1] . "');</script>";
-        }
-    } else {
-        echo "此会话不存在！若需创建请选择用户右键创建会话";
-        exit;
-    }
-} else {
-    echo "未知错误: " . $stmt->error;
+/**
+ * 私信会话页（N-02 XSS 修复）
+ */
+require_once __DIR__ . '/../cofd/bootstrap.php';
+require_once __DIR__ . '/../cofd/safetp.php';
+require_once __DIR__ . '/../cofd/common.php';
+
+$jsonString = @file_get_contents(__DIR__ . '/../api/config2.json');
+$configData = json_decode((string)$jsonString, true);
+$noticeText = is_array($configData) && isset($configData[1]) ? (string)$configData[1] : '交友需谨慎，切莫透露隐私信息。';
+$lts_id = isset($_GET['lts_id']) ? trim((string)$_GET['lts_id']) : '';
+$tszid = isset($_GET['tszid']) ? trim((string)$_GET['tszid']) : '';
+if ($lts_id === '' || strlen($lts_id) > 60) {
+    echo '建立会话失败！原因：Error-id-airing';
     exit;
 }
+$stmt = $conn->prepare("SELECT * FROM messages WHERE home = ? LIMIT 1");
+$stmt->bind_param('s', $lts_id);
+$stmt->execute();
+$result = $stmt->get_result();
+$row = $result->fetch_assoc();
 $stmt->close();
+if (!$row) {
+    echo '此会话不存在！若需创建请选择用户右键创建会话';
+    exit;
+}
+$me = (string)dg_user_session()['uid'];
+$members = explode('|', (string)$row['tperson']);
+if (!in_array($me, $members, true)) {
+    $conn->close();
+    http_response_code(403);
+    echo '无权访问该会话';
+    exit;
+}
+$homelink = (string)$row['homelink'];
+if (!preg_match('#^\.\./api/message/[0-9A-Za-z_]{1,32}alx[0-9A-Za-z_]{1,32}\.txt$#', $homelink)) {
+    $conn->close();
+    echo '会话文件异常';
+    exit;
+}
+$expire = time() + 3600;
+if (PHP_SAPI !== 'cli' && !headers_sent()) {
+    setcookie('address', $homelink, array(
+        'expires' => $expire,
+        'path' => '/',
+        'httponly' => true,
+        'secure' => dg_cookie_options($expire)['secure'],
+        'samesite' => 'Strict',
+    ));
+}
+$arr_us = explode('|', (string)$row['tperson']);
+$l1 = isset($arr_us[0]) ? $arr_us[0] : '';
+$l2 = isset($arr_us[1]) ? $arr_us[1] : '';
 $conn->close();
+if (!headers_sent()) {
+    header('Content-Type: text/html; charset=utf-8');
+}
 ?>
+<script>
+sessionStorage.setItem('ssslyxid', <?php echo dg_js($tszid); ?>);
+sessionStorage.setItem('user_l1', <?php echo dg_js($l1); ?>);
+sessionStorage.setItem('user_l2', <?php echo dg_js($l2); ?>);
+</script>
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>

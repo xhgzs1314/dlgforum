@@ -1,10 +1,13 @@
-<?php
-require('../cofd/common.php');
-$flid = $_GET['flid'] ?? 'ltzy';
-$sql = "SELECT spname, spjs, spprice, spht,spkm FROM shop WHERE flid = '$flid'";
+﻿<?php
+require_once __DIR__ . '/../cofd/bootstrap.php';
+require_once __DIR__ . '/../cofd/common.php';
+dg_require_user_api();
+$flid = isset($_GET['flid']) ? (string)$_GET['flid'] : 'ltzy';
 $products = [];
-$result = $conn->query($sql);
-if ($result) {
+$stmt = $conn->prepare("SELECT spname, spjs, spprice, spht, spkm FROM shop WHERE flid = ?");
+$stmt->bind_param('s', $flid);
+if ($stmt->execute()) {
+    $result = $stmt->get_result();
     while ($row = $result->fetch_assoc()) {
         $products[] = [
             'ht' => $row['spht'],
@@ -14,13 +17,13 @@ if ($result) {
             'param' => $row['spkm'],
         ];
     }
-    $result->free();
-} else {
-    http_response_code(500);
+    $stmt->close();
+    $conn->close();
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode($products, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
     exit;
 }
+$stmt->close();
 $conn->close();
-header('Content-Type: application/json');
-$json = json_encode($products, JSON_PRETTY_PRINT);
-echo $json;
-?>
+http_response_code(500);
+exit;

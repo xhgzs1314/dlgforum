@@ -1,4 +1,6 @@
 <?php
+require_once dirname(__DIR__, 1) . '/cofd/admin_guard.php';
+
 require('../cofd/common.php');
 include("./set.php");
 include("../cofd/locokie.php");
@@ -14,7 +16,7 @@ include("../cofd/locokie.php");
 
             <div class="edit-avatar">
               <img src="http://q1.qlogo.cn/g?b=qq&nk=<?php include_once("./xuplwzxy/xydoc.php");
-                                                      echo $arr[1]; ?>&s=100" alt="熙鹤" class="img-avatar" />
+                                                      echo dg_e($arr[1]); ?>&s=100" alt="熙鹤" class="img-avatar" />
               <div class="avatar-divider"></div>
               <div class="edit-avatar-content">
                 <br>
@@ -31,7 +33,7 @@ include("../cofd/locokie.php");
               <div class="form-group">
                 <label for="email">Your QQ number</label>
                 <input type="text" class="form-control" name="qq" id="qq" placeholder="输入QQ" value="<?php include_once("./xuplwzxy/xydoc.php");
-                                                                                                        echo $arr[1]; ?>">
+                                                                                                        echo dg_e($arr[1]); ?>">
               </div>
               <div class="form-group">
                 <label for="remark">Your motto</label>

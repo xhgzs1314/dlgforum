@@ -1,1 +1,5 @@
 docs/*
+cofd/secrets.local.php
+cofd/logs/
+cofd/installed.lock
+api/message/

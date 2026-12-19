@@ -1,3 +1,4 @@
+<?php require_once dirname(__DIR__, 3) . '/cofd/admin_guard.php'; ?>
 <!DOCTYPE html>
 <html>
 <head>
@@ -12,6 +13,8 @@ p{position:absolute;left:50%;top:50%;height:35px;margin:-35px 0 0 -160px;padding
 </head>
 <body>
 <?php
+require_once dirname(__DIR__, 3) . '/cofd/admin_guard.php';
+
 require_once("epay.config.php");
 require_once("EpayCore.class.php");
 $notify_url = 'http://114514boki.com/admin/plugin/pay/notify_url.php';  

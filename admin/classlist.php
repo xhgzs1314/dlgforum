@@ -1,4 +1,6 @@
 <?php
+require_once dirname(__DIR__, 1) . '/cofd/admin_guard.php';
+
 require('set.php');
 include("../cofd/locokie.php");
 require("../cofd/common.php");
@@ -33,7 +35,7 @@ require("../cofd/common.php");
                     if ($result->num_rows > 0) {
                       while ($row = $result->fetch_assoc()) {
                         echo '<tr>';
-                        echo '<td>'.$row['names'].'</td>';
+                        echo '<td>' . dg_e($row['names']) . '</td>';
                         echo '<td>';
                         $escapedContent = htmlentities($row["describeion"], ENT_QUOTES, 'UTF-8');
 echo '<button class="button-jump" data-content="' . $escapedContent . '">查看</button>';
@@ -106,7 +108,7 @@ buttons.forEach(function(button) {
 function showModal(detailContent) {
   modal.style.display = "block"; 
     modalOverlay.style.display = "block"; 
-    modalText.innerHTML = detailContent; 
+    modalText.textContent = detailContent; 
     modal.style.top = '50%';
     modal.style.left = '50%';
     modal.style.transform = 'translate(-50%, -50%)';

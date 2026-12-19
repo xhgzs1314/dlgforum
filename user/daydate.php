@@ -218,9 +218,3 @@ require('../cofd/safetp.php');
 </body>
 
 </html>
-<script>
-  if (window === window.top) {
-    alert("服务器异常");
-    location.href = "/ban.php";
-  }
-</script>

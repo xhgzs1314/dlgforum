@@ -1,4 +1,6 @@
 <?php
+require_once dirname(__DIR__, 1) . '/cofd/admin_guard.php';
+
 require('../cofd/common.php');
 include("./set.php");
 include("../cofd/locokie.php");
@@ -48,14 +50,14 @@ include("../cofd/locokie.php");
                             $poot = 0;
                           }
                         echo '<tr>';
-                        echo '<td>'.$row['phead'].'</td>';
+                        echo '<td>' . dg_e($row['phead']) . '</td>';
                         echo '<td>';
                         $escapedContent = htmlentities($row["pbody"], ENT_QUOTES, 'UTF-8');
 echo '<button class="button-jump" data-content="' . $escapedContent . '">查看</button>';
 echo '</td>';
-                        echo '<td>'.$encourage.'</td>';
-                        echo '<td>'.$likes.'</td>';
-                        echo '<td>'.$poot.'</td>';
+                        echo '<td>' . (int)$encourage . '</td>';
+                        echo '<td>' . (int)$likes . '</td>';
+                        echo '<td>' . (int)$poot . '</td>';
                         echo '<td>';
                         echo '<div class="btn-group">';
                         echo '<a class="btn btn-xs btn-default" href="callpost.php?delkey=' . $row["id"] . '&bt=' . urlencode($row["phead"]) . '&nr=' . urlencode($row["pbody"]) .'" title="编辑" data-toggle="tooltip"><i class="mdi mdi-pencil"></i></a>';
@@ -95,7 +97,7 @@ buttons.forEach(function(button) {
 function showModal(detailContent) {
   modal.style.display = "block"; 
     modalOverlay.style.display = "block"; 
-    modalText.innerHTML = detailContent; 
+    modalText.textContent = detailContent; 
     modal.style.top = '50%';
     modal.style.left = '50%';
     modal.style.transform = 'translate(-50%, -50%)';

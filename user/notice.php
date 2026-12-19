@@ -80,10 +80,6 @@ require('../cofd/safetp.php');
 </div>
 
 <script>
-  if (window === window.top) {
-    alert("服务器异常");
-    location.href = "/ban.php";
-  }
 
   const modalOverlay = document.getElementById('noticeModal');
   const modalTitle = document.getElementById('modalTitle');

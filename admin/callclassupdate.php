@@ -1,4 +1,6 @@
 <?php
+require_once dirname(__DIR__, 1) . '/cofd/admin_guard.php';
+
 header("Content-type:text/html;charset=utf-8");
 include("../cofd/locokie.php");
 require('../cofd/common.php');

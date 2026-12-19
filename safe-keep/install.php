@@ -1,7 +1,13 @@
 <?php
+/**
+ * 安装目录清理接口（需后台管理员登录 + POST）
+ */
+require_once __DIR__ . '/../cofd/bootstrap.php';
+dg_require_admin();
 define('__ROOT__', $_SERVER['DOCUMENT_ROOT'] . '/');
 if ($_SERVER['REQUEST_METHOD'] != 'POST') {
     echo json_encode(array('error' => '错误的访问方式'));
+    exit;
 }
 function delete_dir($dirPath) {
     if (!is_dir($dirPath)) {
@@ -35,8 +41,9 @@ function delete_dir($dirPath) {
     }
     return true;
 }
-$dir = __ROOT__.'install';
-if (delete_dir($dir)) {
+$dir = realpath(__DIR__ . '/../install');
+if ($dir !== false && delete_dir($dir)) {
+    dg_log('audit', 'install_dir_removed');
     echo json_encode(array('type' => 'succ'));
 } else {
     echo json_encode(array('type' => 'fail'));

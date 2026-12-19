@@ -1,4 +1,6 @@
 <?php
+require_once dirname(__DIR__, 3) . '/cofd/admin_guard.php';
+
 define('ROOT_DIR', $_SERVER['DOCUMENT_ROOT'].'/');
 $path = ROOT_DIR.'setting.php';
 $settingsContent = file_get_contents($path);

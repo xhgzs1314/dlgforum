@@ -1,48 +1,44 @@
 <?php
-require('../cofd/safetp.php');
-error_reporting(0);
-define('token','yhalpomxhys0183');
-if ($_SERVER['REQUEST_METHOD']!== 'POST') {
-    header('HTTP/1.0 404 Forbidden');
+require_once __DIR__ . '/../cofd/bootstrap.php';
+require_once __DIR__ . '/../cofd/safetp.php';
+require_once __DIR__ . '/../cofd/common.php';
+if (!isset($_SERVER['REQUEST_METHOD']) || strtoupper($_SERVER['REQUEST_METHOD']) !== 'POST') {
+    http_response_code(405);
     exit;
 }
-$auth_token = isset($_POST['token'])? $_POST['token'] : null;
-if ($auth_token === null) {
-    header('HTTP/1.0 404 Forbidden');
+$auth_token = isset($_POST['token']) ? $_POST['token'] : null;
+if (!dg_check_token($auth_token)) {
+    http_response_code(403);
     exit;
 }
-if($auth_token != token) {
-    header('HTTP/1.0 405 Forbidden');
-    exit;
-}
-$file_jscop = file_get_contents('./fok/axsi.js');
+$file_jscop = file_get_contents(__DIR__ . '/fok/axsi.js');
 require 'getcomment.php';
-$mn = $_POST['id'];
-$search_content = $_POST['search_content'];
-if($mn == null || $search_content == null){
+$mn = isset($_POST['id']) ? trim((string)$_POST['id']) : '';
+$search_content = isset($_POST['search_content']) ? (string)$_POST['search_content'] : '';
+if ($mn === '' || $search_content === '') {
     require($_SERVER['DOCUMENT_ROOT'].'/notfoundpost.php');
     exit;
 }
-$sql = "SELECT phead, pbody,zt,fromer,likes,encourage,poot,class FROM post WHERE id = '$mn'";
-$result = $conn->query($sql);
-$mg_neuo = null;
-if ($result->num_rows > 0) {
-    $row = $result->fetch_assoc();
-    $title = $row['phead'];
-    $content = $row['pbody'];
-    $mg_neuo = $row['class'];
-    if((int)$row['zt'] == 0){
-        require($_SERVER['DOCUMENT_ROOT'].'/notfoundpost.php');
-        exit;
-    }
-}else{
+$stmt = $conn->prepare("SELECT phead, pbody, zt, fromer, likes, encourage, poot, class FROM post WHERE id = ? LIMIT 1");
+$stmt->bind_param('s', $mn);
+$stmt->execute();
+$result = $stmt->get_result();
+$row = $result->fetch_assoc();
+$stmt->close();
+if (!$row || (int)$row['zt'] == 0) {
     require($_SERVER['DOCUMENT_ROOT'].'/notfoundpost.php');
     exit;
 }
-$poster = $row['fromer'];
-$sql2 = "SELECT tximg,uname,spkcin FROM user WHERE id = $poster ";
-$result2 = $conn->query($sql2);
-$row2 = $result2->fetch_assoc();
+$title = (string)$row['phead'];
+$content = (string)$row['pbody'];
+$mg_neuo = (string)$row['class'];
+$poster = (string)$row['fromer'];
+$stmt2 = $conn->prepare("SELECT tximg, uname, spkcin FROM user WHERE id = ? LIMIT 1");
+$stmt2->bind_param('s', $poster);
+$stmt2->execute();
+$row2 = $stmt2->get_result()->fetch_assoc();
+$stmt2->close();
+$row2 = $row2 ?: array('tximg' => '', 'uname' => '未知用户', 'spkcin' => 0);
 $i_num_comment = 0;
 $list_op_waiting = [];
 if($row['encourage'] == null || $row['encourage'] == ''){
@@ -55,15 +51,23 @@ if($row['likes'] == null || $row['likes'] == ''){
     $row['likes'] = '0';
 }
 $nowspkcin = $row2['spkcin'];
-$sql3 = "SELECT names,levels FROM post_class WHERE id = '$mg_neuo'";
-$result3 = $conn->query($sql3);
-$row3 = $result3->fetch_assoc();
-$mg_neuo_name = $row3['names'] ?? '未知分类';
-$gogfu_level = $row3['levels'];
-if(floor((int)$nowspkcin / 1000) < (int)$gogfu_level){
+$stmt3 = $conn->prepare("SELECT names, levels FROM post_class WHERE id = ? LIMIT 1");
+$stmt3->bind_param('s', $mg_neuo);
+$stmt3->execute();
+$row3 = $stmt3->get_result()->fetch_assoc();
+$stmt3->close();
+$mg_neuo_name = isset($row3['names']) ? (string)$row3['names'] : '未知分类';
+$gogfu_level = isset($row3['levels']) ? (int)$row3['levels'] : 0;
+if(floor((int)$nowspkcin / 1000) < $gogfu_level){
     require($_SERVER['DOCUMENT_ROOT'].'/notfoundpost.php');
     exit;
 }
+$safeTitle = dg_e($title);
+$safeClass = dg_e($mg_neuo_name);
+$safeAuthor = dg_e($row2['uname']);
+$safeAvatar = dg_e($row2['tximg']);
+$safePoster = dg_e($poster);
+$safeContent = dg_sanitize_html($content);
 ?>
 <!DOCTYPE html>
 <html lang="zh">
@@ -597,25 +601,25 @@ if(floor((int)$nowspkcin / 1000) < (int)$gogfu_level){
     
     <div class="top-bar">
         <div style="color:#333" id="left-beback"><i class="fas fa-arrow-left fa-2x"></i></div>
-        <span style="color:#333" class="page-title-bar"><?php echo $mg_neuo_name;?>/<?php echo $title;?></span>
+        <span style="color:#333" class="page-title-bar"><?php echo $safeClass;?>/<?php echo $safeTitle;?></span>
         <div style="color: #333;" class="menu-button"><i class="fas fa-bars fa-2x"></i></div>
     </div>
     
     <div class="post-container">
         <div class="author-info">
             <a href="javascript:void(0);">  
-                <img onerror="this.src='https://cdn-icons-png.flaticon.com/512/3135/3135715.png'" src="<?php echo $row2['tximg']; ?>" id="avatar-img-clickme" class="avatar">  
+                <img onerror="this.src='https://cdn-icons-png.flaticon.com/512/3135/3135715.png'" src="<?php echo $safeAvatar; ?>" id="avatar-img-clickme" class="avatar">  
             </a>
             <div class="author-details">
-                <div class="author-name"><?php echo $row2['uname']; ?></div>
-                <div class="author-id">ID：<?php echo $poster; ?></div>
+                <div class="author-name"><?php echo $safeAuthor; ?></div>
+                <div class="author-id">ID：<?php echo $safePoster; ?></div>
             </div>
         </div>
         
-        <div class="post-title"><?php echo $title;?></div>
+        <div class="post-title"><?php echo $safeTitle;?></div>
         
         <div class="post-content">
-            <?php echo $content; ?>
+            <?php echo $safeContent; ?>
         </div>
     </div>
     
@@ -624,12 +628,12 @@ if(floor((int)$nowspkcin / 1000) < (int)$gogfu_level){
         
         <div id="comments-list">
             <?php
-            $result_comments = getComments($_POST['id'], $conn);
+            $result_comments = getComments($mn, $conn);
             if ($result_comments->num_rows > 0) {
                 while($row_comment = $result_comments->fetch_assoc()) {
                     $i_num_comment+=1;
                     if($row_comment['from'] == 'null'){
-                        echo '<div data-cool="'.$row_comment['cid'].'" id="'.$row_comment['user_id'].'" class="comment">';            
+                        echo '<div data-cool="' . dg_e($row_comment['cid']) . '" id="' . dg_e($row_comment['user_id']) . '" class="comment">';            
                         echo '<div class="comment-header">';
                         echo '<img src="' . htmlspecialchars($row_comment['tximg']) . '" class="comment-avatar" alt="用户头像">';
                         echo '<span class="comment-author">' . htmlspecialchars($row_comment['uname']) . '</span>';
@@ -723,9 +727,10 @@ if(floor((int)$nowspkcin / 1000) < (int)$gogfu_level){
 <script src="/ast/localforage/localforage.js"></script>
 <script src="/ast/crypto-js/crypto-js.js"></script>
 <script id="scripuio">
-    document.getElementById('scripuio').remove();
+    var _scripuio = document.getElementById('scripuio');
+    if (_scripuio) _scripuio.remove();
     var getencods = <?php echo json_encode($file_jscop); ?>;
-    var post_idd = <?php echo json_encode($_POST['id']); ?>;
+    var post_idd = <?php echo dg_js($mn); ?>;
     var poster_idd = <?php echo json_encode($poster); ?>;
     var search_content_beok = <?php echo json_encode($search_content); ?>;
     var __json_about__notshowcomment = <?php echo json_encode($list_op_waiting); ?>;

@@ -1,4 +1,6 @@
-<?php  
+<?php
+require_once __DIR__ . '/bootstrap.php';
+
 function x_real_ip() {
     $ip=$_SERVER['REMOTE_ADDR'];
     if (isset($_SERVER['HTTP_X_FORWARDED_FOR']) && preg_match_all('#\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}#s',$_SERVER['HTTP_X_FORWARDED_FOR'],$matches)) {

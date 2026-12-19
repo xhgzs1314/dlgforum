@@ -1,10 +1,12 @@
-<?php
+﻿<?php
+require_once dirname(__DIR__, 3) . '/cofd/admin_guard.php';
+
 require 'set.php';
 include_once("./ccywm.php");
 require('../../../cofd/functions.php');
-$web = encrypt($arr[0],'D','xhpayencrypt');
-$id_y = encrypt($arr[1],'D','xhpayencrypt');
-$key_y = encrypt($arr[2],'D','xhpayencrypt');
+$web = encrypt($arr[0],'D',DG_PAY_KEY);
+$id_y = encrypt($arr[1],'D',DG_PAY_KEY);
+$key_y = encrypt($arr[2],'D',DG_PAY_KEY);
 ?>
 <main class="lyear-layout-content">
     <div class="container-fluid">
@@ -21,19 +23,19 @@ $key_y = encrypt($arr[2],'D','xhpayencrypt');
                                 <div class="form-group">
                                     <label for="yzfym">易支付网站域名</label>
                                     <input class="form-control" type="text" id="yzfym" name="title" value="<?php 
-                                                                                                                    echo $web ?>" placeholder="易支付网站域名">
+                                                                                                                    echo dg_e($web) ?>" placeholder="易支付网站域名">
                                 
                                 </div>
                                 
                                 <div class="form-group">
                                     <label for="web_site_description">易支付ID</label>
-                                    <textarea class="form-control" id="yzfid" rows="1" name="zygg" placeholder="易支付商户ID"><?php  echo $id_y; ?></textarea>
+                                    <textarea class="form-control" id="yzfid" rows="1" name="zygg" placeholder="易支付商户ID"><?php  echo dg_e($id_y); ?></textarea>
                 
                                 </div>
                                 
                               <div class="form-group">  
                                   <label for="web_site_copyright">易支付Key</label>  
-                                  <textarea class="form-control" id="yzfkey" name="copyright" rows="1" placeholder="易支付商户Key"><?php echo $key_y;?></textarea>  
+                                  <textarea class="form-control" id="yzfkey" name="copyright" rows="1" placeholder="易支付商户Key"><?php echo dg_e($key_y); ?></textarea>  
                               </div>
                                 
                             

@@ -1,4 +1,6 @@
 <?php
+require_once dirname(__DIR__, 3) . '/cofd/admin_guard.php';
+
 require('../../../cofd/common.php');
 include("set.php");
 include("cookie.php");
@@ -28,7 +30,7 @@ include("cookie.php");
                                             while($row = $result->fetch_assoc()) {
                                                 
                                              echo '<tr>
-                <td> ' . $row["flm"] . ' </td>
+                <td> ' . dg_e($row["flm"]) . ' </td>
                 <td>
                 <div class="btn-group">
 				  <a class="btn btn-xs btn-default" href="fsshopd.php?delkey=' . $row["flkey"] . '" title="分类附属商品" data-toggle="tooltip"><i class="mdi mdi-shopping"></i></a>

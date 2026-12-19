@@ -59,11 +59,5 @@ $notice = is_array($configData) && isset($configData[1]) ? $configData[1] : '欢
 </div>
 
 <script src="./lts/chatpublic.js"></script>
-<script>
-    if (window === window.top) {
-        alert("服务器异常");
-        location.href = "/ban.php";
-    }
-</script>
 </body>
 </html>

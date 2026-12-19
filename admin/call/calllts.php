@@ -1,4 +1,6 @@
 <?php
+require_once dirname(__DIR__, 2) . '/cofd/admin_guard.php';
+
 header("Content-type:text/html;charset=utf-8");
 $kg = $_POST['kg'];
 $bn = $_POST['bn'];

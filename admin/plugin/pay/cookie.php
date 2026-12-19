@@ -1,4 +1,6 @@
 <?php
+require_once dirname(__DIR__, 3) . '/cofd/admin_guard.php';
+
 echo "<script>";
 echo "var value = sessionStorage.getItem('users');";
 echo "if (value === null || value === '') {";

@@ -1,4 +1,6 @@
 <?php
+require_once dirname(__DIR__, 1) . '/cofd/admin_guard.php';
+
 require('../cofd/common.php');
 include("./set.php");
 include("../cofd/locokie.php");
@@ -100,7 +102,7 @@ buttons.forEach(function(button) {
 function showModal(detailContent) {
   modal.style.display = "block"; 
     modalOverlay.style.display = "block"; 
-    modalText.innerHTML = detailContent; 
+    modalText.textContent = detailContent; 
     modal.style.top = '50%';
     modal.style.left = '50%';
     modal.style.transform = 'translate(-50%, -50%)';

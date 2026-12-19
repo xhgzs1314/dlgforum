@@ -1,4 +1,6 @@
 <?php
+require_once dirname(__DIR__, 3) . '/cofd/admin_guard.php';
+
 	header("content-type:text/html;charset=utf-8");
 	require('../../../cofd/common.php');
 	$flm=$_POST['name'];

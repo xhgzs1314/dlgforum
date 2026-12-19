@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 require('../cofd/safetp.php');
 ?>
 <!DOCTYPE html>
@@ -41,7 +41,7 @@ require('../cofd/safetp.php');
 
 <script>
 (function () {
-    var TOKEN = 'yhalpomxhys0183';
+    var TOKEN = window.DG_TOKEN || '';
     var input = document.getElementById('search_p');
 
     function submitSearch(content) {
@@ -84,21 +84,20 @@ require('../cofd/safetp.php');
         window.search();
     });
 
-    // Prefill from shell quick search (#q=keyword)
+    // Prefill from shell quick search (?q=keyword or legacy #q=keyword)
     try {
-        var m = (location.hash || '').match(/[#&?]q=([^&]+)/);
-        if (m) {
-            input.value = decodeURIComponent(m[1].replace(/\+/g, ' '));
+        var sp = new URLSearchParams(location.search || '');
+        var q = sp.get('q');
+        if (!q) {
+            var m = (location.hash || '').match(/[#&?]q=([^&]+)/);
+            if (m) q = decodeURIComponent(m[1].replace(/\+/g, ' '));
+        }
+        if (q) {
+            input.value = q;
             setTimeout(function () { input.focus(); }, 120);
         }
     } catch (e) {}
 })();
-</script>
-<script>
-    if (window === window.top) {
-        alert("服务器异常");
-        location.href = "/ban.php";
-    }
 </script>
 </body>
 </html>

@@ -1,22 +1,27 @@
 <?php
+require_once dirname(__DIR__, 2) . '/cofd/admin_guard.php';
+
 header("Content-type:text/html;charset=utf-8");
 require('../../cofd/common.php');
-$id = $_POST['id'];  
-  $title =$_POST['title'];  
-  $nr = $_POST['content'];  
-  $sql = "SELECT * FROM dlgglist WHERE id = " . $id;
-        $result = $conn->query($sql);  
-        if ($result->num_rows > 0) {  
-            $row = $result->fetch_assoc();  
-            $sql = "UPDATE dlgglist SET bt='" . $title . "' WHERE id=" . $id;  
-            if ($conn->query($sql) === TRUE) {  
-                $sql= "UPDATE dlgglist SET nr='" . $nr . "' WHERE id=" . $id;  
-                $conn->query($sql);  
-                echo "success";  
-            } else {  
-                echo "Error updating record: " . $conn->error;  
-            }  
-        } else {  
-            echo "error";  
-        }
+$id = isset($_POST['id']) ? (int)$_POST['id'] : 0;
+$title = isset($_POST['title']) ? (string)$_POST['title'] : '';
+$nr = isset($_POST['content']) ? (string)$_POST['content'] : '';
+$stmt = $conn->prepare("SELECT id FROM dlgglist WHERE id = ? LIMIT 1");
+$stmt->bind_param('i', $id);
+$stmt->execute();
+$exists = $stmt->get_result()->num_rows > 0;
+$stmt->close();
+if ($exists) {
+    $stmt = $conn->prepare("UPDATE dlgglist SET bt = ?, nr = ? WHERE id = ?");
+    $stmt->bind_param('ssi', $title, $nr, $id);
+    if ($stmt->execute()) {
+        $stmt->close();
+        echo "success";
+    } else {
+        $stmt->close();
+        echo "error";
+    }
+} else {
+    echo "error";
+}
   ?>

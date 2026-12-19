@@ -1,4 +1,6 @@
 <?php
+require_once dirname(__DIR__, 2) . '/cofd/admin_guard.php';
+
 function generateUniqueId($conn, $length = 7) {
     $characters = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
     $id = '';

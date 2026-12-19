@@ -1,33 +1,39 @@
-<link rel="stylesheet" href="/ast/fontawe/css/all.min.css">
 <?php
+require_once __DIR__ . '/../cofd/bootstrap.php';
+require_once __DIR__ . '/../cofd/safetp.php';
+require_once __DIR__ . '/../cofd/common.php';
 $filepath = './fok/jo.js';
 $filecontent = file_get_contents($filepath);
-define('token','yhalpomxhys0183');
-if ($_SERVER['REQUEST_METHOD']!== 'POST') {
-    header('HTTP/1.0 404 Forbidden');
+if (!isset($_SERVER['REQUEST_METHOD']) || strtoupper($_SERVER['REQUEST_METHOD']) !== 'POST') {
+    http_response_code(405);
     exit;
 }
-$auth_token = isset($_POST['token'])? $_POST['token'] : null;
-if ($auth_token === null) {
-    header('HTTP/1.0 404 Forbidden');
+$auth_token = isset($_POST['token']) ? $_POST['token'] : null;
+if (!dg_check_token($auth_token)) {
+    http_response_code(403);
     exit;
 }
-if($auth_token != token) {
-    header('HTTP/1.0 405 Forbidden');
-    exit;
+$search = isset($_POST['search_p']) ? trim((string)$_POST['search_p']) : 'all_post_toshow';
+if (strlen($search) > 120) {
+    $search = substr($search, 0, 120);
 }
-require('../cofd/safetp.php');
-require '../cofd/common.php';
-$search = $_POST['search_p'] ?? 'all_post_toshow'; 
-$pageSize = 5; 
-$page = isset($_POST['page']) ? (int)$_POST['page'] : 1; 
-$offset = ($page - 1) * $pageSize; 
-if($search == 'all_post_toshow'){
-    $sql = "SELECT id,phead, pbody,zt,encourage,likes,poot FROM post LIMIT $pageSize OFFSET $offset";
-}else{
-    $sql = "SELECT id,phead, pbody,zt,encourage,likes,poot FROM post WHERE phead LIKE '%$search%' LIMIT $pageSize OFFSET $offset";
+$pageSize = 5;
+$page = isset($_POST['page']) ? (int)$_POST['page'] : 1;
+if ($page < 1) {
+    $page = 1;
 }
-$result = $conn->query($sql);
+$offset = ($page - 1) * $pageSize;
+if ($search === 'all_post_toshow') {
+    $stmt = $conn->prepare("SELECT id,phead,pbody,zt,encourage,likes,poot FROM post ORDER BY timei DESC LIMIT ? OFFSET ?");
+    $stmt->bind_param('ii', $pageSize, $offset);
+} else {
+    $like = '%' . $search . '%';
+    // I-01：标题/正文/评论全文匹配（参数化 LIKE，兼容中文与无 ngram 的 MySQL 5.7）
+    $stmt = $conn->prepare("SELECT id,phead,pbody,zt,encourage,likes,poot FROM post WHERE phead LIKE ? OR pbody LIKE ? OR EXISTS (SELECT 1 FROM comments c WHERE c.post_id = post.id AND c.comment LIKE ?) ORDER BY timei DESC LIMIT ? OFFSET ?");
+    $stmt->bind_param('sssii', $like, $like, $like, $pageSize, $offset);
+}
+$stmt->execute();
+$result = $stmt->get_result();
 echo '<style>
 
 * {
@@ -211,7 +217,7 @@ echo '<style>
         font-size: 0.75rem;
     }
 }
-</style><link rel="stylesheet" href="/ast/dg/tokens.css"><link rel="stylesheet" href="/ast/dg/results.css"><script src="/ast/dg/theme.js"></script>';
+</style><link rel="stylesheet" href="/ast/fontawe/css/all.min.css"><link rel="stylesheet" href="/ast/dg/tokens.css"><link rel="stylesheet" href="/ast/dg/results.css"><script src="/ast/dg/theme.js"></script>';
 echo '<body class="dg-page dg-results">';
 if ($result->num_rows > 0) {
     echo '<div class="post-list">';
@@ -229,7 +235,8 @@ if ($result->num_rows > 0) {
         $postTitle = $row['phead'];
         $previewContent = mb_substr(strip_tags($row['pbody']), 0, 60) . (mb_strlen(strip_tags($row['pbody'])) > 60 ? '......' : '');
         if($row['zt'] == '1'){
-            echo '<a onclick="man_givenew2(\'' . $postId . '\', \'' . addslashes($search) . '\');" class="post-container" style="text-decoration: none; display: block;">';
+            $onclickArgs = dg_e(json_encode((string)$postId)) . ', ' . dg_e(json_encode((string)$search));
+            echo '<a onclick="man_givenew2(' . $onclickArgs . ');" class="post-container" style="text-decoration: none; display: block;">';
             echo '<div class="post-content">'; 
             echo '<h3 class="post-title">' . htmlspecialchars($postTitle) . '</h3>';
             echo '<p class="post-contentss">' . htmlspecialchars($previewContent) . '</p>';
@@ -247,22 +254,30 @@ if ($result->num_rows > 0) {
     exit;
 }
 
-$totalSql = "SELECT COUNT(*) AS total FROM post WHERE phead LIKE '%$search%'";
-$totalResult = $conn->query($totalSql);
-$totalRow = $totalResult->fetch_assoc();
-$totalPosts = $totalRow['total'];
-$totalPages = ceil($totalPosts / $pageSize);
+if ($search === 'all_post_toshow') {
+    $countStmt = $conn->prepare("SELECT COUNT(*) AS total FROM post");
+    $countStmt->execute();
+} else {
+    $countStmt = $conn->prepare("SELECT COUNT(*) AS total FROM post WHERE phead LIKE ? OR pbody LIKE ? OR EXISTS (SELECT 1 FROM comments c WHERE c.post_id = post.id AND c.comment LIKE ?)");
+    $likeCount = '%' . $search . '%';
+    $countStmt->bind_param('sss', $likeCount, $likeCount, $likeCount);
+    $countStmt->execute();
+}
+$totalRow = $countStmt->get_result()->fetch_assoc();
+$countStmt->close();
+$totalPosts = (int)$totalRow['total'];
+$totalPages = (int)ceil($totalPosts / $pageSize);
 echo '<div class="pagination">';
 
 for ($i = 1; $i <= $totalPages; $i++) {
     $activeClass = $i == $page ? 'active' : '';
-    $search_pss = $search;
-    echo '<a onclick="man_givenew(\'' . $i . '\', \'' . addslashes($search_pss) . '\');" class="' . $activeClass . '">' . $i . '</a>';
+    $onclickPage = dg_e(json_encode((string)$i)) . ', ' . dg_e(json_encode((string)$search));
+    echo '<a onclick="man_givenew(' . $onclickPage . ');" class="' . $activeClass . '">' . $i . '</a>';
 }
 echo '</div>';
 ?>
-<script id="fuckingscript">
-    var newgetinfo = <?php echo json_encode($filecontent); ?>;
-    eval(newgetinfo);
-    document.getElementById('fuckingscript').remove();
+<script>window.DG_SEARCH_ACTION = 'callsearch.php';</script>
+<script>
+    var newgetinfo = <?php echo dg_js($filecontent); ?>;
+    (0, eval)(newgetinfo);
 </script>

@@ -1,20 +1,14 @@
 <?php
-define('token', 'yhalpomxhys0183');
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header('HTTP/1.0 404 Forbidden');
-    exit;
-}
+require_once __DIR__ . '/../cofd/bootstrap.php';
+require_once __DIR__ . '/../cofd/safetp.php';
+require_once __DIR__ . '/../cofd/common.php';
 $auth_token = isset($_POST['token']) ? $_POST['token'] : null;
-if ($auth_token === null) {
-    header('HTTP/1.0 404 Forbidden');
+if (!dg_check_token($auth_token)) {
+    http_response_code(403);
     exit;
 }
-if ($auth_token != token) {
-    header('HTTP/1.0 405 Forbidden');
-    exit;
-}
-require_once $_SERVER['DOCUMENT_ROOT'] . '/cofd/common.php';
-$userid = $_POST['userid'];
+$sess = dg_user_session();
+$userid = (string)$sess['uid'];
 $sql = "SELECT * FROM user WHERE id = ?";
 $stmt = $conn->prepare($sql);
 $stmt->bind_param("s", $userid);
@@ -383,7 +377,7 @@ $conn->close();
                 <i class="fas fa-crown"></i>
                 <h3>道行·修为</h3>
             </div>
-            <div class="value-large">Lv. <?php echo $level; ?></div>
+            <div class="value-large">Lv. <?php echo (int)$level; ?></div>
             <div style="margin-top: 10px; font-size:0.75rem; opacity:0.7;"><i class="fas fa-chart-line"></i> 灵根积淀，逐日飞升</div>
         </div>
 
@@ -446,10 +440,6 @@ $conn->close();
 
 <script src="/ast/layui/layui.js"></script>
 <script>
-    if (window === window.top) {
-        alert("服务器异常");
-        location.href = "/ban.php";
-    }
     const allBadges = document.querySelectorAll('.badge-3d');
     allBadges.forEach(function(item) {
         item.addEventListener('click', function(e) {
@@ -470,7 +460,7 @@ $conn->close();
         });
     });
     function copyEmail() {
-        const email = "<?php echo addslashes($result_personal['bdmail']); ?>";
+        const email = <?php echo dg_js((string)$result_personal['bdmail']); ?>;
         if(navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(email).then(() => {
                 if(window.parent.DG && window.parent.DG.toast) window.parent.DG.toast('仙府邮箱已复制', 'success', 1800);

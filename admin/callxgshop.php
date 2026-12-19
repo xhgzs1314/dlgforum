@@ -1,4 +1,6 @@
-<?php
+﻿<?php
+require_once dirname(__DIR__, 1) . '/cofd/admin_guard.php';
+
 include("./set.php");
 include("../cofd/locokie.php");
 $delkey = $_GET['delkey'];
@@ -52,22 +54,22 @@ $fsdx = $_GET['dx'];
                 
             <div class="tab-content">
                 <div class="tab-pane active">
-        <form action="./call/callyui.php?id=<?php echo $delkey ?>" method="post" name="edit-form" class="edit-form">
+        <form action="./call/callyui.php?id=<?php echo dg_e($delkey); ?>" method="post" name="edit-form" class="edit-form">
                     <div class="form-group">
                     <label for="web_site_title">修改商品名</label>
-                    <input class="form-control" type="text" id="web_site_title" name="name" value="<?php echo $delkey; ?>" placeholder="商品名" >
+                    <input class="form-control" type="text" id="web_site_title" name="name" value="<?php echo dg_e($delkey); ?>" placeholder="商品名" >
                     </div>
                     <div class="form-group">
                     <label for="web_site_title">修改商品介绍</label>
-                   <textarea class="form-control" type="text" id="web_site_description" rows="2"   name="jl" placeholder="商品介绍"><?php echo $bt; ?></textarea>
+                   <textarea class="form-control" type="text" id="web_site_description" rows="2"   name="jl" placeholder="商品介绍"><?php echo dg_e($bt); ?></textarea>
                     </div>
                     <div class="form-group">
                     <label for="web_site_title">修改商品价格</label>
-                   <textarea class="form-control" type="text" id="web_site_description" rows="2"   name="jl" placeholder="商品"><?php echo $nr; ?></textarea>
+                   <textarea class="form-control" type="text" id="web_site_description" rows="2"   name="jl" placeholder="商品"><?php echo dg_e($nr); ?></textarea>
                     </div>
                     <div class="form-group">
                     <label for="web_site_title">修改商品回调码</label>
-                   <textarea class="form-control" type="text" id="web_site_description" rows="2"   name="jl" placeholder="请输入公告内容"><?php echo $fsdx; ?></textarea>
+                   <textarea class="form-control" type="text" id="web_site_description" rows="2"   name="jl" placeholder="请输入公告内容"><?php echo dg_e($fsdx); ?></textarea>
                     </div>
                     <div class="form-group">
                     <button type="submit" class="btn btn-primary m-r-5">确 定</button>

@@ -1,40 +1,41 @@
 <?php
-require('../cofd/common.php');
-$userid = $_GET['userid'] ?? '1';
-$date = $_GET['date'] ?? date('Y-m-d'); 
-$sql = "SELECT * FROM user WHERE id = ?";
-$stmt = $conn->prepare($sql);
-$stmt->bind_param("s", $userid);
+/**
+ * 每日签到（N-01）
+ * 只允许当前登录用户为自己签到。
+ */
+require_once __DIR__ . '/../cofd/bootstrap.php';
+require_once __DIR__ . '/../cofd/common.php';
+
+header('Content-Type: application/json; charset=utf-8');
+$sess = dg_require_user_api();
+$userid = (string)$sess['uid'];
+$today = date('Y-m-d');
+
+$stmt = $conn->prepare("SELECT qddate, spkcin FROM user WHERE id = ? LIMIT 1");
+$stmt->bind_param('s', $userid);
 $stmt->execute();
-$result = $stmt->get_result();
-if ($result->num_rows > 0) {
-    $row = $result->fetch_assoc();
-    $qddate = $row['qddate']; 
-    $coins = $row['spkcin']; 
-} else {
-    $response = ['type' => 'error', 'message' => '未找到用户。'];
-    echo json_encode($response);
-    exit;
-}
-if ($qddate == date('Y-m-d') || $date < date('Y-m-d') || $date > date('Y-m-d')) {
-    $response = ['type' => 'error', 'message' => '今天已经签到过了或禁止补签。'];
-    echo json_encode($response);
-    exit;
-}
-$newCoins = $coins + 100; 
-$sqlUpdate = "UPDATE user SET spkcin = ?, qddate = ? WHERE id = ?";
-$stmt = $conn->prepare($sqlUpdate);
-$stmt->bind_param("sss", $newCoins, $date, $userid); 
-
-if ($stmt->execute()) {
-    $response = ['type' => 'success', 'message' => '签到成功，已奖励100穗币。'];
-} else {
-    $response = ['type' => 'error', 'message', '签到失败，请稍后再试。'];
-}
-
+$row = $stmt->get_result()->fetch_assoc();
 $stmt->close();
+if (!$row) {
+    echo json_encode(['type' => 'error', 'message' => '未找到用户。'], JSON_UNESCAPED_UNICODE);
+    $conn->close();
+    exit;
+}
+if ((string)$row['qddate'] === $today) {
+    echo json_encode(['type' => 'error', 'message' => '今天已经签到过了。'], JSON_UNESCAPED_UNICODE);
+    $conn->close();
+    exit;
+}
+$coins = (int)$row['spkcin'];
+$newCoins = $coins + 100;
+$up = $conn->prepare("UPDATE user SET spkcin = ?, qddate = ? WHERE id = ? AND qddate <> ?");
+$up->bind_param('isss', $newCoins, $today, $userid, $today);
+$ok = $up->execute();
+$up->close();
+if ($ok) {
+    dg_log('content', 'user_checkin', array('uid' => $userid));
+    echo json_encode(['type' => 'success', 'message' => '签到成功，已奖励100穗币。'], JSON_UNESCAPED_UNICODE);
+} else {
+    echo json_encode(['type' => 'error', 'message' => '签到失败，请稍后再试。'], JSON_UNESCAPED_UNICODE);
+}
 $conn->close();
-
-header('Content-Type: application/json');
-echo json_encode($response, JSON_PRETTY_PRINT);
-?>

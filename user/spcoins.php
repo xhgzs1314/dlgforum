@@ -1,22 +1,24 @@
 <?php
+require_once __DIR__ . '/../cofd/bootstrap.php';
 require('./other/func.php');
 require('../cofd/safetp.php');
-if (isset($_COOKIE['user_key'])) {
-  require('../cofd/common.php');
-  $userid = $_COOKIE['user_key'];
-  $stmt = $conn->prepare("SELECT * FROM user WHERE id = ?");
-  $stmt->bind_param("s", $userid);
-  $stmt->execute();
-  $result = $stmt->get_result();
-  $row = $result->fetch_assoc();
-  $spcoins = $row['spkcin'];
-  $stmt->close();
+require_once __DIR__ . '/../cofd/common.php';
+$sess = dg_user_session();
+$userid = (string)$sess['uid'];
+$spcoins = 0;
+$stmt = $conn->prepare("SELECT spkcin FROM user WHERE id = ? LIMIT 1");
+$stmt->bind_param("s", $userid);
+$stmt->execute();
+$row = $stmt->get_result()->fetch_assoc();
+$stmt->close();
+if ($row) {
+  $spcoins = (int)$row['spkcin'];
 }
-echo "<script>sessionStorage.setItem('money', '" . $spcoins . "');</script>";
+echo "<script>sessionStorage.setItem('money', " . dg_js((string)$spcoins) . ");</script>";
 $retum = money($spcoins);
 $retum1 = $retum['headf'];
 $retum2 = $retum['cutp'];
-echo "<script>sessionStorage.setItem('moneycut', '" . $retum2 . "');</script>";
+echo "<script>sessionStorage.setItem('moneycut', " . dg_js((string)$retum2) . ");</script>";
 ?>
 <!DOCTYPE html>
 <html lang="zh-CN">
@@ -81,10 +83,6 @@ echo "<script>sessionStorage.setItem('moneycut', '" . $retum2 . "');</script>";
 <script src="/ast/js/jquery.min.js"></script>
 <script src="./other/shop.js"></script>
 <script>
-  if (window === window.top) {
-    alert("服务器异常");
-    location.href = "/ban.php";
-  }
  
 
   function searchdd() {

@@ -438,6 +438,27 @@ body.shell {
   border: 0;
   background: var(--dg-bg-2);
 }
+.content-host {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  border: 0;
+  background: var(--dg-bg-2);
+  outline: none;
+  -webkit-overflow-scrolling: touch;
+}
+.content-host > .dg-page,
+.content-host > main,
+.content-host > .dashboard,
+.content-host > .chat-shell,
+.content-host > .composer-wrap,
+.content-host > .form-wrap,
+.content-host > .notice-wrap,
+.content-host > .search-page,
+.content-host > .im-container {
+  min-height: 100%;
+}
 .frame-loader {
   position: absolute;
   top: 0;

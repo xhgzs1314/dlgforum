@@ -1,10 +1,13 @@
-<?php
-require('../cofd/common.php');
-$order = $_GET['searchid'] ?? '1';
-$sql = "SELECT * FROM shopsplist WHERE lxfs = '$order'";
+﻿<?php
+require_once __DIR__ . '/../cofd/bootstrap.php';
+require_once __DIR__ . '/../cofd/common.php';
+dg_require_user_api();
+$order = isset($_GET['searchid']) ? (string)$_GET['searchid'] : '1';
 $products = [];
-$result = $conn->query($sql);
-if ($result) {
+$stmt = $conn->prepare("SELECT * FROM shopsplist WHERE lxfs = ?");
+$stmt->bind_param('s', $order);
+if ($stmt->execute()) {
+    $result = $stmt->get_result();
     while ($row = $result->fetch_assoc()) {
         $products[] = [
             'ddh' => $row['ddh'],
@@ -13,12 +16,13 @@ if ($result) {
             'lxfs' => $order,
         ];
     }
-    $result->free();
-} else {
-    http_response_code(500);
+    $stmt->close();
+    $conn->close();
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode($products, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+    exit;
 }
+$stmt->close();
 $conn->close();
-header('Content-Type: application/json');
-$json = json_encode($products, JSON_PRETTY_PRINT);
-echo $json;
-?>
+http_response_code(500);
+exit;

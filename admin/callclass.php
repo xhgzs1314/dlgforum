@@ -1,4 +1,6 @@
 <?php
+require_once dirname(__DIR__, 1) . '/cofd/admin_guard.php';
+
 include("./set.php");
 include("../cofd/locokie.php");
 $delkey = $_GET['delkey'];
@@ -52,18 +54,18 @@ $nrc = $_GET['jld'];
                 
             <div class="tab-content">
                 <div class="tab-pane active">
-        <form action="callclassupdate.php?id=<?php echo $delkey ?>" method="post" name="edit-form" class="edit-form">
+        <form action="callclassupdate.php?id=<?php echo dg_e($delkey); ?>" method="post" name="edit-form" class="edit-form">
                     <div class="form-group">
                     <label for="web_site_title">修改名称</label>
-                    <input class="form-control" type="text" id="web_site_title" name="name" value="<?php echo $bt; ?>" placeholder="请输入新的名称" >
+                    <input class="form-control" type="text" id="web_site_title" name="name" value="<?php echo dg_e($bt); ?>" placeholder="请输入新的名称" >
                     </div>
                     <div class="form-group">
                     <label for="web_site_title">修改介绍</label>
-                   <textarea class="form-control" type="text" id="web_site_description" rows="2"   name="jl" placeholder="请输入新的介绍"><?php echo $nr; ?></textarea>
+                   <textarea class="form-control" type="text" id="web_site_description" rows="2"   name="jl" placeholder="请输入新的介绍"><?php echo dg_e($nr); ?></textarea>
                     </div>
                     <div class="form-group">
                     <label for="web_site_title">等级限制</label>
-                   <textarea class="form-control" type="text" id="web_site_description" rows="2"   name="jld" placeholder="请输入新的等级限制"><?php echo $nrc; ?></textarea>
+                   <textarea class="form-control" type="text" id="web_site_description" rows="2"   name="jld" placeholder="请输入新的等级限制"><?php echo dg_e($nrc); ?></textarea>
                     </div>
                     <div class="form-group">
                     <button type="submit" class="btn btn-primary m-r-5">确 定</button>

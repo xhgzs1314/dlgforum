@@ -1,4 +1,6 @@
 <?php
+require_once dirname(__DIR__, 2) . '/cofd/admin_guard.php';
+
 $arrilist = [
     'code' => 0,
     'message' => ''

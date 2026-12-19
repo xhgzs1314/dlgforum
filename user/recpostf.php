@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 require('../cofd/safetp.php');
 require('../cofd/common.php');
 
@@ -105,7 +105,7 @@ function rp_e($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
 
 <script>
 (function () {
-    var TOKEN = 'yhalpomxhys0183';
+    var TOKEN = window.DG_TOKEN || '';
     function openPost(id, title) {
         var form = document.createElement('form');
         form.method = 'POST';

@@ -1,43 +1,57 @@
-<?php
-require('../cofd/common.php');
-$searchValue = isset($_GET['searchValue']) ? trim($_GET['searchValue']) : '';
-if (!empty($searchValue)) {
-    $sql = "SELECT tperson,home FROM messages WHERE tperson LIKE '%|$searchValue' OR tperson LIKE '$searchValue|%'";
-    $result = mysqli_query($conn, $sql);
-    $users = [];
+﻿<?php
+/**
+ * 私信联系人检索（N-01）
+ */
+require_once __DIR__ . '/../cofd/bootstrap.php';
+require_once __DIR__ . '/../cofd/common.php';
 
-    if ($result) {
-        while ($row = mysqli_fetch_assoc($result)) {
-            $tpersonValue = $row['tperson'];
-            if (strpos($tpersonValue, '|' . $searchValue) !== false) {
-                $userId = strtok($tpersonValue, '|');
-            } else {
-                $parts = explode('|', $tpersonValue, 2);
-                $userId = $parts[1];
-            }
-            $userSql = "SELECT uname, tximg FROM user WHERE id = ?";
-            $stmt = $conn->prepare($userSql);
-            if ($stmt) {
-                $stmt->bind_param('s', $userId);
-                $stmt->execute();
-                $userStmt = $stmt->get_result();
-                if ($userRow = $userStmt->fetch_assoc()) {
-                    $userRow['home'] = $row['home'];
-                    $userRow['tszid'] = $userId;
-                    $users[] = $userRow;
-                }
-
-                $stmt->close();
-            } else {
-                die('MySQLi prepare error: ' . $conn->error);
-            }
-        }
-    }
-    header('Content-Type: application/json; charset=utf-8');
-    echo json_encode($users, JSON_UNESCAPED_UNICODE);
-} else {
-    echo json_encode([]);
+header('Content-Type: application/json; charset=utf-8');
+$sess = dg_require_user_api();
+$uid = (string)$sess['uid'];
+$searchValue = isset($_GET['searchValue']) ? trim((string)$_GET['searchValue']) : '';
+if ($searchValue === '' || strlen($searchValue) > 40) {
+    echo json_encode([], JSON_UNESCAPED_UNICODE);
+    exit;
 }
+$like1 = '%|' . $searchValue;
+$like2 = $searchValue . '|%';
+$stmt = $conn->prepare("SELECT tperson, home FROM messages WHERE tperson LIKE ? OR tperson LIKE ?");
+$stmt->bind_param('ss', $like1, $like2);
+$stmt->execute();
+$result = $stmt->get_result();
+$rows = [];
+while ($row = $result->fetch_assoc()) {
+    $rows[] = $row;
+}
+$stmt->close();
 
-mysqli_close($conn);
-?>
+$users = [];
+foreach ($rows as $row) {
+    $tpersonValue = (string)$row['tperson'];
+    if (strpos($tpersonValue, '|' . $searchValue) !== false) {
+        $parts = explode('|', $tpersonValue, 2);
+        $userId = $parts[0];
+    } else {
+        $parts = explode('|', $tpersonValue, 2);
+        $userId = isset($parts[1]) ? $parts[1] : '';
+    }
+    // 仅返回与当前用户相关的会话联系人
+    if (strpos($tpersonValue, $uid . '|') === false && strpos($tpersonValue, '|' . $uid) === false) {
+        continue;
+    }
+    if ($userId === '' || $userId === $uid) {
+        continue;
+    }
+    $uStmt = $conn->prepare("SELECT uname, tximg FROM user WHERE id = ? LIMIT 1");
+    $uStmt->bind_param('s', $userId);
+    $uStmt->execute();
+    $uRow = $uStmt->get_result()->fetch_assoc();
+    $uStmt->close();
+    if ($uRow) {
+        $uRow['home'] = $row['home'];
+        $uRow['tszid'] = $userId;
+        $users[] = $uRow;
+    }
+}
+$conn->close();
+echo json_encode($users, JSON_UNESCAPED_UNICODE);

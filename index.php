@@ -7,14 +7,17 @@ $sql_forums = "SELECT id, names, describeion, levels FROM post_class ORDER BY le
 $result_forums = $conn->query($sql_forums);
 if ($result_forums && $result_forums->num_rows > 0) {
     while($row = $result_forums->fetch_assoc()) {
-        $forum_id = $row['id'];
-        $sql_count = "SELECT COUNT(*) as cnt FROM post WHERE class = '$forum_id'";
-        $count_result = $conn->query($sql_count);
+        $forum_id = (string)$row['id'];
+        $stmt_count = $conn->prepare("SELECT COUNT(*) as cnt FROM post WHERE class = ?");
+        $stmt_count->bind_param('s', $forum_id);
+        $stmt_count->execute();
+        $count_result = $stmt_count->get_result();
         $post_count = 0;
         if ($count_result && $count_result->num_rows > 0) {
             $count_row = $count_result->fetch_assoc();
             $post_count = $count_row['cnt'];
         }
+        $stmt_count->close();
         $icon = 'fa-comments';
         if (strpos($row['names'], '技术') !== false || strpos($row['names'], '秘籍') !== false || strpos($row['names'], '功法') !== false) {
             $icon = 'fa-code';
@@ -84,7 +87,6 @@ if ($total_users > 0) {
 $display_users = $total_users > 1000 ? round($total_users / 1000, 1) . 'k' : $total_users;
 $display_posts = $total_posts > 1000 ? round($total_posts / 1000, 1) . 'k' : $total_posts;
 $spotlight = $posts[0] ?? null;
-function dg_e($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
 $conn->close();
 ?>
 <!DOCTYPE html>

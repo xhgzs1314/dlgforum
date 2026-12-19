@@ -1,4 +1,4 @@
-<FilesMatch "(^\.env|\.(env|bak|log|sql|lock|tmp[0-9]*)$)">
+<FilesMatch "(^\.env|\.(env|bak|log|sql|lock|tmp[0-9]*)$|secrets\.local\.php$)">
     <IfModule mod_authz_core.c>
         Require all denied
     </IfModule>
@@ -17,7 +17,19 @@
         Deny from all
     </IfModule>
 </FilesMatch>
-RedirectMatch 403 ^/(cofd|vendor|phpmailer|node_modules)/
+
+RedirectMatch 403 ^/(cofd|vendor|phpmailer|node_modules|docs)/
+RedirectMatch 403 ^/cofd/logs/
+RedirectMatch 403 ^/api/message/
+RedirectMatch 403 ^/user/lts\.txt$
 RedirectMatch 403 ^/admin/lib/
 RedirectMatch 403 ^/admin/logs/
 Options -Indexes
+
+# IA-02 / IA-06：语义化前端路由交由应用外壳处理
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^user/(feed|channels|search|chat|compose|notices|messages|profile|checkin|shop|me)/?$ user/index.php [L,QSA]
+    RewriteRule ^user/t/([^/]+)/?$ user/index.php [L,QSA]
+    RewriteRule ^user/c/([^/]+)/?$ user/index.php [L,QSA]
+</IfModule>

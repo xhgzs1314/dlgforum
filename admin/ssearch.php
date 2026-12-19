@@ -1,4 +1,6 @@
 <?php
+require_once dirname(__DIR__, 1) . '/cofd/admin_guard.php';
+
 require('../config.php');
 
 $mysqli = new mysqli($db_host, $db_user, $db_pass, $db_name);

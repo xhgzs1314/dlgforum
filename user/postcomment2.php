@@ -1,66 +1,61 @@
 <?php
-function generateUniqueId($conn, $length = 8) {
-    $characters = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
-    $id = '';
-    do {
-        $id = '';
-        for ($i = 0; $i < $length; $i++) {
-            $id .= $characters[rand(0, strlen($characters) - 1)];
-        }
-        $result = $conn->query("SELECT 1 FROM comments WHERE cid = '$id'");
-        if ($result !== false && $result->num_rows > 0) {
-            $id = ''; 
-        } else {
-            break;
-        }
-    } while ($id === '');
-    return $id;
-}
-function decryptAES($encryptedData, $key, $ivStr) {
-    $iv = hex2bin($ivStr); 
-    $key = utf8_encode($key);
-    $encryptedData = base64_decode($encryptedData);
-    $decrypted = openssl_decrypt($encryptedData, 'AES-256-CBC', $key, OPENSSL_RAW_DATA, $iv);
-    return $decrypted;
-}
-define('token', 'yhalpomxhys0183');
-define('key', '39mfxfcb91482b04ha17s24829lo1ab7');
-if ($_SERVER['REQUEST_METHOD']!== 'POST') {
-    echo json_encode(array('type' => 'error', 'message' => '非法请求'));
-    exit;
+/**
+ * 回复评论（N-01/N-03/N-05）
+ */
+require_once __DIR__ . '/../cofd/bootstrap.php';
+require_once __DIR__ . '/../cofd/common.php';
+
+if (!isset($_SERVER['REQUEST_METHOD']) || strtoupper($_SERVER['REQUEST_METHOD']) !== 'POST') {
+    dg_json_response(array('type' => 'error', 'message' => '非法请求'), 405);
 }
 $rawData = file_get_contents('php://input');
-if (empty($rawData)) {
-    echo json_encode(array('type' => 'error', 'message' => '非法请求'));
-    exit;
+$data = json_decode((string)$rawData, true);
+if (!is_array($data)) {
+    dg_json_response(array('type' => 'error', 'message' => '非法请求'), 400);
 }
-$data = json_decode($rawData, true);
-$auth_token_s = isset($data['token'])? $data['token'] : null;
-$auth_token = decryptAES($auth_token_s, key, $data['afx']);
-if ($auth_token === null) {
-    echo json_encode(array('type' => 'error', 'message' => '解密失败'));
-    exit;
+dg_require_post_aes_token($data);
+$sess = dg_require_user_api();
+$userid = (string)$sess['uid'];
+$plnr = isset($data['plnr']) ? trim((string)$data['plnr']) : '';
+$postid = isset($data['postid']) ? (string)$data['postid'] : '';
+$befrom = isset($data['from']) ? (string)$data['from'] : '';
+if ($plnr === '' || $postid === '' || $befrom === '') {
+    dg_json_response(array('type' => 'error', 'message' => '参数错误'), 400);
 }
-if ($auth_token != token) {
-    echo json_encode(array('type' => 'error', 'message' => '验证失败'));
-    exit;
+if (mb_strlen($plnr) > 2000) {
+    $plnr = mb_substr($plnr, 0, 2000);
 }
-require('../cofd/common.php');
-$userid = $data['userid'];
-$plnr = $data['plnr'];
-$postid = $data['postid'];
-$befrom = $data['from'];
-$timenow = date("Y-m-d H:i:s");
+$chk = $conn->prepare("SELECT 1 FROM post WHERE id = ? LIMIT 1");
+$chk->bind_param('s', $postid);
+$chk->execute();
+$postExists = $chk->get_result()->num_rows > 0;
+$chk->close();
+if (!$postExists) {
+    dg_json_response(array('type' => 'error', 'message' => '帖子不存在'), 404);
+}
+$cid_fr = '';
+do {
+    $cid_fr = '';
+    $chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    for ($i = 0; $i < 8; $i++) {
+        $cid_fr .= $chars[random_int(0, strlen($chars) - 1)];
+    }
+    $s = $conn->prepare("SELECT 1 FROM comments WHERE cid = ? LIMIT 1");
+    $s->bind_param('s', $cid_fr);
+    $s->execute();
+    $exists = $s->get_result()->num_rows > 0;
+    $s->close();
+} while ($exists);
+$timenow = date('Y-m-d H:i:s');
 $ttt = '0';
-$cid_fr = generateUniqueId($conn);
-$stmt = $conn->prepare("INSERT INTO `comments` (`comment`, `created_at`, `post_id`, `user_id`,`likes`,`from`,`cid`) VALUES (?,?,?,?,?,?,?)");
-$stmt->bind_param("sssssss", $plnr, $timenow, $postid, $userid, $ttt,$befrom ,$cid_fr);
+$stmt = $conn->prepare("INSERT INTO `comments` (`comment`, `created_at`, `post_id`, `user_id`, `likes`, `from`, `cid`) VALUES (?,?,?,?,?,?,?)");
+$stmt->bind_param('sssssss', $plnr, $timenow, $postid, $userid, $ttt, $befrom, $cid_fr);
 if ($stmt->execute()) {
-    $response = ['type' => 'success', 'message' => '评论成功'];
+    $stmt->close();
+    dg_log('content', 'comment_reply_created', array('post_id' => $postid, 'uid' => $userid));
+    $response = array('type' => 'success', 'message' => '评论成功');
 } else {
-    $response = ['type' => 'error', 'message' => '评论失败'];
+    $response = array('type' => 'error', 'message' => '评论失败');
 }
-$stmt->close();
 $conn->close();
-header('Content-Type: application/json');
-echo json_encode($response, JSON_PRETTY_PRINT);
+dg_json_response($response);

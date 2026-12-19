@@ -33,7 +33,7 @@ if($verify_result) {
 	if($_GET['trade_status'] == 'TRADE_SUCCESS') {
 	}
 	else {
-		echo "trade_status=".$_GET['trade_status'];
+		echo 'trade_status=' . htmlspecialchars((string)($_GET['trade_status'] ?? ''), ENT_QUOTES, 'UTF-8');
 	}
 
 	 echo "<script>alert('下单成功');location='./index.php';</script>";

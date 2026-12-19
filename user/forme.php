@@ -1,4 +1,4 @@
-<?php
+﻿<?php
 require('../cofd/safetp.php');
 ?>
 <!DOCTYPE html>
@@ -62,10 +62,6 @@ require('../cofd/safetp.php');
 
 <script src="other/j3.js"></script>
 <script>
-    if (window === window.top) {
-        alert("服务器异常");
-        location.href = "/ban.php";
-    }
     const avatarInput = document.getElementById('avatarInput');
     const nicknameInput = document.getElementById('nicknameInput');
     const emailInput = document.getElementById('emailInput');
@@ -128,7 +124,7 @@ require('../cofd/safetp.php');
                     'bdmail': email,
                     'signature': signature,
                     'id': userId,
-                    'token': 'yhalpomxhys0183'
+                    'token': (window.DG_TOKEN || '')
                 });
                 saveToLocalStorage();
             }).catch(err => {
@@ -141,7 +137,7 @@ require('../cofd/safetp.php');
                 'bdmail': email,
                 'signature': signature,
                 'id': userId,
-                'token': 'yhalpomxhys0183'
+                'token': (window.DG_TOKEN || '')
             });
             saveToLocalStorage();
         }

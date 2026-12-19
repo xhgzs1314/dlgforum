@@ -1,4 +1,6 @@
 <?php
+require_once dirname(__DIR__, 2) . '/cofd/admin_guard.php';
+
 header("Content-type:text/html;charset=utf-8");
 $nickname=$_POST['nickname'];
 $qq=$_POST['qq'];

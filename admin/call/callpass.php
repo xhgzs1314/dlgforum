@@ -1,18 +1,43 @@
 <?php
-include('../../config.php');
-$newpass = $_POST['newpass'];
-$conn = new mysqli($db_host, $db_user, $db_pass, $db_name);  
-if ($conn->connect_error) {  
-    die("连接失败: " . $conn->connect_error);  
-} 
-$username = 'admin';
-$stmt = $conn->prepare("UPDATE users SET password = ? WHERE username = ?");  
-$stmt->bind_param("ss", $newpass, $username); 
-if ($stmt->execute() === true) {  
-    return 'succs';
-} else {  
-    echo "失败: " . $stmt->error;  
-}  
-$stmt->close();  
-$conn->close();  
-?>
+/**
+ * 后台修改密码（G-06/G-07/N-05）
+ * - 必须已登录后台（admin_guard）
+ * - 只允许修改当前登录管理员自身密码
+ * - 新密码策略校验 + password_hash 存储 + 清除 must_change_pw
+ */
+require_once dirname(__DIR__, 2) . '/cofd/admin_guard.php';
+require_once dirname(__DIR__, 2) . '/cofd/common.php';
+
+if (!isset($_SERVER['REQUEST_METHOD']) || strtoupper($_SERVER['REQUEST_METHOD']) !== 'POST') {
+    http_response_code(405);
+    exit('Method Not Allowed');
+}
+$session = dg_admin_session();
+if (!$session) {
+    http_response_code(403);
+    exit('Forbidden');
+}
+$newpass = isset($_POST['newpass']) ? (string)$_POST['newpass'] : '';
+$policy = dg_password_policy_error($newpass);
+if ($policy !== '') {
+    dg_log('audit', 'admin_password_change_rejected', array('username' => $session['u'], 'reason' => $policy));
+    http_response_code(400);
+    echo $policy;
+    exit;
+}
+$hash = dg_password_hash($newpass);
+$username = (string)$session['u'];
+$stmt = $conn->prepare("UPDATE users SET password = ?, must_change_pw = 0 WHERE username = ?");
+$stmt->bind_param('ss', $hash, $username);
+if ($stmt->execute()) {
+    $stmt->close();
+    dg_log('audit', 'admin_password_changed', array('username' => $username));
+    dg_admin_logout();
+    echo 'succs';
+} else {
+    $stmt->close();
+    dg_log('audit', 'admin_password_change_failed', array('username' => $username));
+    http_response_code(500);
+    echo '修改失败，请稍后重试';
+}
+$conn->close();

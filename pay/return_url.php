@@ -17,7 +17,7 @@ if($verify_result) {
 	if($_GET['trade_status'] == 'TRADE_SUCCESS') {
 	}
 	else {
-		echo "trade_status=".$_GET['trade_status'];
+		echo 'trade_status=' . dg_e($_GET['trade_status'] ?? '');
 		echo "<script>alert('支付失败');location='../user/index.php';</script>";  
 		exit;
 	}
@@ -30,12 +30,10 @@ if($verify_result) {
 	if ($randomSpkeyResult && $randomSpkeyResult->num_rows > 0) {  
 	    $row = $randomSpkeyResult->fetch_assoc();  
 	    $randomSpkey = $row['km'];  
-	    $sql = "INSERT INTO shopsplist (ddh, ddname, spkey, lxfs) VALUES ('" 
-     . $out_trade_no . "', '" 
-     . $spddname . "', '" 
-     . $randomSpkey . "', '" 
-     . $paramlx . "')";
-	$conn->query($sql);
+	    $insertStmt = $conn->prepare("INSERT INTO shopsplist (ddh, ddname, spkey, lxfs) VALUES (?, ?, ?, ?)");
+	    $insertStmt->bind_param("ssss", $out_trade_no, $spddname, $randomSpkey, $paramlx);
+	    $insertStmt->execute();
+	    $insertStmt->close();
 	    $deleteQuery = "DELETE FROM kami WHERE km = ?";  
 	    $deleteStmt = $conn->prepare($deleteQuery);  
 	    $deleteStmt->bind_param("s", $randomSpkey);  
@@ -45,7 +43,6 @@ if($verify_result) {
     echo "<script>alert('支付失败');location='../user/index.php';</script>";  
 }  
 }
-$randomSpkeyStmt->close();  
-$stmt->close();  
-$deleteStmt->close(); 
+if (isset($randomSpkeyStmt) && $randomSpkeyStmt) { $randomSpkeyStmt->close(); }
+if (isset($deleteStmt) && $deleteStmt) { $deleteStmt->close(); }
 ?>

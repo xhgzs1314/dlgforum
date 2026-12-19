@@ -1,4 +1,6 @@
 <?php
+require_once dirname(__DIR__, 1) . '/cofd/admin_guard.php';
+
 include("../cofd/locokie.php");
 $skey = $_GET['skey'];
 require('set.php');
@@ -74,7 +76,7 @@ echo '<td>'.$row['timei'].'</td>';
 																					               </div>   
                                                                                                    <div style="display: none;" class="form-group">
 																					                   <label for="web_site_description">more</label>
-																					                   <textarea class="form-control" id="web_site_description" rows="3" name="level" placeholder="..."><?php echo $skey;?></textarea>
+																					                   <textarea class="form-control" id="web_site_description" rows="3" name="level" placeholder="..."><?php echo dg_e($skey); ?></textarea>
 																					  	             
 																					               </div>              
 																								   <div class="custom-form-group">
@@ -104,7 +106,7 @@ buttons.forEach(function(button) {
 function showModal(detailContent) {
   modal.style.display = "block"; 
     modalOverlay.style.display = "block"; 
-    modalText.innerHTML = detailContent; 
+    modalText.textContent = detailContent; 
     modal.style.top = '50%';
     modal.style.left = '50%';
     modal.style.transform = 'translate(-50%, -50%)';

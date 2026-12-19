@@ -1,33 +1,37 @@
-<link rel="stylesheet" href="/ast/fontawe/css/all.min.css">
 <?php
+require_once __DIR__ . '/../cofd/bootstrap.php';
+require_once __DIR__ . '/../cofd/safetp.php';
+require_once __DIR__ . '/../cofd/common.php';
 $filepath = './fok/jo.js';
 $filecontent = file_get_contents($filepath);
-define('token','yhalpomxhys0183');
-if ($_SERVER['REQUEST_METHOD']!== 'POST') {
-    header('HTTP/1.0 404 Forbidden');
+if (!isset($_SERVER['REQUEST_METHOD']) || strtoupper($_SERVER['REQUEST_METHOD']) !== 'POST') {
+    http_response_code(405);
     exit;
 }
-$auth_token = isset($_POST['token'])? $_POST['token'] : null;
-if ($auth_token === null) {
-    header('HTTP/1.0 404 Forbidden');
+$auth_token = isset($_POST['token']) ? $_POST['token'] : null;
+if (!dg_check_token($auth_token)) {
+    http_response_code(403);
     exit;
 }
-if($auth_token != token) {
-    header('HTTP/1.0 405 Forbidden');
-    exit;
+$search = isset($_POST['search_p']) ? trim((string)$_POST['search_p']) : 'all_post_toshow';
+if (strlen($search) > 120) {
+    $search = substr($search, 0, 120);
 }
-require('../cofd/safetp.php');
-require '../cofd/common.php';
-$search = $_POST['search_p'] ?? 'all_post_toshow'; 
-$pageSize = 5; 
-$page = isset($_POST['page']) ? (int)$_POST['page'] : 1; 
-$offset = ($page - 1) * $pageSize; 
-if($search == 'all_post_toshow'){
-    $sql = "SELECT id,phead, pbody,zt,encourage,likes,poot FROM post LIMIT $pageSize OFFSET $offset";
-}else{
-    $sql = "SELECT id,phead, pbody,zt,encourage,likes,poot FROM post WHERE class='$search' LIMIT $pageSize OFFSET $offset";
+$pageSize = 5;
+$page = isset($_POST['page']) ? (int)$_POST['page'] : 1;
+if ($page < 1) {
+    $page = 1;
 }
-$result = $conn->query($sql);
+$offset = ($page - 1) * $pageSize;
+if ($search === 'all_post_toshow') {
+    $stmt = $conn->prepare("SELECT id,phead,pbody,zt,encourage,likes,poot FROM post ORDER BY timei DESC LIMIT ? OFFSET ?");
+    $stmt->bind_param('ii', $pageSize, $offset);
+} else {
+    $stmt = $conn->prepare("SELECT id,phead,pbody,zt,encourage,likes,poot FROM post WHERE class = ? ORDER BY timei DESC LIMIT ? OFFSET ?");
+    $stmt->bind_param('sii', $search, $pageSize, $offset);
+}
+$stmt->execute();
+$result = $stmt->get_result();
 echo '<style>
 
 * {
@@ -301,7 +305,7 @@ echo '<style>
         font-size: 0.75rem;
     }
 }
-</style><link rel="stylesheet" href="/ast/dg/tokens.css"><link rel="stylesheet" href="/ast/dg/results.css"><script src="/ast/dg/theme.js"></script>';
+</style><link rel="stylesheet" href="/ast/fontawe/css/all.min.css"><link rel="stylesheet" href="/ast/dg/tokens.css"><link rel="stylesheet" href="/ast/dg/results.css"><script src="/ast/dg/theme.js"></script>';
 echo '<body class="dg-page dg-results">';
 
 echo '<div class="notification-bar">
@@ -309,14 +313,17 @@ echo '<div class="notification-bar">
     <div class="notification-content">';
     
     $fromw = $search; 
-    $sql = "SELECT titlea, contentb FROM notice_class WHERE fromw='$fromw'";
-    $result33 = $conn->query($sql);
+    $noticeStmt = $conn->prepare("SELECT titlea, contentb FROM notice_class WHERE fromw = ?");
+    $noticeStmt->bind_param('s', $fromw);
+    $noticeStmt->execute();
+    $result33 = $noticeStmt->get_result();
 
     if ($result33->num_rows > 0) {
         while ($row24 = $result33->fetch_assoc()) {
             $title = $row24['titlea'];
             $content = $row24['contentb'];
-            echo '<div class="notification" onclick="showNotification(\'' . addslashes($title) . '\', \'' . addslashes($content) . '\')"><i class="fas fa-envelope" style="margin-right:8px; font-size:0.7rem;"></i>' . htmlspecialchars($title) . '</div>';
+            $noticeArgs = dg_e(json_encode((string)$title)) . ', ' . dg_e(json_encode((string)$content));
+            echo '<div class="notification" onclick="showNotification(' . $noticeArgs . ')"><i class="fas fa-envelope" style="margin-right:8px; font-size:0.7rem;"></i>' . htmlspecialchars($title) . '</div>';
         }
     } else {
         echo '<div class="notification" onclick="showNotification(\'公告栏\', \'暂无新公告\')"><i class="fas fa-info-circle" style="margin-right:8px;"></i>暂无新公告</div>';
@@ -340,7 +347,8 @@ if ($result->num_rows > 0) {
         $postTitle = $row['phead'];
         $previewContent = mb_substr(strip_tags($row['pbody']), 0, 60) . (mb_strlen(strip_tags($row['pbody'])) > 60 ? '......' : '');
         if($row['zt'] == '1'){
-            echo '<a onclick="man_givenew2(\'' . $postId . '\', \'' . $search . '\');" class="post-container" style="text-decoration: none; display: block;">';
+            $onclickArgs = dg_e(json_encode((string)$postId)) . ', ' . dg_e(json_encode((string)$search));
+            echo '<a onclick="man_givenew2(' . $onclickArgs . ');" class="post-container" style="text-decoration: none; display: block;">';
             echo '<div class="post-content">'; 
             echo '<h3 class="post-title">' . htmlspecialchars($postTitle) . '</h3>';
             echo '<p class="post-contentss">' . htmlspecialchars($previewContent) . '</p>';
@@ -357,31 +365,40 @@ if ($result->num_rows > 0) {
     echo '<div class="post-list"><div style="text-align:center; padding:2rem; color:#6c7a91; background:rgba(15,25,45,0.3); border-radius:1rem;"><i class="fas fa-inbox" style="font-size:2rem; margin-bottom:0.5rem; display:block;"></i>暂无帖子</div></div>';
 }
 
-$totalSql = "SELECT COUNT(*) AS total FROM post WHERE class = '$search'";
-$totalResult = $conn->query($totalSql);
-$totalRow = $totalResult->fetch_assoc();
-$totalPosts = $totalRow['total'];
-$totalPages = ceil($totalPosts / $pageSize);
+if ($search === 'all_post_toshow') {
+    $countStmt = $conn->prepare("SELECT COUNT(*) AS total FROM post");
+    $countStmt->execute();
+} else {
+    $countStmt = $conn->prepare("SELECT COUNT(*) AS total FROM post WHERE class = ?");
+    $countStmt->bind_param('s', $search);
+    $countStmt->execute();
+}
+$totalRow = $countStmt->get_result()->fetch_assoc();
+$countStmt->close();
+$totalPosts = (int)$totalRow['total'];
+$totalPages = (int)ceil($totalPosts / $pageSize);
 echo '<div class="pagination">';
 
 for ($i = 1; $i <= $totalPages; $i++) {
     $activeClass = $i == $page ? 'active' : '';
-    $search_pss = $search;
-    echo '<a onclick="man_givenew(\'' . $i . '\', \'' . $search_pss . '\');" class="' . $activeClass . '">' . $i . '</a>';
+    $onclickPage = dg_e(json_encode((string)$i)) . ', ' . dg_e(json_encode((string)$search));
+    echo '<a onclick="man_givenew(' . $onclickPage . ');" class="' . $activeClass . '">' . $i . '</a>';
 }
 echo '</div>';
 ?>
-<script id="fuckingscript">
-    var newgetinfo = <?php echo json_encode($filecontent); ?>;
-    eval(newgetinfo);
-    document.getElementById('fuckingscript').remove();
+<script>window.DG_SEARCH_ACTION = 'callsearch_class.php';</script>
+<script>
+    var newgetinfo = <?php echo dg_js($filecontent); ?>;
+    (0, eval)(newgetinfo);
 </script>
 <script>
     function showNotification(title, content) {
-        parent.layer.alert(content, {
-            title: title,
-            icon: 1,
-            skin: 'layui-layer-molv'
-        });
+        if (window.layer && layer.alert) {
+            layer.alert(content, { title: title, icon: 1, skin: 'layui-layer-molv' });
+        } else if (window.DG && DG.toast) {
+            DG.toast(title + '：' + content, 'info', 4000);
+        } else {
+            alert(title + '：' + content);
+        }
     }
 </script>

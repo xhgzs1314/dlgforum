@@ -1,4 +1,6 @@
 <?php
+require_once dirname(__DIR__, 3) . '/cofd/admin_guard.php';
+
 require('../../../cofd/common.php');
 include("set.php");
 include("cookie.php");
@@ -31,8 +33,8 @@ include("cookie.php");
                                                 
                                              echo '<tr>
                 <td> ' . $row["ddh"] . ' </td>
-                <td>' . $row["ddname"] . ' </td>
-				    <td> ' . $row["lxfs"] . ' </td>
+                <td>' . dg_e($row["ddname"]) . ' </td>
+				    <td> ' . dg_e($row["lxfs"]) . ' </td>
                 <td>
                 <div class="btn-group">
                             <a class="btn btn-xs btn-default" href="callscdel.php?delkey=' . $row["ddh"] . '" title="删除" data-toggle="tooltip"><i class="mdi mdi-window-close"></i></a>

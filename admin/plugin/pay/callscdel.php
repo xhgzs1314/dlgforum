@@ -1,4 +1,6 @@
 <?php
+require_once dirname(__DIR__, 3) . '/cofd/admin_guard.php';
+
 header("Content-type:text/html;charset=utf-8");
 include("../../../cofd/common.php");
 $dellkey=$_GET['delkey'];
@@ -7,12 +9,14 @@ if($dellkey=="")
 }
 else
 {
-    $sql = "DELETE FROM shopsplist WHERE ddh = '" . $dellkey . "'";
-    if ($conn->query($sql) === TRUE) {
+    $stmt = $conn->prepare("DELETE FROM shopsplist WHERE ddh = ?");
+    $stmt->bind_param('s', $dellkey);
+    if ($stmt->execute()) {
+        $stmt->close();
         echo "<script>alert('删除成功');location='./ddgl.php';</script>";
     } else {
-    echo "<script>alert('没有找到！');location='./ddgl.php';</script>";
-        
+        $stmt->close();
+        echo "<script>alert('没有找到！');location='./ddgl.php';</script>";
     }
 }
 ?>

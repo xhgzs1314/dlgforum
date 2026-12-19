@@ -1,12 +1,14 @@
-<?php
+﻿<?php
+require_once dirname(__DIR__, 3) . '/cofd/admin_guard.php';
+
 require('../../../cofd/functions.php');
 header("Content-type:text/html;charset=utf-8");
 $title = $_POST['title'];
 $zygg = $_POST['zygg'];
 $copyright = $_POST['copyright'];
-$title_e = encrypt($title, 'E','xhpayencrypt');
-$zygg_e = encrypt($zygg, 'E','xhpayencrypt');
-$copyright_e = encrypt($copyright, 'E','xhpayencrypt');
+$title_e = encrypt($title, 'E',DG_PAY_KEY);
+$zygg_e = encrypt($zygg, 'E',DG_PAY_KEY);
+$copyright_e = encrypt($copyright, 'E',DG_PAY_KEY);
 $file = 'ccywm.php';
 include_once($file);
 $arrr = array($title_e,$zygg_e,$copyright_e);

@@ -1,3 +1,11 @@
+<?php
+require_once __DIR__ . '/../cofd/bootstrap.php';
+$sess = dg_admin_session();
+if ($sess) {
+    header('Location: /admin/' . (!empty($sess['mc']) ? 'gapwp.php?force=1' : 'index.php'), true, 302);
+    exit;
+}
+?>
 <main class="lyear-layout-content">
     <div class="container-fluid">
         <!DOCTYPE html>
@@ -231,6 +239,7 @@
                 </div>
 
                 <form action="./call/calllog.php" method="post">
+                    <input type="hidden" name="token" value="<?php echo dg_e(DG_APP_TOKEN); ?>">
                     <div class="input-group">
                         <label><i class="fas fa-user"></i> 道号 / 用户名</label>
                         <input type="text" id="username" name="username" placeholder="请输入用户名" required>
@@ -249,14 +258,6 @@
                 </div>
             </div>
 
-            <script>
-                var value = sessionStorage.getItem('users');
-                if (value === null || value === '') {
-                } else {
-                    alert("已登录");
-                    location = 'index.php';
-                }
-            </script>
         </body>
         </html>
     </div>

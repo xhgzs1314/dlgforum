@@ -1,3 +1,4 @@
+<?php require_once dirname(__DIR__, 1) . '/cofd/admin_guard.php'; ?>
 ﻿<!DOCTYPE html>
 <html lang="zh">
 <head>
@@ -278,14 +279,16 @@ input[type="password"]::placeholder {
             <ul class="topbar-right">
               <li class="dropdown dropdown-profile">
                 <a href="javascript:void(0)" data-toggle="dropdown">
-                  <img class="img-avatar img-avatar-48 m-r-10" src="http://q1.qlogo.cn/g?b=qq&nk=<?php include_once("./xuplwzxy/xydoc.php"); echo $arr[1]; ?>&s=640" alt="熙鹤" />
+                  <img class="img-avatar img-avatar-48 m-r-10" src="http://q1.qlogo.cn/g?b=qq&nk=<?php
+require_once dirname(__DIR__, 1) . '/cofd/admin_guard.php';
+ include_once("./xuplwzxy/xydoc.php"); echo dg_e($arr[1]); ?>&s=640" alt="熙鹤" />
                   <span><?php include_once("./xuplwzxy/xydoc.php"); echo $arr[0]; ?><span class="caret"></span></span>
                 </a>
                 <ul class="dropdown-menu dropdown-menu-right">
                   <li> <a href="cdxl.php"><i class="mdi mdi-account"></i> 个人信息</a> </li>
                   <li> <a href="gapwp.php"><i class="mdi mdi-lock-outline"></i> 修改密码</a> </li>
                   <li class="divider"></li>
-                  <li> <a href="./login.php" type="button" id="tloging" ><i class="mdi mdi-logout-variant"></i>退出登录</a> </li>
+                  <li> <a href="./call/logout.php" id="tloging" ><i class="mdi mdi-logout-variant"></i>退出登录</a> </li>
                 </ul>
               </li>
             </ul>
@@ -294,8 +297,11 @@ input[type="password"]::placeholder {
         </nav>
 
 <script>
-document.getElementById("tloging").addEventListener("click", function() {  
-sessionStorage.removeItem('users');  
-});
+var __dgLogout = document.getElementById("tloging");
+if (__dgLogout) {
+  __dgLogout.addEventListener("click", function() {
+    try { sessionStorage.removeItem('users'); } catch (e) {}
+  });
+}
 </script>
       </header>

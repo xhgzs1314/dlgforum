@@ -1,40 +1,62 @@
 <?php
-header("Content-type:text/html;charset=utf-8");
-define('token','yhalpomxhys0183');
-if ($_SERVER['REQUEST_METHOD']!== 'POST') {
-    header('HTTP/1.0 404 Forbidden');
+/**
+ * 用户登录（N-01/N-05/N-07/G-06）
+ * - 支持 password_hash 校验，旧明文数据校验成功后自动升级为哈希
+ * - 登录成功写 HMAC 签名 HttpOnly/Secure/SameSite=Lax Cookie（dg_user）
+ */
+require_once __DIR__ . '/../cofd/bootstrap.php';
+require_once __DIR__ . '/../cofd/common.php';
+
+if (!isset($_SERVER['REQUEST_METHOD']) || strtoupper($_SERVER['REQUEST_METHOD']) !== 'POST') {
+    http_response_code(405);
     exit;
 }
-$auth_token = isset($_POST['token'])? $_POST['token'] : null;
-if ($auth_token === null) {
-    header('HTTP/1.0 404 Forbidden');
+$auth_token = isset($_POST['token']) ? $_POST['token'] : '';
+if (!dg_check_token($auth_token)) {
+    dg_log('auth', 'user_login_bad_token');
+    http_response_code(403);
+    echo "<script>alert('请求校验失败，请刷新重试');location='./lgreg.php';</script>";
     exit;
 }
-if($auth_token != token) {
-    header('HTTP/1.0 405 Forbidden');
+$user = isset($_POST['account2']) ? trim((string)$_POST['account2']) : (isset($_POST['account']) ? trim((string)$_POST['account']) : '');
+$pass = isset($_POST['password2']) ? (string)$_POST['password2'] : (isset($_POST['password']) ? (string)$_POST['password'] : '');
+if ($user === '' || $pass === '') {
+    echo "<script>alert('账号或密码不能为空');location='./lgreg.php';</script>";
     exit;
 }
-require '../cofd/common.php';
-$user=$_POST['account2'];
-$pass=$_POST['password2'];
-$stmt = $conn->prepare("SELECT * FROM user WHERE username = ? AND password = ?");  
-$stmt->bind_param("ss", $user, $pass); 
-$stmt->execute();  
-$result = $stmt->get_result(); 
-$row = $result->fetch_assoc(); 
-if ($result->num_rows > 0) {    
-    $userId = htmlspecialchars($row['id'], ENT_QUOTES, 'UTF-8');
-    $userName = htmlspecialchars($row['uname'], ENT_QUOTES, 'UTF-8');
-    $tximg = $row['tximg'];
-    setcookie('user_key_'.$userId,$userId, 0, '/');
-    setcookie('user_key',$userId, 0, '/');
-    echo "<script>sessionStorage.setItem('user', '" . $userId . "');</script>";
-    echo "<script>sessionStorage.setItem('user_nm', '" . $userName . "');</script>";
-    echo "<script>sessionStorage.setItem('sspng', '" . $tximg . "');</script>";
-    echo "<script>alert('账号密码正确！登录成功');location='./index.php';</script>";  
-} else {  
-    echo "<script>alert('管理员账号或密码错误!');location='./lgreg.php';</script>";  
-}   
-$stmt->close();  
-$conn->close(); 
-?>
+$stmt = $conn->prepare("SELECT id, uname, tximg, password FROM user WHERE username = ? LIMIT 1");
+$stmt->bind_param('s', $user);
+$stmt->execute();
+$row = $stmt->get_result()->fetch_assoc();
+$stmt->close();
+$ok = false;
+if ($row && dg_verify_password($pass, $row['password'])) {
+    $ok = true;
+    if (!dg_password_is_hashed($row['password'])) {
+        $hash = dg_password_hash($pass);
+        $up = $conn->prepare("UPDATE user SET password = ? WHERE id = ?");
+        $up->bind_param('ss', $hash, $row['id']);
+        $up->execute();
+        $up->close();
+    }
+}
+if ($ok) {
+    $userId = (string)$row['id'];
+    $userName = (string)$row['uname'];
+    $tximg = (string)$row['tximg'];
+    dg_login_user($userId);
+    dg_log('auth', 'user_login_success', array('uid' => $userId));
+    if (!headers_sent()) {
+        header('Content-Type: text/html; charset=utf-8');
+    }
+    echo "<script>";
+    echo "sessionStorage.setItem('user', " . dg_js($userId) . ");";
+    echo "sessionStorage.setItem('user_nm', " . dg_js($userName) . ");";
+    echo "sessionStorage.setItem('sspng', " . dg_js($tximg) . ");";
+    echo "location='./index.php';";
+    echo "</script>";
+} else {
+    dg_log('auth', 'user_login_failed', array('account' => $user));
+    echo "<script>alert('账号或密码错误!');location='./lgreg.php';</script>";
+}
+$conn->close();

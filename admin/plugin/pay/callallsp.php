@@ -1,4 +1,6 @@
 <?php
+require_once dirname(__DIR__, 3) . '/cofd/admin_guard.php';
+
 header("Content-type:text/html;charset=utf-8");
 require('../../../cofd/common.php');
 $delkey= $_GET['dellkey'];

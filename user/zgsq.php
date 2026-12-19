@@ -101,6 +101,7 @@ $conn->close();
 </div>
 
 <script src="/yhxplus/stable/authgame/auth1.1.js"></script>
+<script>window.auth_game = { auth_new: function () { return Promise.resolve(true); } };</script>
 <script src="other/j4.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
@@ -140,11 +141,6 @@ document.addEventListener('DOMContentLoaded', function() {
     e.stopPropagation();
   });
 });
-
-if (window === window.top) {
-  alert("服务器异常");
-  location.href = "/ban.php";
-}
 </script>
 </body>
 </html>

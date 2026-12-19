@@ -382,6 +382,7 @@
     <script>
         let currentStep = 0;
         let installInProgress = false;
+        let lastInstallResult = null;
         let lastFormData = {
             dbHost: 'localhost',
             dbName: '',
@@ -439,16 +440,14 @@
                 xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
                 xhr.onreadystatechange = function() {
                     if (xhr.readyState === 4) {
-                        if (xhr.status === 200) {
-                            const responseText = xhr.responseText;
-
-                            if (responseText.includes("success")) {
-                                resolve(responseText);
-                            } else {
-                                reject(new Error(responseText || "安装失败，服务器返回未知错误"));
-                            }
+                        let parsed = null;
+                        try { parsed = JSON.parse(xhr.responseText); } catch (e) {}
+                        if (parsed && parsed.success === true) {
+                            resolve(parsed);
+                        } else if (parsed && parsed.message) {
+                            reject(new Error(parsed.message));
                         } else {
-                            reject(new Error(`HTTP ${xhr.status}: 请求失败，请检查网络或服务器配置`));
+                            reject(new Error(`HTTP ${xhr.status}: 安装失败或服务器返回格式异常`));
                         }
                     }
                 };
@@ -465,7 +464,7 @@
             if (existingAlert) existingAlert.remove();
             const errorDiv = document.createElement('div');
             errorDiv.className = `alert-message ${isError ? 'alert-error' : ''}`;
-            errorDiv.innerHTML = `<i class="fas fa-exclamation-triangle" style="margin-right: 8px;"></i> ${message}`;
+            errorDiv.textContent = message;
 
             const buttonGroup = dynamicContainer.querySelector('.button-group');
             if (buttonGroup) {
@@ -617,7 +616,7 @@
 
                     try {
                         const resultMsg = await performInstallation(dbHost, dbName, dbUsername, dbPassword);
-                        console.log('Install success:', resultMsg);
+                        lastInstallResult = resultMsg;
                         clearLoginPersonCookie();
                         setInstallCookie();
                         currentStep = 2;
@@ -627,11 +626,7 @@
                     } catch (err) {
                         console.error(err);
                         let errorMsg = err.message || '安装失败，请检查数据库配置或 call.php 是否存在';
-                        if (errorMsg.includes('success') === false && errorMsg.length > 0) {
-                            showInlineError(`安装失败: ${errorMsg}`, true);
-                        } else {
-                            showInlineError(`安装错误: ${errorMsg}`, true);
-                        }
+                        showInlineError(`安装失败: ${errorMsg}`, true);
                     } finally {
                         installInProgress = false;
                         if (submitBtn) {
@@ -654,6 +649,10 @@
                     恭喜！系统已成功配置。<br>
                     请您妥善保管后台管理权限，建议立即删除 install 目录以保证安全。
                 </div>
+                <div class="description" id="installCredBox" style="margin-top:16px;text-align:left;background:rgba(59,130,246,0.12);border:1px solid rgba(59,130,246,0.35);border-radius:12px;padding:14px 18px;">
+                    <div>后台管理员：<code id="initAdminUser"></code></div>
+                    <div>初始密码（仅显示一次，首次登录必须修改）：<code id="initAdminPwd"></code></div>
+                </div>
                 <div class="action-buttons">
                     <a href="/" class="btn btn-primary" style="text-decoration: none;"><i class="fas fa-home"></i> 前往首页</a>
                     <a href="/admin/" class="btn btn-secondary" style="text-decoration: none;"><i class="fas fa-lock"></i> 前往后台</a>
@@ -663,6 +662,15 @@
                 </div>
             </div>
         `;
+            const credBox = document.getElementById('installCredBox');
+            const userEl = document.getElementById('initAdminUser');
+            const pwdEl = document.getElementById('initAdminPwd');
+            if (lastInstallResult && lastInstallResult.success) {
+                if (userEl) userEl.textContent = lastInstallResult.admin_user || 'admin';
+                if (pwdEl) pwdEl.textContent = lastInstallResult.admin_password || '';
+            } else if (credBox) {
+                credBox.style.display = 'none';
+            }
             clearLoginPersonCookie();
             setInstallCookie();
         }
