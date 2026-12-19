@@ -133,15 +133,34 @@ if (sendButton) {
                 '&username=' + encodeURIComponent(sessionStorageUser || '') +
                 '&userid=' + encodeURIComponent(sessionStorageUserid || '') +
                 '&png=' + encodeURIComponent(sessionpng || '')
-        }).then(function () {
-            messageInput.value = '';
-            lastRenderedHtml = null;
-            loadChat();
+        }).then(function (response) {
+            return response.text().then(function (text) {
+                var data = {};
+                try { data = text ? JSON.parse(text) : {}; } catch (e) { data = {}; }
+                return { ok: response.ok, data: data };
+            });
+        }).then(function (res) {
+            if (res.ok && res.data && res.data.type === 'success') {
+                messageInput.value = '';
+                lastRenderedHtml = null;
+                loadChat();
+                lastMessageTime = new Date().getTime();
+                updateSendButton();
+            } else {
+                var msg = (res.data && res.data.message) ? res.data.message : '发送失败，请稍后重试';
+                notify(msg, 'error');
+                if (res.data && (res.data.code === 'slow_mode' || res.data.code === 'user_muted')) {
+                    var waitSec = Number(res.data.retry_after || res.data.remaining || 0);
+                    if (waitSec > 0) {
+                        messageInterval = Math.max(messageInterval, waitSec * 1000);
+                        lastMessageTime = new Date().getTime();
+                        updateSendButton();
+                    }
+                }
+            }
         }).catch(function () {
             notify('发送失败，请稍后重试', 'error');
         });
-        lastMessageTime = new Date().getTime();
-        updateSendButton();
     });
 }
 

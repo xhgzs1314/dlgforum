@@ -7,6 +7,30 @@ require_once __DIR__ . '/../cofd/common.php';
 require_once __DIR__ . '/../cofd/unread.php';
 require_once __DIR__ . '/../cofd/mention.php';
 
+function reply_tree_depth($conn, $parentCid, $max = 6)
+{
+    $depth = 1;
+    $seen = array();
+    $cur = (string)$parentCid;
+    while ($cur !== '' && $cur !== 'null' && !isset($seen[$cur])) {
+        $seen[$cur] = true;
+        $stmt = $conn->prepare("SELECT parent_id, `from` FROM comments WHERE cid = ? LIMIT 1");
+        if (!$stmt) break;
+        $stmt->bind_param('s', $cur);
+        $stmt->execute();
+        $row = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+        if (!$row) break;
+        $next = trim((string)($row['parent_id'] ?? ''));
+        if ($next === '' || $next === 'null') $next = trim((string)($row['from'] ?? ''));
+        if ($next === '' || $next === 'null') break;
+        $depth++;
+        if ($depth >= $max) return $max;
+        $cur = $next;
+    }
+    return $depth;
+}
+
 if (!isset($_SERVER['REQUEST_METHOD']) || strtoupper($_SERVER['REQUEST_METHOD']) !== 'POST') {
     dg_json_response(array('type' => 'error', 'message' => '非法请求'), 405);
 }
@@ -21,11 +45,25 @@ $userid = (string)$sess['uid'];
 $plnr = isset($data['plnr']) ? trim((string)$data['plnr']) : '';
 $postid = isset($data['postid']) ? (string)$data['postid'] : '';
 $befrom = isset($data['from']) ? (string)$data['from'] : '';
-if ($plnr === '' || $postid === '' || $befrom === '') {
+$parentId = isset($data['parent_id']) ? trim((string)$data['parent_id']) : '';
+if ($parentId === '' || $parentId === 'null') $parentId = $befrom;
+if ($plnr === '' || $postid === '' || $befrom === '' || $parentId === '') {
     dg_json_response(array('type' => 'error', 'message' => '参数错误'), 400);
 }
 if (mb_strlen($plnr) > 2000) {
     $plnr = mb_substr($plnr, 0, 2000);
+}
+/* E-04：父评论必须存在且属于同一帖子，避免跨帖挂载；深度上限 6 */
+$pstmt = $conn->prepare("SELECT cid, user_id, post_id FROM comments WHERE cid = ? LIMIT 1");
+$pstmt->bind_param('s', $parentId);
+$pstmt->execute();
+$parentRow = $pstmt->get_result()->fetch_assoc();
+$pstmt->close();
+if (!$parentRow || (string)$parentRow['post_id'] !== $postid) {
+    dg_json_response(array('type' => 'error', 'code' => 'invalid_parent', 'message' => '被回复的评论不存在或不属于该帖子'), 400);
+}
+if (reply_tree_depth($conn, $parentId) >= 6) {
+    dg_json_response(array('type' => 'error', 'code' => 'reply_depth_limit', 'message' => '回复层级已达上限，请直接回复该楼'), 400);
 }
 $chk = $conn->prepare("SELECT class FROM post WHERE id = ? LIMIT 1");
 $chk->bind_param('s', $postid);
@@ -46,6 +84,32 @@ if ($postBoard !== '' && $postBoard !== 'noclass') {
     dg_log('perm', 'comment_reply_denied_global', array('uid' => $userid, 'post_id' => $postid));
     dg_json_response(array('type' => 'error', 'message' => '没有发表评论的权限'), 403);
 }
+/* G-02/G-03：禁言 → 验证等级 → AutoMod → 慢模式 */
+$mute = dg_mute_gate($conn, $userid);
+if ($mute) {
+    dg_json_response($mute, 403);
+}
+$verify = dg_verify_gate($conn, $userid);
+if ($verify) {
+    dg_json_response($verify, 403);
+}
+$automod = dg_automod_evaluate($conn, $userid, array(
+    'comment' => array('text' => $plnr, 'html' => false),
+), 'comment', 'comment:reply');
+if ($automod['blocked']) {
+    dg_json_response(array('type' => 'error', 'code' => 'automod_blocked', 'message' => $automod['message']), 403);
+}
+$plnr = (string)$automod['fields']['comment'];
+$slow = dg_slowmode_check($conn, 'comment', $userid);
+if (!$slow['allowed']) {
+    dg_json_response(array(
+        'type' => 'error',
+        'code' => 'slow_mode',
+        'message' => $slow['message'],
+        'retry_after' => $slow['retry_after'],
+        'seconds' => $slow['seconds'],
+    ), 429);
+}
 $cid_fr = '';
 do {
     $cid_fr = '';
@@ -61,8 +125,8 @@ do {
 } while ($exists);
 $timenow = date('Y-m-d H:i:s');
 $ttt = '0';
-$stmt = $conn->prepare("INSERT INTO `comments` (`comment`, `created_at`, `post_id`, `user_id`, `likes`, `from`, `cid`) VALUES (?,?,?,?,?,?,?)");
-$stmt->bind_param('sssssss', $plnr, $timenow, $postid, $userid, $ttt, $befrom, $cid_fr);
+$stmt = $conn->prepare("INSERT INTO `comments` (`comment`, `created_at`, `post_id`, `user_id`, `likes`, `from`, `cid`, `parent_id`) VALUES (?,?,?,?,?,?,?,?)");
+$stmt->bind_param('ssssssss', $plnr, $timenow, $postid, $userid, $ttt, $befrom, $cid_fr, $parentId);
 if ($stmt->execute()) {
     $stmt->close();
     // H-01：帖子作者 + 本帖历史评论者 + 被回复的评论作者累加未读（排除回复者本人）
@@ -110,7 +174,8 @@ if ($stmt->execute()) {
         dg_log('unread', 'comment_reply_unread_failed', array('error' => $e->getMessage()));
     }
     dg_log('content', 'comment_reply_created', array('post_id' => $postid, 'uid' => $userid));
-    $response = array('type' => 'success', 'message' => '评论成功');
+    dg_audit('comment.create', 'comment', $cid_fr, null, array('post_id' => $postid, 'uid' => $userid, 'reply_to' => $befrom, 'parent_id' => $parentId, 'excerpt' => mb_substr($plnr, 0, 120)));
+    $response = array('type' => 'success', 'message' => '评论成功', 'cid' => $cid_fr, 'parent_id' => $parentId);
 } else {
     $response = array('type' => 'error', 'message' => '评论失败');
 }

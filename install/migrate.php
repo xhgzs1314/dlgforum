@@ -82,6 +82,13 @@ if (migrate_column_exists($conn, 'user', 'password')) {
 if (migrate_column_exists($conn, 'user', 'bdmail')) {
     migrate_query($conn, "ALTER TABLE `user` MODIFY `bdmail` varchar(255) DEFAULT NULL");
 }
+// G-02：注册时间（验证等级的账户年龄判定依据）；旧账号按签到日期回填
+if (!migrate_column_exists($conn, 'user', 'created_at')) {
+    migrate_query($conn, "ALTER TABLE `user` ADD COLUMN `created_at` datetime DEFAULT NULL");
+    migrate_query($conn, "UPDATE `user` SET `created_at` = COALESCE(STR_TO_DATE(`qddate`, '%Y-%m-%d'), '2020-01-01 00:00:00')");
+    migrate_query($conn, "ALTER TABLE `user` MODIFY `created_at` datetime DEFAULT CURRENT_TIMESTAMP");
+    echo "added user.created_at\n";
+}
 $commentIndexes = array(
     'idx_comments_post' => "(`post_id`)",
     'idx_comments_user' => "(`user_id`)",
@@ -93,6 +100,19 @@ foreach ($commentIndexes as $name => $cols) {
         migrate_query($conn, "ALTER TABLE `comments` ADD INDEX `$name` $cols");
     }
 }
+// E-04：树形评论 parent_id（旧数据按 from=cid 回填，仅回填同帖且目标存在的行）
+if (!migrate_column_exists($conn, 'comments', 'parent_id')) {
+    migrate_query($conn, "ALTER TABLE `comments` ADD COLUMN `parent_id` varchar(255) DEFAULT NULL", false);
+    echo "added comments.parent_id\n";
+}
+if (!migrate_index_exists($conn, 'comments', 'idx_comments_parent')) {
+    migrate_query($conn, "ALTER TABLE `comments` ADD INDEX `idx_comments_parent` (`post_id`, `parent_id`)", false);
+    echo "added index comments.idx_comments_parent\n";
+}
+migrate_query($conn, "UPDATE `comments` c JOIN `comments` p ON p.cid = c.`from` AND p.post_id = c.post_id
+    SET c.parent_id = p.cid
+    WHERE (c.parent_id IS NULL OR c.parent_id = '')
+      AND c.`from` IS NOT NULL AND c.`from` <> '' AND c.`from` <> 'null'", false);
 $msgIndexes = array(
     'idx_messages_home' => "(`home`)",
     'idx_messages_tperson' => "(`tperson`)",
@@ -164,7 +184,7 @@ migrate_query($conn, "INSERT IGNORE INTO permission (role_id, perm_key, allowed)
 SELECT r.id, k.perm_key, 1 FROM role r
 JOIN (SELECT 'content.post' AS perm_key UNION SELECT 'content.comment' UNION SELECT 'mod.delete_post' UNION SELECT 'mod.ban_user'
       UNION SELECT 'admin.panel' UNION SELECT 'admin.settings' UNION SELECT 'admin.boards' UNION SELECT 'admin.posts'
-      UNION SELECT 'admin.roles' UNION SELECT 'admin.members') k ON 1=1
+      UNION SELECT 'admin.roles' UNION SELECT 'admin.members' UNION SELECT 'admin.tags') k ON 1=1
 WHERE r.slug = 'admin'", false);
 migrate_query($conn, "INSERT IGNORE INTO permission (role_id, perm_key, allowed)
 SELECT r.id, k.perm_key, 1 FROM role r

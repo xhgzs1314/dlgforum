@@ -50,7 +50,9 @@ while (true) {
 $stmt = $conn->prepare("INSERT INTO role (name, slug, color, position, is_default) VALUES (?,?,?,?,0)");
 $stmt->bind_param('sssi', $name, $slug, $color, $position);
 if ($stmt->execute()) {
+    $newRoleId = $stmt->insert_id;
     dg_log('admin', 'role_created', array('name' => $name, 'slug' => $slug));
+    dg_audit('role.create', 'role', (string)$newRoleId, null, array('name' => $name, 'slug' => $slug, 'color' => $color, 'position' => $position));
     echo "<script>alert('OK');location='../rolelist.php';</script>";
 } else {
     dg_log('admin', 'role_create_failed', array('error' => $stmt->error));

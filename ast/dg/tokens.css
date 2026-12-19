@@ -499,6 +499,32 @@ html[data-theme="light"] {
   color: var(--dg-text-3);
   border-color: var(--dg-border);
 }
+/* E-01：帖子标签胶囊与列表筛选条 */
+.dg-tag--post {
+  text-decoration: none;
+  cursor: pointer;
+  background: color-mix(in srgb, var(--dg-accent) 10%, var(--dg-surface-2));
+}
+.dg-tag--post.is-active {
+  background: var(--dg-accent);
+  color: #fff;
+  border-color: var(--dg-accent);
+}
+.dg-list-tags {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 16px;
+}
+.dg-list-tags__label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--dg-text-3);
+  letter-spacing: .04em;
+  margin-right: 2px;
+}
+.post-content .dg-tag--post { margin: 8px 6px 0 0; }
 
 /* ---------------- Cards ---------------- */
 .dg-card {

@@ -22,12 +22,12 @@ if ($color !== '' && !preg_match('/^#[0-9a-fA-F]{3,8}$/', $color)) {
     echo "<script>alert('颜色需为 #开头的十六进制值');location='../rolelist.php';</script>";
     exit;
 }
-$chk = $conn->prepare("SELECT 1 FROM role WHERE id = ? LIMIT 1");
+$chk = $conn->prepare("SELECT name, slug, color, position, is_default FROM role WHERE id = ? LIMIT 1");
 $chk->bind_param('i', $id);
 $chk->execute();
-$exists = $chk->get_result()->num_rows > 0;
+$oldRole = $chk->get_result()->fetch_assoc();
 $chk->close();
-if (!$exists) {
+if (!$oldRole) {
     echo "<script>alert('没有找到该角色');location='../rolelist.php';</script>";
     exit;
 }
@@ -36,6 +36,7 @@ $stmt = $conn->prepare("UPDATE role SET name = ?, color = ?, position = ?, is_de
 $stmt->bind_param('sssii', $name, $color, $position, $isDefault, $id);
 if ($stmt->execute()) {
     dg_log('admin', 'role_updated', array('id' => $id, 'name' => $name, 'is_default' => $isDefault));
+    dg_audit('role.update', 'role', (string)$id, $oldRole, array('name' => $name, 'slug' => $oldRole['slug'], 'color' => $color, 'position' => $position, 'is_default' => $isDefault));
     echo "<script>alert('OK');location='../rolelist.php';</script>";
 } else {
     dg_log('admin', 'role_update_failed', array('id' => $id, 'error' => $stmt->error));

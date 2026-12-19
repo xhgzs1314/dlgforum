@@ -1,4 +1,4 @@
-﻿<?php require_once dirname(__DIR__, 2) . '/cofd/admin_guard.php'; ?>
+<?php require_once dirname(__DIR__, 2) . '/cofd/admin_guard.php'; ?>
 <div class="tab-content">
                         <div class="tab-pane active">
 

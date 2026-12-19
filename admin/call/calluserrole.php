@@ -47,6 +47,15 @@ if (count($rolesIn)) {
     $stmt->close();
 }
 
+$oldRoleIds = array();
+$oldStmt = $conn->prepare("SELECT role_id FROM user_role WHERE user_id = ?");
+$oldStmt->bind_param('s', $uid);
+$oldStmt->execute();
+$oldRes = $oldStmt->get_result();
+while ($rr = $oldRes->fetch_assoc()) {
+    $oldRoleIds[] = (int)$rr['role_id'];
+}
+$oldStmt->close();
 $del = $conn->prepare("DELETE FROM user_role WHERE user_id = ?");
 $del->bind_param('s', $uid);
 $del->execute();
@@ -61,5 +70,6 @@ if (count($roleIds)) {
 }
 
 dg_log('admin', 'userrole_saved', array('uid' => $uid, 'roles' => $roleIds));
+dg_audit('user.roles', 'user', $uid, array('roles' => $oldRoleIds), array('roles' => $roleIds));
 echo "<script>alert('OK：已保存 " . count($roleIds) . " 个附加角色');location='../userrole.php?search=" . rawurlencode($uid) . "';</script>";
 $conn->close();

@@ -106,6 +106,7 @@ $stmt = $conn->prepare("INSERT INTO post_class (names, describeion, id, levels, 
 $stmt->bind_param("sssssssi", $sqm, $bdwz, $wbbi, $level, $type, $parentId, $slugFinal, $position);
 if ($stmt->execute()) {
     dg_log('admin', 'class_created', array('id' => $wbbi, 'type' => $type, 'name' => $sqm, 'slug' => $slugFinal));
+    dg_audit('board.create', 'board', $wbbi, null, array('type' => $type, 'name' => $sqm, 'slug' => $slugFinal, 'parent_id' => $parentId, 'level' => $level, 'position' => $position));
     echo "<script>alert('OK');location='../classlist.php';</script>";
 } else {
     dg_log('admin', 'class_create_failed', array('error' => $stmt->error));

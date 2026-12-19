@@ -47,5 +47,8 @@ $ok = $d->execute() && $ok;
 $d->close();
 
 dg_log('admin', $ok ? 'role_deleted' : 'role_delete_failed', array('id' => $id, 'slug' => $role['slug']));
+if ($ok) {
+    dg_audit('role.delete', 'role', (string)$id, array('name' => $role['name'], 'slug' => $role['slug'], 'is_default' => (int)$role['is_default']), null);
+}
 echo "<script>alert('" . ($ok ? 'OK' : '部分清理失败') . "');location='../rolelist.php';</script>";
 $conn->close();

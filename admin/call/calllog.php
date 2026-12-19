@@ -46,6 +46,7 @@ if ($ok) {
     $mustChange = !empty($row['must_change_pw']);
     dg_login_admin($username, $mustChange);
     dg_log('auth', 'admin_login_success', array('username' => $username, 'must_change' => $mustChange ? 1 : 0));
+    dg_audit('admin.login', 'admin', $username, null, array('must_change' => $mustChange ? 1 : 0), 'admin:' . $username);
     if (!headers_sent()) {
         header('Content-Type: text/html; charset=utf-8');
     }
@@ -59,6 +60,7 @@ if ($ok) {
     echo "</script>";
 } else {
     dg_log('auth', 'admin_login_failed', array('username' => $user));
+    dg_audit('admin.login_failed', 'admin', $user, null, array('username' => $user), 'admin:' . $user);
     echo "<script>alert('管理员账号或密码错误!');location='../login.php';</script>";
 }
 $conn->close();

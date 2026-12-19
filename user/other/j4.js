@@ -1,4 +1,4 @@
-﻿document.getElementById('emoji_place').addEventListener('click',function(){
+document.getElementById('emoji_place').addEventListener('click',function(){
   const emojiContainer = document.getElementById('emoji-putinthecontiner');
       layer.open({
         type: 1,

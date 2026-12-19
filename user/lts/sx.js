@@ -119,15 +119,33 @@ sendButton.addEventListener('click', () => {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: 'message=' + encodeURIComponent(message) + '&username=' + encodeURIComponent(sessionStorageUser || '') + '&userid=' + encodeURIComponent(sessionStorageUserid || '') + '&png=' + encodeURIComponent(sessionpng || ''),
-    }).then(() => {
-      messageInput.value = '';
-      loadChat();
+    }).then((response) => response.text().then((text) => {
+      let data = {};
+      try { data = text ? JSON.parse(text) : {}; } catch (e) { data = {}; }
+      return { ok: response.ok, data };
+    })).then((res) => {
+      if (res.ok && res.data && res.data.type === 'success') {
+        messageInput.value = '';
+        loadChat();
+        isOwnMessage = true;
+        lastMessageTime = new Date().getTime();
+        updateSendButton();
+      } else {
+        const msg = (res.data && res.data.message) ? res.data.message : '发送失败，请稍后重试';
+        if (window.DG && DG.toast) DG.toast(msg, 'error');
+        else alert(msg);
+        if (res.data && (res.data.code === 'slow_mode' || res.data.code === 'user_muted')) {
+          const waitSec = Number(res.data.retry_after || res.data.remaining || 0);
+          if (waitSec > 0) {
+            messageInterval = Math.max(messageInterval, waitSec * 1000);
+            lastMessageTime = new Date().getTime();
+            updateSendButton();
+          }
+        }
+      }
     }).catch(() => {
       if (window.DG && DG.toast) DG.toast('发送失败，请稍后重试', 'error');
     });
-  isOwnMessage = true;
-  lastMessageTime = new Date().getTime();
-  updateSendButton();
 });
 
 messageInput.addEventListener('keydown', (e) => {

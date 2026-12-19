@@ -1,4 +1,4 @@
-﻿const __juiopl_userid_gunjol = sessionStorage.getItem('user');
+const __juiopl_userid_gunjol = sessionStorage.getItem('user');
 const __data_indexeddb = localforage.createInstance({
     driver: localforage.INDEXEDDB,
     name: 'yhtalking_post',
@@ -117,17 +117,16 @@ function yh_fetchs_post(url, jsons) {
             },
             body: JSON.stringify(jsons)
         })
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error(`异常的HTTP状态: ${response.status}`);
-                }
-                return response.json();
-            })
+            .then(response => response.text().then(text => {
+                let data = {};
+                try { data = text ? JSON.parse(text) : {}; } catch (e) { data = {}; }
+                return data;
+            }))
             .then(function (data) {
                 resolve(data);
             })
             .catch(function (error) {
-
+                resolve({ type: 'error', message: '网络异常，请稍后重试' });
             });
     });
 }
@@ -193,11 +192,11 @@ function postconment() {
             token: encared[1],
             afx: encared[0]
         }).then(result_t => {
-            if (result_t.type === 'success') {
+            if (result_t && result_t.type === 'success') {
                 Qmsg.success('评论成功!');
                 location.reload();
             } else {
-                Qmsg.error('评论失败!');
+                Qmsg.error('评论失败! ' + ((result_t && result_t.message) ? result_t.message : ''));
             }
         });
     }
@@ -229,33 +228,55 @@ function postconment() {
 }
 
 function __json_about__notshowcomments() {
-    function newhtmlson(whohasdiv, iNumComment, rowComment, whofor) {
-        function escapeHtml(unsafe) {
-            return unsafe
-                .replace(/&/g, "&amp;")
-                .replace(/</g, "&lt;")
-                .replace(/>/g, "&gt;")
-                .replace(/"/g, "&quot;")
-                .replace(/'/g, "&#039;");
+    function escapeHtml(unsafe) {
+        return String(unsafe == null ? '' : unsafe)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+    /* E-04：把新回复挂到父评论的 .comment-children 中，保持服务端树结构 */
+    function appendReplyNode(parentCid, replyHtml, replyName) {
+        const parent = document.querySelector(`#comments-list [data-cool="${CSS.escape(parentCid)}"]`);
+        if (!parent) { location.reload(); return; }
+        const depth = Math.min(5, (Number((parent.className.match(/comment-depth-(\d+)/) || [])[1]) || 0) + 1);
+        let children = parent.querySelector(':scope > .comment-children');
+        if (!children) {
+            children = document.createElement('div');
+            children.className = 'comment-children';
+            parent.appendChild(children);
+            if (!parent.querySelector(':scope > .comment-header > .comment-toggle')) {
+                const toggle = document.createElement('button');
+                toggle.type = 'button';
+                toggle.className = 'comment-toggle';
+                toggle.setAttribute('aria-expanded', 'true');
+                toggle.textContent = '−';
+                parent.querySelector(':scope > .comment-header').appendChild(toggle);
+            }
         }
-        let conment_text_cont = rowComment.comment.replace(/\n/g, '<br>');
-        let zy_text = escapeHtml(conment_text_cont);
-        let commentHTML = `
-            <div data-cool="${rowComment.cid}" data-son="true" id="${rowComment.user_id}" class="comment">
-                <div class="comment-header">
-                    <img src="${rowComment.tximg}" class="comment-avatar" alt="用户头像">
-                    <span class="comment-author">${(rowComment.uname)}</span>
-                    <span class="comment-author2">(回复->${whofor})</span>
-                </div>
-                <div class="comment-body">
-                    <div class="comment-text">${zy_text}</div>
-                    <div class="comment-date">${(rowComment.created_at)}</div>
-                    <div id="comment-btn-coms" class="comment-commentlikes"><i class="fas fa-comment fa-2x"></i></div>
-                    <div class="comment-likes"><i class="fas fa-thumbs-up fa-2x"></i> ${rowComment.likes}</div>
-                </div>
+        parent.classList.remove('is-collapsed');
+        const node = document.createElement('div');
+        node.className = 'comment comment-depth-' + depth;
+        node.setAttribute('data-cool', '');
+        node.setAttribute('data-parent-id', parentCid);
+        node.id = sessionStorage.getItem('user') || '';
+        node.innerHTML = `
+            <div class="comment-header">
+                <img src="${escapeHtml(sessionStorage.getItem('sspng') || '/ast/photo/logo.png')}" class="comment-avatar" alt="用户头像">
+                <span class="comment-author">${escapeHtml(sessionStorage.getItem('user_nm') || '')}</span>
+                <span class="comment-author2">(回复->${escapeHtml(replyName || '楼主')})</span>
             </div>
-        `;
-        whohasdiv.innerHTML += commentHTML;
+            <div class="comment-body">
+                <div class="comment-text">${escapeHtml(replyHtml)}</div>
+                <div class="comment-date">刚刚</div>
+                <div class="comment-actions">
+                    <div id="comment-btn-coms" class="comment-commentlikes">回复</div>
+                    <div class="comment-likes">0</div>
+                </div>
+            </div>`;
+        children.appendChild(node);
+        return node;
     }
     function checkallwords() {
         var all_words = document.querySelectorAll('.comment-text');
@@ -265,30 +286,56 @@ function __json_about__notshowcomments() {
             item.textContent = censoredText;
         });
     }
+    function bindToggles(root) {
+        root.querySelectorAll('.comment-toggle').forEach(function (toggle) {
+            if (toggle.dataset.dgBound) return;
+            toggle.dataset.dgBound = '1';
+            toggle.addEventListener('click', function (e) {
+                e.stopPropagation();
+                const host = toggle.closest('.comment');
+                if (!host) return;
+                const collapsed = host.classList.toggle('is-collapsed');
+                toggle.textContent = collapsed ? '+' : '−';
+                toggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+            });
+        });
+    }
     function loadok() {
-        function post_fetch(inputvalue, post_idd, frombyid, encared) {
+        function post_fetch(inputvalue, post_idd, frombyid, encared, replyName, plainText) {
             var usserr_id = sessionStorage.getItem("user");
             yh_fetchs_post('postcomment2.php', {
                 userid: usserr_id,
                 plnr: inputvalue,
                 postid: post_idd,
                 from: frombyid,
+                parent_id: frombyid,
                 token: encared[1],
                 afx: encared[0]
             }).then(result_t => {
-                if (result_t.type === 'success') {
+                if (result_t && result_t.type === 'success') {
                     Qmsg.success('回复成功!');
+                    const node = appendReplyNode(frombyid, plainText, replyName);
+                    if (node && result_t.cid) {
+                        node.setAttribute('data-cool', result_t.cid);
+                        node.setAttribute('data-parent-id', result_t.parent_id || frombyid);
+                        bindReplyButtons(node);
+                        bindToggles(node.parentElement || document);
+                        checkallwords();
+                    }
                 } else {
-                    Qmsg.error('回复失败!');
+                    Qmsg.error('回复失败! ' + ((result_t && result_t.message) ? result_t.message : ''));
                 }
             });
         }
-        var x_all_people = document.querySelectorAll('[id="comment-btn-coms"]');
-        x_all_people.forEach(function (item) {
-            item.addEventListener('click', function () {
-                const elsepare = item.parentElement.parentElement.parentElement;
-                console.log(elsepare);
+        function bindReplyButtons(scope) {
+            scope.querySelectorAll('[id="comment-btn-coms"]').forEach(function (item) {
+                if (item.dataset.dgBound) return;
+                item.dataset.dgBound = '1';
+                item.addEventListener('click', function () {
+                const elsepare = item.closest('.comment');
                 let frombyid = elsepare.getAttribute('data-cool');
+                const nameEl = elsepare.querySelector(':scope > .comment-header > .comment-author');
+                const replyName = nameEl ? nameEl.textContent : '楼主';
                 layer.open({
                     type: 1,
                     area: ['400px', '400px'],
@@ -341,48 +388,30 @@ function __json_about__notshowcomments() {
                                 return false;
                             }
                             layer.close(index);
+                            const tmp = document.createElement('div');
+                            tmp.innerHTML = replyContent;
+                            const plainText = (tmp.textContent || tmp.innerText || '').trim();
                             var encared = encrypt_ces();
                             if (Math.random() < 0.5) {
                                 auth_game.auth_new(1, 2)
                                     .then(result => {
                                         if (result) {
-                                            post_fetch(replyContent, post_idd, frombyid, encared);
+                                            post_fetch(replyContent, post_idd, frombyid, encared, replyName, plainText);
                                         } else {
                                             Qmsg.error('人机验证失败，请重试');
                                         }
                                     });
                             } else {
-                                post_fetch(replyContent, post_idd, frombyid, encared);
+                                post_fetch(replyContent, post_idd, frombyid, encared, replyName, plainText);
                             }
                         });
                     }
                 });
+                });
             });
-        });
-    }
-    function searchandput(justjson) {
-        var jsonjx = (justjson);
-        for (let keys in jsonjx) {
-            const key = jsonjx[keys];
-            const from_comment = key['from'];
-            const chos_first = document.querySelector(`[data-cool='${from_comment}']`);
-            if (chos_first) {
-                delete jsonjx[keys];
-                if (!chos_first.hasAttribute('data-son')) {
-                    newhtmlson(chos_first, 0, key, '楼主');
-                } else {
-                    const chos_sencond = chos_first.parentElement;
-                    const awe_1 = chos_first.querySelector('.comment-header');
-                    const awe_2 = awe_1.querySelector('.comment-author').textContent;
-                    newhtmlson(chos_sencond, 0, key, awe_2);
-                }
-            } else {
-                continue;
-            }
         }
-        if (Object.keys(jsonjx).length > 0) {
-            return searchandput(jsonjx);
-        }
+        bindReplyButtons(document);
+        bindToggles(document);
     }
     function allputin_threetool() {
         function fetch_newsss(item_f, cid) {
@@ -834,7 +863,6 @@ function __json_about__notshowcomments() {
         });
         songetbtn_delte();
     }
-    searchandput(__json_about__notshowcomment);
     loadok();
     checkallwords();
     allputin_threetool();

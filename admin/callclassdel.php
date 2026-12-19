@@ -16,8 +16,9 @@ if ($dellkey === "") {
 }
 
 $type = 'board';
+$oldClass = null;
 if (dg_post_class_supports_tree($conn)) {
-    $tstmt = $conn->prepare("SELECT type FROM post_class WHERE id = ? LIMIT 1");
+    $tstmt = $conn->prepare("SELECT * FROM post_class WHERE id = ? LIMIT 1");
     $tstmt->bind_param('s', $dellkey);
     $tstmt->execute();
     $trow = $tstmt->get_result()->fetch_assoc();
@@ -26,7 +27,16 @@ if (dg_post_class_supports_tree($conn)) {
         echo "<script>alert('没有找到！');location='classlist.php';</script>";
         exit;
     }
+    $oldClass = $trow;
     $type = (string)$trow['type'];
+} else {
+    $tstmt = $conn->prepare("SELECT * FROM post_class WHERE id = ? LIMIT 1");
+    if ($tstmt) {
+        $tstmt->bind_param('s', $dellkey);
+        $tstmt->execute();
+        $oldClass = $tstmt->get_result()->fetch_assoc();
+        $tstmt->close();
+    }
 }
 
 if ($type === 'category') {
@@ -51,6 +61,7 @@ if ($stmt->execute()) {
         $ow->close();
     }
     dg_log('admin', 'class_deleted', array('id' => $dellkey, 'type' => $type));
+    dg_audit('board.delete', 'board', $dellkey, $oldClass ?: array('id' => $dellkey, 'type' => $type), null);
     echo "<script>alert('删除成功');location='classlist.php';</script>";
 } else {
     echo "<script>alert('没有找到！');location='classlist.php';</script>";

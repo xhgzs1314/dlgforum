@@ -235,10 +235,19 @@ input[type="password"]::placeholder {
 				</ul>
               </li>
               <li class="nav-item nav-item-has-subnav">
+                <a href="javascript:void(0)"><i class="fas fa-shield-halved"></i>治理与安全</a>
+                <ul class="nav nav-subnav">
+                  <li> <a href="verify.php">验证等级</a> </li>
+                  <li> <a href="automod.php">自动审核</a> </li>
+                  <li> <a href="auditlog.php">审计日志</a> </li>
+				</ul>
+              </li>
+              <li class="nav-item nav-item-has-subnav">
                 <a href="javascript:void(0)"><i class="mdi mdi-account-settings-variant"></i>帖子管理</a>
                 <ul class="nav nav-subnav">
                   <li> <a href="keylist.php">帖子列表</a> </li>
                 <li> <a href="keyplus.php">帖子审核</a> </li>
+                <li> <a href="taglist.php">标签管理</a> </li>
 				</ul>
               </li>
               <li class="nav-item nav-item-has-subnav">

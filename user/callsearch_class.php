@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../cofd/bootstrap.php';
 require_once __DIR__ . '/../cofd/safetp.php';
 require_once __DIR__ . '/../cofd/common.php';
+require_once __DIR__ . '/../cofd/tags.php';
 $filepath = './fok/jo.js';
 $filecontent = file_get_contents($filepath);
 if (!isset($_SERVER['REQUEST_METHOD']) || strtoupper($_SERVER['REQUEST_METHOD']) !== 'POST') {
@@ -23,6 +24,12 @@ if ($page < 1) {
     $page = 1;
 }
 $offset = ($page - 1) * $pageSize;
+/* E-01：可选标签筛选（slug），非法 slug 视为无匹配 */
+$tagSlugRaw = isset($_POST['tag']) ? trim((string)$_POST['tag']) : '';
+$tagSlug = preg_match('/^[A-Za-z0-9_-]{1,64}$/', $tagSlugRaw) ? $tagSlugRaw : '';
+$tagRow = $tagSlug !== '' ? dg_tag_by_slug($conn, $tagSlug) : null;
+$tagId = $tagRow ? (int)$tagRow['id'] : 0;
+$tagActive = $tagSlug !== '';
 
 /* IA-01/G-01：解析板块键（slug 优先、id 兜底）并校验查看权限；须在帖子查询前归一为板块 id */
 $sessClass = dg_user_session();
@@ -63,12 +70,17 @@ if ($boardRow && !empty($boardRow['parent_id']) && dg_table_has_column($conn, 'p
     }
 }
 
+$tagWhere = $tagActive ? " AND EXISTS (SELECT 1 FROM post_tag pt WHERE pt.post_id = post.id AND pt.tag_id = ?)" : '';
 if ($search === 'all_post_toshow') {
-    $stmt = $conn->prepare("SELECT id,phead,pbody,zt,encourage,likes,poot FROM post ORDER BY timei DESC LIMIT ? OFFSET ?");
-    $stmt->bind_param('ii', $pageSize, $offset);
+    $sql = "SELECT id,phead,pbody,zt,encourage,likes,poot FROM post WHERE 1=1" . $tagWhere . " ORDER BY timei DESC LIMIT ? OFFSET ?";
+    $stmt = $conn->prepare($sql);
+    if ($tagActive) $stmt->bind_param('iii', $tagId, $pageSize, $offset);
+    else $stmt->bind_param('ii', $pageSize, $offset);
 } else {
-    $stmt = $conn->prepare("SELECT id,phead,pbody,zt,encourage,likes,poot FROM post WHERE class = ? ORDER BY timei DESC LIMIT ? OFFSET ?");
-    $stmt->bind_param('sii', $search, $pageSize, $offset);
+    $sql = "SELECT id,phead,pbody,zt,encourage,likes,poot FROM post WHERE class = ?" . $tagWhere . " ORDER BY timei DESC LIMIT ? OFFSET ?";
+    $stmt = $conn->prepare($sql);
+    if ($tagActive) $stmt->bind_param('siii', $search, $tagId, $pageSize, $offset);
+    else $stmt->bind_param('sii', $search, $pageSize, $offset);
 }
 $stmt->execute();
 $result = $stmt->get_result();
@@ -394,6 +406,17 @@ echo '<div class="notification-bar">
     
 echo '</div></div>';
 
+/* E-01：标签筛选条 */
+$tagBase = $search === 'all_post_toshow' ? 'all_post_toshow' : ((string)($boardRow['slug'] ?? '') !== '' ? (string)$boardRow['slug'] : (string)$search);
+echo '<div class="dg-list-tags" aria-label="标签筛选">';
+echo '<span class="dg-list-tags__label">标签</span>';
+echo '<a class="dg-tag dg-tag--post' . ($tagActive ? '' : ' is-active') . '" href="/user/c/' . rawurlencode($tagBase) . '">全部</a>';
+foreach (dg_tags_all($conn) as $t) {
+    $active = $tagActive && (int)$t['id'] === $tagId;
+    echo '<a class="dg-tag dg-tag--post' . ($active ? ' is-active' : '') . '" href="/user/c/' . rawurlencode($tagBase) . '?tag=' . rawurlencode((string)$t['slug']) . '">#' . dg_e((string)$t['name']) . '</a>';
+}
+echo '</div>';
+
 if ($result->num_rows > 0) {
     echo '<div class="post-list">';
     while ($row = $result->fetch_assoc()) {
@@ -410,11 +433,12 @@ if ($result->num_rows > 0) {
         $postTitle = $row['phead'];
         $previewContent = mb_substr(strip_tags($row['pbody']), 0, 60) . (mb_strlen(strip_tags($row['pbody'])) > 60 ? '......' : '');
         if($row['zt'] == '1'){
-            $onclickArgs = dg_e(json_encode((string)$postId)) . ', ' . dg_e(json_encode((string)$search));
+            $onclickArgs = dg_e(json_encode((string)$postId)) . ', ' . dg_e(json_encode((string)$search)) . ', ' . dg_e(json_encode($tagSlug));
             echo '<a onclick="man_givenew2(' . $onclickArgs . ');" class="post-container" style="text-decoration: none; display: block;">';
             echo '<div class="post-content">'; 
             echo '<h3 class="post-title">' . htmlspecialchars($postTitle) . '</h3>';
             echo '<p class="post-contentss">' . htmlspecialchars($previewContent) . '</p>';
+            echo dg_tags_label(dg_post_tags($conn, $postId));
             echo '</div>';
             echo '<div style="display: flex; align-items: center; gap: 4px; flex-wrap: wrap; margin-top: 8px;">';
             echo '<i id="likes_gives_gooder" class="fas fa-thumbs-up"></i><span id="postgiveencourage">'.$row['encourage'].'</span>';
@@ -428,12 +452,15 @@ if ($result->num_rows > 0) {
     echo '<div class="post-list"><div style="text-align:center; padding:2rem; color:#6c7a91; background:rgba(15,25,45,0.3); border-radius:1rem;"><i class="fas fa-inbox" style="font-size:2rem; margin-bottom:0.5rem; display:block;"></i>暂无帖子</div></div>';
 }
 
+$countWhere = $tagActive ? " AND EXISTS (SELECT 1 FROM post_tag pt WHERE pt.post_id = post.id AND pt.tag_id = ?)" : '';
 if ($search === 'all_post_toshow') {
-    $countStmt = $conn->prepare("SELECT COUNT(*) AS total FROM post");
+    $countStmt = $conn->prepare("SELECT COUNT(*) AS total FROM post WHERE 1=1" . $countWhere);
+    if ($tagActive) $countStmt->bind_param('i', $tagId);
     $countStmt->execute();
 } else {
-    $countStmt = $conn->prepare("SELECT COUNT(*) AS total FROM post WHERE class = ?");
-    $countStmt->bind_param('s', $search);
+    $countStmt = $conn->prepare("SELECT COUNT(*) AS total FROM post WHERE class = ?" . $countWhere);
+    if ($tagActive) $countStmt->bind_param('si', $search, $tagId);
+    else $countStmt->bind_param('s', $search);
     $countStmt->execute();
 }
 $totalRow = $countStmt->get_result()->fetch_assoc();
@@ -444,7 +471,7 @@ echo '<div class="pagination">';
 
 for ($i = 1; $i <= $totalPages; $i++) {
     $activeClass = $i == $page ? 'active' : '';
-    $onclickPage = dg_e(json_encode((string)$i)) . ', ' . dg_e(json_encode((string)$search));
+    $onclickPage = dg_e(json_encode((string)$i)) . ', ' . dg_e(json_encode((string)$search)) . ', ' . dg_e(json_encode($tagSlug));
     echo '<a onclick="man_givenew(' . $onclickPage . ');" class="' . $activeClass . '">' . $i . '</a>';
 }
 echo '</div>';

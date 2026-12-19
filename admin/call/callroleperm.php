@@ -33,6 +33,15 @@ foreach ($perms as $key) {
     }
 }
 
+$oldPerms = array();
+$oldStmt = $conn->prepare("SELECT perm_key FROM permission WHERE role_id = ? AND allowed = 1");
+$oldStmt->bind_param('i', $rid);
+$oldStmt->execute();
+$oldRes = $oldStmt->get_result();
+while ($pr = $oldRes->fetch_assoc()) {
+    $oldPerms[] = (string)$pr['perm_key'];
+}
+$oldStmt->close();
 $del = $conn->prepare("DELETE FROM permission WHERE role_id = ?");
 $del->bind_param('i', $rid);
 $del->execute();
@@ -45,5 +54,6 @@ foreach ($valid as $key) {
 $ins->close();
 
 dg_log('admin', 'roleperm_saved', array('role_id' => $rid, 'perms' => $valid));
+dg_audit('role.permissions', 'role', (string)$rid, array('role' => $role['name'], 'perms' => $oldPerms), array('role' => $role['name'], 'perms' => $valid));
 echo "<script>alert('OK：已保存 " . count($valid) . " 项授权');location='../roleperm.php?skey={$rid}';</script>";
 $conn->close();

@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 require_once dirname(__DIR__, 3) . '/cofd/admin_guard.php';
 
 require('../../../cofd/common.php');

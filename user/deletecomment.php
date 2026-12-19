@@ -43,7 +43,7 @@ $cid = isset($data['cid']) ? (string)$data['cid'] : '';
 if ($cid === '') {
     dg_json_response(array('type' => 'error', 'message' => '参数错误'), 400);
 }
-$stmt = $conn->prepare("SELECT c.user_id, p.fromer FROM comments c LEFT JOIN post p ON p.id = c.post_id WHERE c.cid = ? LIMIT 1");
+$stmt = $conn->prepare("SELECT c.cid, c.comment, c.post_id, c.user_id, p.fromer FROM comments c LEFT JOIN post p ON p.id = c.post_id WHERE c.cid = ? LIMIT 1");
 $stmt->bind_param('s', $cid);
 $stmt->execute();
 $row = $stmt->get_result()->fetch_assoc();
@@ -60,6 +60,7 @@ try {
     delete_comment_tree($cid, $conn);
     $conn->commit();
     dg_log('content', 'comment_deleted', array('cid' => $cid, 'uid' => $uid));
+    dg_audit('comment.delete', 'comment', $cid, $row, array('deleted' => true, 'uid' => $uid), $uid);
     $conn->close();
     echo json_encode(array('type' => 'success', 'message' => '删除成功'), JSON_UNESCAPED_UNICODE);
 } catch (Throwable $e) {

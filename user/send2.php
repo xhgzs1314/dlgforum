@@ -1,6 +1,6 @@
-﻿<?php
+<?php
 /**
- * 私信发送消息（N-01/N-07）
+ * 私信发送消息（N-01/N-07/G-02/G-03）
  * 不再信任 Cookie 中的任意文件路径；经白名单 + 会话归属校验。
  */
 require_once __DIR__ . '/../cofd/bootstrap.php';
@@ -16,10 +16,32 @@ $uid = (string)$sess['uid'];
 $message = isset($_POST['message']) ? trim((string)$_POST['message']) : '';
 if ($message === '') {
     $conn->close();
-    exit;
+    dg_json_response(array('type' => 'error', 'message' => '消息不能为空'), 400);
 }
 if (mb_strlen($message) > 500) {
     $message = mb_substr($message, 0, 500);
+}
+$mute = dg_mute_gate($conn, $uid);
+if ($mute) {
+    $conn->close();
+    dg_json_response($mute, 403);
+}
+$verify = dg_verify_gate($conn, $uid);
+if ($verify) {
+    $conn->close();
+    dg_json_response($verify, 403);
+}
+$automod = dg_automod_evaluate($conn, $uid, array(
+    'message' => array('text' => $message, 'html' => false),
+), 'dm', 'dm:send');
+if ($automod['blocked']) {
+    $conn->close();
+    dg_json_response(array('type' => 'error', 'code' => 'automod_blocked', 'message' => $automod['message']), 403);
+}
+$message = (string)$automod['fields']['message'];
+if ($message === '') {
+    $conn->close();
+    dg_json_response(array('type' => 'error', 'message' => '消息内容为空'), 400);
 }
 $cookieAddress = isset($_COOKIE['address']) ? $_COOKIE['address'] : '';
 $chat_file = dg_private_chat_file($conn, $uid, $cookieAddress);
@@ -33,10 +55,9 @@ $stmt->bind_param('s', $uid);
 $stmt->execute();
 $row = $stmt->get_result()->fetch_assoc();
 $stmt->close();
-$conn->close();
 if (!$row) {
-    http_response_code(403);
-    exit;
+    $conn->close();
+    dg_json_response(array('type' => 'error', 'message' => '用户不存在'), 403);
 }
 $ary_msg = array(
     'name' => (string)$row['uname'],
@@ -46,3 +67,5 @@ $ary_msg = array(
     'time' => date('Y-m-d H:i:s'),
 );
 file_put_contents($chat_file, json_encode($ary_msg, JSON_UNESCAPED_UNICODE) . PHP_EOL, FILE_APPEND | LOCK_EX);
+$conn->close();
+dg_json_response(array('type' => 'success', 'message' => '发送成功'));

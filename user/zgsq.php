@@ -1,6 +1,7 @@
 <?php
 require('../cofd/safetp.php');
 require('../cofd/common.php');
+require_once __DIR__ . '/../cofd/tags.php';
 /* IA-01/G-01：发布板块下拉 = 分类分组 + 权限/等级过滤 */
 $uidZ = (string)$currentUser[0];
 $userLevelZ = dg_user_cultivation_level($conn, $uidZ);
@@ -51,6 +52,7 @@ foreach ($rowsZ as $r) {
     }
 }
 $groupZ = array_values($catsZ);
+$tagsZ = dg_tags_all($conn);
 $conn->close();
 function zq_option($item) {
     $disabled = (!$item['can_post'] || !$item['level_ok']) ? ' disabled' : '';
@@ -228,6 +230,23 @@ function zq_option($item) {
           <option value="" disabled>暂无可发帖的板块</option>
         <?php endif; ?>
       </select>
+    </div>
+
+    <div class="composer__row composer__row--tags">
+      <label id="post-tags-label"><i class="fas fa-tags" aria-hidden="true"></i> 帖子标签 <span class="composer__tags-hint">（最多 5 个）</span></label>
+      <div class="composer__tags" id="post-tags" role="group" aria-labelledby="post-tags-label">
+        <?php if (count($tagsZ)): ?>
+          <?php foreach ($tagsZ as $t): ?>
+            <?php $color = trim((string)$t['color']); $style = preg_match('/^#[0-9A-Fa-f]{3}([0-9A-Fa-f]{3})?$/', $color) ? ' style="--tag-color:' . htmlspecialchars($color, ENT_QUOTES, 'UTF-8') . '"' : ''; ?>
+            <label class="composer__tag"<?php echo $style; ?>>
+              <input type="checkbox" name="tag_ids[]" value="<?php echo (int)$t['id']; ?>">
+              <span>#<?php echo htmlspecialchars((string)$t['name'], ENT_QUOTES, 'UTF-8'); ?></span>
+            </label>
+          <?php endforeach; ?>
+        <?php else: ?>
+          <span class="composer__tags-empty">暂无可选标签，可在后台「内容管理 → 标签管理」创建。</span>
+        <?php endif; ?>
+      </div>
     </div>
 
     <div class="divider"></div>

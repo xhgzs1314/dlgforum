@@ -25,10 +25,12 @@ CREATE TABLE `comments` (
   `likes` varchar(255) DEFAULT NULL,
   `from` varchar(255) DEFAULT NULL,
   `cid` varchar(255) DEFAULT NULL,
+  `parent_id` varchar(255) DEFAULT NULL,
   KEY `idx_comments_post` (`post_id`),
   KEY `idx_comments_user` (`user_id`),
   KEY `idx_comments_cid` (`cid`),
-  KEY `idx_comments_from` (`from`)
+  KEY `idx_comments_from` (`from`),
+  KEY `idx_comments_parent` (`post_id`, `parent_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- 卡密
@@ -191,6 +193,7 @@ CREATE TABLE `user` (
   `bdmail` varchar(255) DEFAULT NULL,
   `bars` text,
   `signature` varchar(255) DEFAULT NULL,
+  `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   KEY `idx_user_username` (`username`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

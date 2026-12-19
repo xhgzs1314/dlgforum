@@ -7,6 +7,10 @@ require_once __DIR__ . '/secrets.php';
 require_once __DIR__ . '/logger.php';
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/perm.php';
+require_once __DIR__ . '/settings.php';
+require_once __DIR__ . '/audit.php';
+require_once __DIR__ . '/verify.php';
+require_once __DIR__ . '/automod.php';
 
 if (!defined('DG_BOOTSTRAPPED')) {
     define('DG_BOOTSTRAPPED', true);

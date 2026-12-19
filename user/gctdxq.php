@@ -4,6 +4,7 @@ require_once __DIR__ . '/../cofd/safetp.php';
 require_once __DIR__ . '/../cofd/common.php';
 require_once __DIR__ . '/../cofd/unread.php';
 require_once __DIR__ . '/../cofd/mention.php';
+require_once __DIR__ . '/../cofd/tags.php';
 if (!isset($_SERVER['REQUEST_METHOD']) || strtoupper($_SERVER['REQUEST_METHOD']) !== 'POST') {
     http_response_code(405);
     exit;
@@ -84,6 +85,12 @@ $safeAuthor = dg_e($row2['uname']);
 $safeAvatar = dg_e($row2['tximg']);
 $safePoster = dg_e($poster);
 $safeContent = dg_sanitize_html($content);
+$tagSlugDetail = isset($_POST['tag']) ? trim((string)$_POST['tag']) : '';
+$postTags = dg_post_tags($conn, $mn);
+$backBoard = $mg_neuo;
+if ($tagSlugDetail !== '' && preg_match('/^[A-Za-z0-9_-]{1,64}$/', $tagSlugDetail)) {
+    $backBoard .= '?tag=' . rawurlencode($tagSlugDetail);
+}
 // 详情页内联 SVG 图标（替代 FontAwesome，避免字体图标违和）
 $dg_icons = array(
     'back' => '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>',
@@ -102,6 +109,43 @@ $dg_icons = array(
 function dg_icon($name) {
     global $dg_icons;
     return isset($dg_icons[$name]) ? $dg_icons[$name] : '';
+}
+/** E-04：递归渲染一条评论及其子树 */
+function dg_render_comment_branch($cid, $tree, $depth = 0)
+{
+    $node = $tree['nodes'][$cid];
+    $parentKey = isset($node['parent_key']) ? (string)$node['parent_key'] : '';
+    $replyName = '';
+    if ($parentKey !== '' && isset($tree['nodes'][$parentKey])) {
+        $replyName = (string)$tree['nodes'][$parentKey]['uname'];
+    }
+    echo '<div class="comment comment-depth-' . (int)$depth . '" data-cool="' . dg_e((string)$node['cid']) . '"'
+        . ' data-parent-id="' . dg_e($parentKey) . '" id="' . dg_e((string)$node['user_id']) . '">';
+    echo '<div class="comment-header">';
+    echo '<img src="' . htmlspecialchars((string)$node['tximg']) . '" class="comment-avatar" alt="用户头像">';
+    echo '<span class="comment-author">' . htmlspecialchars((string)$node['uname']) . '</span>';
+    if ($replyName !== '') {
+        echo '<span class="comment-author2">(回复->' . htmlspecialchars($replyName) . ')</span>';
+    }
+    if (count($node['children'])) {
+        echo '<button type="button" class="comment-toggle" aria-expanded="true" title="折叠/展开回复">−</button>';
+    }
+    echo '</div>';
+    echo '<div class="comment-body">';
+    echo '<div class="comment-text">' . htmlentities((string)$node['comment']) . '</div>';
+    echo '<div class="comment-date">' . htmlspecialchars((string)$node['created_at']) . '</div>';
+    echo '<div class="comment-actions">';
+    echo '<div id="comment-btn-coms" class="comment-commentlikes">' . dg_icon('comment') . ' 回复</div>';
+    echo '<div class="comment-likes">' . dg_icon('like') . ' <span id="span_giveposterlikes">' . dg_e((string)$node['likes']) . '</span></div>';
+    echo '</div></div>';
+    if (count($node['children'])) {
+        echo '<div class="comment-children">';
+        foreach ($node['children'] as $childCid) {
+            dg_render_comment_branch($childCid, $tree, $depth + 1);
+        }
+        echo '</div>';
+    }
+    echo '</div>';
 }
 ?>
 <!DOCTYPE html>
@@ -638,7 +682,7 @@ function dg_icon($name) {
     <div class="gradient-bg"></div>
     
     <div class="top-bar">
-        <div style="color:#333" id="left-beback" data-dg-back="/user/c/<?php echo dg_e($mg_neuo); ?>" role="button" tabindex="0" aria-label="返回上一页"><?php echo dg_icon('back'); ?></div>
+        <div style="color:#333" id="left-beback" data-dg-back="/user/c/<?php echo dg_e($backBoard); ?>" role="button" tabindex="0" aria-label="返回上一页"><?php echo dg_icon('back'); ?></div>
         <span style="color:#333" class="page-title-bar"><?php echo $safeClass;?>/<?php echo $safeTitle;?></span>
         <div style="color: #333;" class="menu-button" aria-label="菜单"><?php echo dg_icon('bars'); ?></div>
     </div>
@@ -655,6 +699,9 @@ function dg_icon($name) {
         </div>
         
         <div class="post-title"><?php echo $safeTitle;?></div>
+        <?php if (count($postTags)): ?>
+        <div class="post-tags" aria-label="帖子标签"><?php echo dg_tags_label($postTags, true); ?></div>
+        <?php endif; ?>
         
         <div class="post-content">
             <?php echo $safeContent; ?>
@@ -667,26 +714,18 @@ function dg_icon($name) {
         <div id="comments-list">
             <?php
             $result_comments = getComments($mn, $conn);
-            if ($result_comments->num_rows > 0) {
-                while($row_comment = $result_comments->fetch_assoc()) {
-                    $i_num_comment+=1;
-                    if($row_comment['from'] == 'null'){
-                        echo '<div data-cool="' . dg_e($row_comment['cid']) . '" id="' . dg_e($row_comment['user_id']) . '" class="comment">';            
-                        echo '<div class="comment-header">';
-                        echo '<img src="' . htmlspecialchars($row_comment['tximg']) . '" class="comment-avatar" alt="用户头像">';
-                        echo '<span class="comment-author">' . htmlspecialchars($row_comment['uname']) . '</span>';
-                        echo '</div>';
-                        echo '<div class="comment-body">';
-                        echo '<div class="comment-text">' . htmlentities($row_comment['comment']) . '</div>';
-                        echo '<div class="comment-date">' . htmlspecialchars($row_comment['created_at']) . '</div>';
-                        echo '<div class="comment-actions">';
-                        echo '<div id="comment-btn-coms" class="comment-commentlikes">' . dg_icon('comment') . ' 回复</div>';
-                        echo '<div class="comment-likes">' . dg_icon('like') . ' <span id="span_giveposterlikes">'.$row_comment['likes'].'</span></div>';
-                        echo '</div></div></div>';
-                    }else{
-                        $list_op_waiting[] = $row_comment;
-                    }
+            $commentRows = array();
+            while ($row_comment = $result_comments->fetch_assoc()) {
+                $commentRows[] = $row_comment;
+            }
+            $i_num_comment = count($commentRows);
+            if (count($commentRows)) {
+                $commentTree = dg_comment_tree($commentRows, 6);
+                foreach ($commentTree['roots'] as $rootCid) {
+                    dg_render_comment_branch($rootCid, $commentTree, 0);
                 }
+                // 兼容旧脚本变量：树形评论已在服务端落位，无需客户端二次拼接
+                $list_op_waiting = array();
             } else {
                 echo '<div class="no-comments">';
                 echo dg_icon('comment_slash');

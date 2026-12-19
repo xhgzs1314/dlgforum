@@ -78,11 +78,37 @@ if ($postBoard !== '' && $postBoard !== 'noclass') {
     dg_log('perm', 'comment_denied_global', array('uid' => $userid, 'post_id' => $postid));
     dg_json_response(array('type' => 'error', 'message' => '没有发表评论的权限'), 403);
 }
+/* G-02/G-03：禁言 → 验证等级 → AutoMod → 慢模式 */
+$mute = dg_mute_gate($conn, $userid);
+if ($mute) {
+    dg_json_response($mute, 403);
+}
+$verify = dg_verify_gate($conn, $userid);
+if ($verify) {
+    dg_json_response($verify, 403);
+}
+$automod = dg_automod_evaluate($conn, $userid, array(
+    'comment' => array('text' => $plnr, 'html' => false),
+), 'comment', 'comment:create');
+if ($automod['blocked']) {
+    dg_json_response(array('type' => 'error', 'code' => 'automod_blocked', 'message' => $automod['message']), 403);
+}
+$plnr = (string)$automod['fields']['comment'];
+$slow = dg_slowmode_check($conn, 'comment', $userid);
+if (!$slow['allowed']) {
+    dg_json_response(array(
+        'type' => 'error',
+        'code' => 'slow_mode',
+        'message' => $slow['message'],
+        'retry_after' => $slow['retry_after'],
+        'seconds' => $slow['seconds'],
+    ), 429);
+}
 $timenow = date('Y-m-d H:i:s');
 $ttt = '0';
 $befrom = 'null';
 $cid_fr = comment_unique_id($conn);
-$stmt = $conn->prepare("INSERT INTO `comments` (`comment`, `created_at`, `post_id`, `user_id`, `likes`, `from`, `cid`) VALUES (?,?,?,?,?,?,?)");
+$stmt = $conn->prepare("INSERT INTO `comments` (`comment`, `created_at`, `post_id`, `user_id`, `likes`, `from`, `cid`, `parent_id`) VALUES (?,?,?,?,?,?,?,NULL)");
 $stmt->bind_param('sssssss', $plnr, $timenow, $postid, $userid, $ttt, $befrom, $cid_fr);
 if ($stmt->execute()) {
     $stmt->close();
@@ -119,7 +145,8 @@ if ($stmt->execute()) {
         dg_log('unread', 'comment_unread_failed', array('error' => $e->getMessage()));
     }
     dg_log('content', 'comment_created', array('post_id' => $postid, 'uid' => $userid));
-    $response = array('type' => 'success', 'message' => '评论成功');
+    dg_audit('comment.create', 'comment', $cid_fr, null, array('post_id' => $postid, 'uid' => $userid, 'parent_id' => null, 'excerpt' => mb_substr($plnr, 0, 120)));
+    $response = array('type' => 'success', 'message' => '评论成功', 'cid' => $cid_fr, 'parent_id' => null);
 } else {
     $response = array('type' => 'error', 'message' => '评论失败');
 }

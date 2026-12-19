@@ -42,7 +42,7 @@ $cid = isset($data['cid']) ? (string)$data['cid'] : '';
 if ($cid === '') {
     dg_json_response(array('type' => 'error', 'message' => '参数错误'), 400);
 }
-$owner = $conn->prepare("SELECT fromer FROM post WHERE id = ? LIMIT 1");
+$owner = $conn->prepare("SELECT id, phead, class, fromer, timei FROM post WHERE id = ? LIMIT 1");
 $owner->bind_param('s', $cid);
 $owner->execute();
 $row = $owner->get_result()->fetch_assoc();
@@ -67,6 +67,7 @@ try {
     $stmt->close();
     $conn->commit();
     dg_log('content', 'post_deleted', array('post_id' => $cid, 'uid' => $uid));
+    dg_audit('post.delete', 'post', $cid, $row, array('deleted' => true, 'by_owner' => true, 'uid' => $uid), $uid);
     $conn->close();
     echo json_encode(array('type' => 'success', 'message' => '删除成功'), JSON_UNESCAPED_UNICODE);
 } catch (Throwable $e) {

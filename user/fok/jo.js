@@ -22,18 +22,22 @@ document.addEventListener('contextmenu', function (event) {
         document.body.appendChild(form);
         form.submit();
     }
-    window.man_givenew = function (pages, search_type) {
-        submitForm(window.DG_SEARCH_ACTION || 'callsearch.php', {
+    window.man_givenew = function (pages, search_type, tag) {
+        var data = {
             token: dgToken(),
             search_p: search_type,
             page: pages
-        });
+        };
+        if (tag) data.tag = tag;
+        submitForm(window.DG_SEARCH_ACTION || 'callsearch.php', data);
     };
-    window.man_givenew2 = function (search_type, search_content) {
-        submitForm('gctdxq.php', {
+    window.man_givenew2 = function (search_type, search_content, tag) {
+        var data = {
             token: dgToken(),
             id: search_type,
             search_content: search_content
-        });
+        };
+        if (tag) data.tag = tag;
+        submitForm('gctdxq.php', data);
     };
 })();

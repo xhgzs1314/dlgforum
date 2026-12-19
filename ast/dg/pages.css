@@ -569,6 +569,41 @@
   color: var(--dg-text-3);
   letter-spacing: .04em;
 }
+.composer__row--tags { align-items: flex-start; }
+.composer__tags-hint { color: var(--dg-text-3); font-size: 11px; }
+.composer__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex: 1;
+  min-width: 200px;
+}
+.composer__tag {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: var(--dg-r-pill);
+  border: 1px solid var(--dg-border-strong);
+  background: var(--dg-surface-2);
+  color: var(--dg-text-2) !important;
+  font-size: 12px !important;
+  cursor: pointer;
+  transition: border-color var(--dg-dur-1) var(--dg-ease), background var(--dg-dur-1) var(--dg-ease), color var(--dg-dur-1) var(--dg-ease);
+}
+.composer__tag input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.composer__tag:has(input:checked) {
+  border-color: var(--tag-color, var(--dg-accent));
+  background: color-mix(in srgb, var(--tag-color, var(--dg-accent)) 16%, transparent);
+  color: var(--tag-color, var(--dg-accent)) !important;
+}
+.composer__tag:has(input:focus-visible) { outline: 2px solid var(--dg-accent); outline-offset: 2px; }
+.composer__tags-empty { color: var(--dg-text-3); font-size: 12px; padding: 5px 0; }
 .composer select#post-class {
   height: 38px;
   padding: 0 34px 0 12px;

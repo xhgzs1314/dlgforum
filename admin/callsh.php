@@ -17,6 +17,7 @@ $wbbi = "364" . $dellkey;
 $sqm = "帖子($title)审核进度通知";
 if ($result->num_rows > 0) {
     $row = $result->fetch_assoc();
+    $oldSnapshot = array('phead' => $row['phead'] ?? '', 'fromer' => $row['fromer'] ?? '', 'class' => $row['class'] ?? '', 'zt' => $row['zt'] ?? '');
     if ($chose == '1') {
         $stmt = $conn->prepare("UPDATE post SET zt = '1' WHERE id = ?");
         $stmt->bind_param('s', $dellkey);
@@ -34,7 +35,8 @@ if ($result->num_rows > 0) {
     $stmt->bind_param("ssss", $wbbi, $sqm, $bdwz, $zt);
     $stmt->execute();
     $stmt->close();
-    dg_log('audit', 'admin_post_review', array('post_id' => $dellkey, 'choice' => $chose, 'admin' => $session['u']));
+    dg_log('audit', 'admin_post_review', array('post_id' => $dellkey, 'choice' => $chose));
+    dg_audit('post.review', 'post', $dellkey, $oldSnapshot, array('choice' => (string)$chose, 'zt' => ($chose == '1' ? '1' : 'deleted'), 'notify_user' => (string)$zt));
     echo "<script>alert('OK');location='keyplus.php';</script>";
 } else {
     echo "<script>alert('ERROR');location='keyplus.php';</script>";

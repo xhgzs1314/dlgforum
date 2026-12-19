@@ -325,10 +325,12 @@
     } else if (route.name === 'class') {
       params.push(['search_p', decodeSeg(parsed.match[1])]);
       params.push(['page', u.searchParams.get('page') || '1']);
+      if (u.searchParams.get('tag')) params.push(['tag', u.searchParams.get('tag')]);
     } else if (route.name === 'post') {
       var title = u.searchParams.get('title') || '';
       params.push(['id', decodeSeg(parsed.match[1])]);
       params.push(['search_content', title || ' ']);
+      if (u.searchParams.get('tag')) params.push(['tag', u.searchParams.get('tag')]);
     } else if (route.name === 'me') {
       params.push(['userid', currentUid()]);
     }

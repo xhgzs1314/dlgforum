@@ -1,4 +1,4 @@
-﻿ function subimt_request(url, data) {
+ function subimt_request(url, data) {
     const form = document.createElement('form');
     form.setAttribute('method', 'POST');
     form.setAttribute('action', url);

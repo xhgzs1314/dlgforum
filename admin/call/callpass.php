@@ -21,6 +21,7 @@ $newpass = isset($_POST['newpass']) ? (string)$_POST['newpass'] : '';
 $policy = dg_password_policy_error($newpass);
 if ($policy !== '') {
     dg_log('audit', 'admin_password_change_rejected', array('username' => $session['u'], 'reason' => $policy));
+    dg_audit('admin.password_change_rejected', 'admin', (string)$session['u'], null, array('reason' => $policy), 'admin:' . $session['u']);
     http_response_code(400);
     echo $policy;
     exit;
@@ -32,11 +33,13 @@ $stmt->bind_param('ss', $hash, $username);
 if ($stmt->execute()) {
     $stmt->close();
     dg_log('audit', 'admin_password_changed', array('username' => $username));
+    dg_audit('admin.password_changed', 'admin', $username, array('must_change_pw' => 1), array('must_change_pw' => 0), 'admin:' . $username);
     dg_admin_logout();
     echo 'succs';
 } else {
     $stmt->close();
     dg_log('audit', 'admin_password_change_failed', array('username' => $username));
+    dg_audit('admin.password_change_failed', 'admin', $username, null, array('error' => $conn->error), 'admin:' . $username);
     http_response_code(500);
     echo '修改失败，请稍后重试';
 }

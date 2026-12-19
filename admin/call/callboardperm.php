@@ -48,6 +48,15 @@ foreach ($raw as $roleId => $keys) {
     }
 }
 
+$oldRows = array();
+$oldStmt = $conn->prepare("SELECT role_id, perm_key, mode FROM board_overwrite WHERE board_id = ? ORDER BY role_id ASC, perm_key ASC");
+$oldStmt->bind_param('s', $boardId);
+$oldStmt->execute();
+$oldRes = $oldStmt->get_result();
+while ($or = $oldRes->fetch_assoc()) {
+    $oldRows[] = array('role_id' => (int)$or['role_id'], 'perm_key' => (string)$or['perm_key'], 'mode' => (int)$or['mode']);
+}
+$oldStmt->close();
 $del = $conn->prepare("DELETE FROM board_overwrite WHERE board_id = ?");
 $del->bind_param('s', $boardId);
 $del->execute();
@@ -62,5 +71,6 @@ if (count($rows)) {
 }
 
 dg_log('admin', 'boardperm_saved', array('board_id' => $boardId, 'rows' => count($rows)));
+dg_audit('board.permissions', 'board', $boardId, array('board' => $board['names'], 'overwrites' => $oldRows), array('board' => $board['names'], 'overwrites' => $rows));
 echo "<script>alert('OK：已保存 " . count($rows) . " 条覆盖');location='../classperm.php?skey=" . rawurlencode($boardId) . "';</script>";
 $conn->close();

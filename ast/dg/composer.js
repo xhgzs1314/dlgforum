@@ -23,6 +23,16 @@
   var publishBtn = document.getElementById('publish-btn');
   var titleInput = document.getElementById('post-title');
   var classSelect = document.getElementById('post-class');
+  var tagBox = document.getElementById('post-tags');
+  if (tagBox) {
+    tagBox.addEventListener('change', function () {
+      var checked = tagBox.querySelectorAll('input[type="checkbox"]:checked');
+      var full = checked.length >= 5;
+      Array.prototype.forEach.call(tagBox.querySelectorAll('input[type="checkbox"]'), function (input) {
+        if (!input.checked) input.disabled = full;
+      });
+    });
+  }
 
   var PLACEHOLDER = '在这里写下详细内容…';
   var mode = 'rtf'; // rtf | md
@@ -357,6 +367,13 @@
         body.append('title', titles);
         body.append('content', contents);
         body.append('fromclass', classSelect ? classSelect.value : '');
+        var tagInputs = tagBox ? tagBox.querySelectorAll('input[type="checkbox"]:checked') : [];
+        if (tagInputs.length > 5) {
+          if (window.Qmsg) Qmsg.error('最多选择 5 个标签');
+          publishBtn.disabled = false;
+          return false;
+        }
+        Array.prototype.forEach.call(tagInputs, function (input) { body.append('tag_ids[]', input.value); });
         body.append('token', window.DG_TOKEN || '');
         fetch('/user/callplus.php', {
           method: 'POST',

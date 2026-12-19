@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 require('../cofd/safetp.php');
 ?>
 <!DOCTYPE html>

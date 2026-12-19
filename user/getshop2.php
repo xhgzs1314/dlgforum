@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 require_once __DIR__ . '/../cofd/bootstrap.php';
 require_once __DIR__ . '/../cofd/common.php';
 dg_require_user_api();

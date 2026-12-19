@@ -3,10 +3,15 @@ require_once dirname(__DIR__, 1) . '/cofd/admin_guard.php';
 
 include("./set.php");
 include("../cofd/locokie.php");
+require_once __DIR__ . '/../cofd/common.php';
+require_once __DIR__ . '/../cofd/tags.php';
 $delkey = $_GET['delkey'];
 $bt = $_GET['bt'];
 $nr = $_GET['nr'];
 $fsdx = $_GET['dx'];
+$allTags = dg_tags_all($conn);
+$currentTagIds = array();
+foreach (dg_post_tags($conn, $delkey) as $pt) $currentTagIds[] = (int)$pt['id'];
 ?>
 <style>
 	.custom-form-group {
@@ -38,10 +43,6 @@ $fsdx = $_GET['dx'];
   color: #7df;
 }
 </style>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css" rel="stylesheet" />
-<script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js"></script>
-   
     <main class="lyear-layout-content">
     <div class="container-fluid">
         
@@ -64,6 +65,19 @@ $fsdx = $_GET['dx'];
                    <textarea class="form-control" type="text" id="web_site_description" rows="2"   name="jl" placeholder="请输入公告内容"><?php echo dg_e($nr); ?></textarea>
                     </div>
                     <div class="form-group">
+                    <label>帖子标签（最多 5 个）</label>
+                    <div style="display:flex;flex-wrap:wrap;gap:12px">
+                      <?php if (count($allTags)): foreach ($allTags as $t): ?>
+                        <label style="display:inline-flex;align-items:center;gap:4px;color:#555">
+                          <input type="checkbox" name="tag_ids[]" value="<?php echo (int)$t['id']; ?>"<?php echo in_array((int)$t['id'], $currentTagIds, true) ? ' checked' : ''; ?>>
+                          #<?php echo dg_e((string)$t['name']); ?>
+                        </label>
+                      <?php endforeach; else: ?>
+                        <span style="color:#888">暂无标签</span>
+                      <?php endif; ?>
+                    </div>
+                    </div>
+                    <div class="form-group">
                     <button type="submit" class="btn btn-primary m-r-5">确 定</button>
                     <button type="button" class="btn btn-default" onclick="javascript:history.back(-1);return false;">返 回</button>
                     </div>
@@ -82,50 +96,6 @@ $fsdx = $_GET['dx'];
 
 
 </body>
-<script>
-  $(document).ready(function() {
-    $("#web_site_dx").append('<option value="0">全体用户</option>');
-    $('#web_site_dx').select2({
-        placeholder: "选择用户",
-        allowClear: true,
-        multiple: true, 
-        ajax: {
-            url: 'ssearch.php',
-            dataType: 'json',
-            delay: 250,
-            data: function (params) {
-                return {
-                    search: params.term
-                };
-            },
-            processResults: function (data) {
-                var results = [{
-                    id: '0',
-                    text: '全体用户'
-                }];
-                results = results.concat($.map(data.results, function (item) {
-                    return {
-                        id: item.id, 
-                        text: item.username 
-                    };
-                }));
-                return {
-                    results: results
-                };
-            },
-            cache: true
-        },
-        templateResult: function (data) {
-            return data.text || '全体用户';
-        },
-        templateSelection: function (data) {
-            return data.text || '全体用户';
-        }
-    });
-
-
-});
-    </script>
 </html>
    
 

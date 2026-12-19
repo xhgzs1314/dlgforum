@@ -63,7 +63,7 @@ if ($slugIn !== '' && !dg_slug_valid($slugIn)) {
     echo "<script>alert('slug 只能使用小写字母、数字和连字符，且以字母开头');location='classlist.php';</script>";
     exit;
 }
-$stmt = $conn->prepare("SELECT slug, names FROM post_class WHERE id = ? LIMIT 1");
+$stmt = $conn->prepare("SELECT * FROM post_class WHERE id = ? LIMIT 1");
 $stmt->bind_param('s', $id);
 $stmt->execute();
 $cur = $stmt->get_result()->fetch_assoc();
@@ -101,6 +101,7 @@ if ($supportsTree) {
 
 if ($stmt->execute()) {
     dg_log('admin', 'class_updated', array('id' => $id, 'name' => $name, 'slug' => $slugFinal, 'parent' => $parentId, 'position' => $position));
+    dg_audit('board.update', 'board', $id, $cur, array('names' => $name, 'describeion' => $jl, 'levels' => $jld, 'parent_id' => $parentId, 'slug' => $slugFinal, 'position' => $position));
     echo "<script>alert('OK');location='classlist.php';</script>";
 } else {
     dg_log('admin', 'class_update_failed', array('id' => $id, 'error' => $stmt->error));

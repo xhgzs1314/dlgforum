@@ -150,6 +150,47 @@ CREATE TABLE IF NOT EXISTS `board_overwrite` (
   KEY `idx_board_overwrite_board` (`board_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- G-02/G-03/G-05：治理设置、自动审核规则、禁言与慢模式限流
+CREATE TABLE IF NOT EXISTS `site_setting` (
+  `skey` varchar(64) NOT NULL,
+  `svalue` text,
+  `updated_at` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`skey`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS `automod_rule` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `name` varchar(100) NOT NULL,
+  `type` varchar(16) NOT NULL DEFAULT 'keyword',
+  `pattern` text NOT NULL,
+  `scope` varchar(16) NOT NULL DEFAULT 'all',
+  `action` varchar(16) NOT NULL DEFAULT 'block',
+  `replacement` varchar(255) DEFAULT '***',
+  `duration_minutes` int(11) NOT NULL DEFAULT 60,
+  `enabled` tinyint(1) NOT NULL DEFAULT 1,
+  `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` datetime DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  KEY `idx_automod_enabled` (`enabled`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS `user_mute` (
+  `user_id` varchar(255) NOT NULL,
+  `muted_until` datetime NOT NULL,
+  `reason` varchar(255) DEFAULT NULL,
+  `created_by` varchar(255) DEFAULT NULL,
+  `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`user_id`),
+  KEY `idx_user_mute_until` (`muted_until`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS `rate_limit` (
+  `scope` varchar(64) NOT NULL,
+  `user_id` varchar(255) NOT NULL,
+  `last_at` datetime NOT NULL,
+  PRIMARY KEY (`scope`, `user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- 默认角色种子
 INSERT IGNORE INTO `role` (`name`, `slug`, `color`, `position`, `is_default`) VALUES
   ('成员', 'member', NULL, 0, 1),
@@ -170,6 +211,7 @@ JOIN (
   UNION SELECT 'admin.posts'
   UNION SELECT 'admin.roles'
   UNION SELECT 'admin.members'
+  UNION SELECT 'admin.tags'
 ) k ON 1=1
 WHERE r.slug = 'admin';
 
