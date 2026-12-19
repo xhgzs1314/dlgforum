@@ -31,7 +31,8 @@ include("../cofd/locokie.php");
                 </thead>
                 <tbody>
                 <?php
-$sql = "SELECT id,phead,pbody,fromer,timei,zt,class FROM post";
+// L-02：旧审核页只保留待审帖子，驳回/删除由审核工作台处理
+$sql = "SELECT id,phead,pbody,fromer,timei,zt,class FROM post" . (dg_table_has_column($conn, 'post', 'status') ? " WHERE status = 'pending'" : "");
 $result = $conn->query($sql);
 if ($result->num_rows > 0) {
     echo '<tbody>';
@@ -86,7 +87,6 @@ if ($result->num_rows > 0) {
   
 </main>
 <link href="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/css/select2.min.css" rel="stylesheet" />
-<script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/select2/4.0.13/js/select2.min.js"></script>
 <script>
 var modal = document.getElementById("myModal");

@@ -6,9 +6,17 @@ $user_iftzcg = 0;
  * E-04：按帖子取评论（含 parent_id），按时间升序便于构树
  */
 function getComments($mn, $conn) {
+    // L-02：待审/已驳回/已软删评论不进入前台评论树（旧库无列时保持原行为）
+    $visible = '';
+    if (dg_table_has_column($conn, 'comments', 'status')) {
+        $visible .= " AND (c.status = 'approved' OR c.status IS NULL OR c.status = '')";
+    }
+    if (dg_table_has_column($conn, 'comments', 'deleted_at')) {
+        $visible .= " AND c.deleted_at IS NULL";
+    }
     $sql = "SELECT c.comment,c.user_id,c.cid,c.likes,c.from,c.parent_id,c.created_at, u.tximg, u.uname
             FROM comments c JOIN user u ON c.user_id = u.id
-            WHERE c.post_id = ?
+            WHERE c.post_id = ? $visible
             ORDER BY c.created_at ASC, c.cid ASC";
     $stmt = $conn->prepare($sql);
     $stmt->bind_param("s", $mn);

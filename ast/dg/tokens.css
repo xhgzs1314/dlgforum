@@ -134,6 +134,19 @@ html[data-theme="light"] {
   --dg-card-highlight: rgba(255, 255, 255, .7);
 }
 
+/* ---------------- B-02a：角色身份色 ---------------- */
+.dg-role-color {
+  color: var(--dg-role-color, inherit);
+}
+/* 聊天/详情等模块有更强的字色规则，显式提升优先级 */
+.user-name.dg-role-color,
+.contact-item .info.dg-role-color,
+.inbox-row__line strong.dg-role-color,
+.profile-info h1.dg-role-color,
+.thread__author .dg-role-color {
+  color: var(--dg-role-color, inherit) !important;
+}
+
 /* ---------------- Base ---------------- */
 .dg-page,
 .dg-page *,

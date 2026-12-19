@@ -43,6 +43,7 @@ if ($bars_json != null) {
     }
 }
 $stmt->close();
+$profileColor = dg_role_color_for($conn, $userid);
 $conn->close();
 ?>
 <!DOCTYPE html>
@@ -360,7 +361,7 @@ $conn->close();
                 <img id="personnal_img" src='<?php echo htmlspecialchars($result_personal['tximg']); ?>' alt="Profile Picture" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3135/3135715.png'">
             </div>
             <div class="profile-info">
-                <h1><?php echo htmlspecialchars($result_personal['uname']); ?></h1>
+                <h1 class="dg-role-color"<?php if ($profileColor !== ''): ?> style="--dg-role-color:<?php echo dg_e($profileColor); ?>"<?php endif; ?>><?php echo htmlspecialchars($result_personal['uname']); ?></h1>
                 <div class="stats-badge">
                     <span class="stat-chip"><i class="fas fa-id-card"></i> ID: <?php echo htmlspecialchars($userid); ?></span>
                     <span class="stat-chip"><i class="fas fa-calendar-alt"></i> 散修·正式</span>

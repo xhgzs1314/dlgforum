@@ -10,9 +10,11 @@ if ($sess) {
     $row_u = $stmt_u->get_result()->fetch_assoc();
     $stmt_u->close();
     if ($row_u) {
+        $myColor = dg_role_color_for($conn, $sess['uid']);
         echo "<script>sessionStorage.setItem('user', " . dg_js((string)$row_u['id']) . ");";
         echo "sessionStorage.setItem('user_nm', " . dg_js((string)$row_u['uname']) . ");";
-        echo "sessionStorage.setItem('sspng', " . dg_js((string)$row_u['tximg']) . ");</script>";
+        echo "sessionStorage.setItem('sspng', " . dg_js((string)$row_u['tximg']) . ");";
+        echo "sessionStorage.setItem('user_color', " . dg_js($myColor) . ");</script>";
     }
 }
 require($_SERVER['DOCUMENT_ROOT'] . '/admin/xuplwzxy/ccywm.php');
@@ -177,7 +179,7 @@ $sideVisible = $sideUid !== '' ? dg_perm_visible_board_ids($conn, $sideUid, fals
 			<div class="user-card">
 				<span class="avatar" id="userAvatar" aria-hidden="true"><span class="avatar__status"></span></span>
 				<div class="user-card__meta">
-					<strong id="userName">散修</strong>
+					<strong id="userName" class="dg-role-color">散修</strong>
 					<span>在线 · 修行中</span>
 				</div>
 				<button class="user-card__logout" id="logoutBtn" type="button" title="退出登录" aria-label="退出登录">

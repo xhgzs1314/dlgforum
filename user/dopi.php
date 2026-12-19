@@ -53,5 +53,9 @@ foreach ($rows as $row) {
         $users[] = $uRow;
     }
 }
+$contactColors = dg_role_color_map($conn, array_column($users, 'tszid'));
+foreach ($users as $k => $u) {
+    $users[$k]['color'] = isset($contactColors[$u['tszid']]) ? $contactColors[$u['tszid']] : '';
+}
 $conn->close();
 echo json_encode($users, JSON_UNESCAPED_UNICODE);

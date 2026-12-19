@@ -122,6 +122,14 @@ if (!function_exists('dg_b64url_enc')) {
         if (isset($_COOKIE['dg_user'])) {
             $p = dg_verify_payload($_COOKIE['dg_user']);
             if ($p && isset($p['t'], $p['uid']) && $p['t'] === 'user') {
+                // L-03：封禁/踢出后已签发的 Cookie 立即失效（不等待 7 天过期）
+                $ban = function_exists('dg_user_ban_status') ? dg_user_ban_status(dg_perm_conn(), (string)$p['uid']) : null;
+                if ($ban) {
+                    $GLOBALS['dg_ban_info'] = $ban;
+                    dg_log('auth', 'user_session_banned', array('uid' => (string)$p['uid'], 'kind' => $ban['kind']));
+                    dg_logout_user();
+                    return $cached;
+                }
                 $cached = $p;
             }
         }
@@ -172,6 +180,20 @@ if (!function_exists('dg_b64url_enc')) {
     {
         $s = dg_user_session();
         if (!$s) {
+            if (isset($GLOBALS['dg_ban_info'])) {
+                if (dg_wants_json()) {
+                    if (!headers_sent()) {
+                        header('Content-Type: application/json; charset=utf-8');
+                        http_response_code(403);
+                    }
+                    echo json_encode(array('type' => 'error', 'code' => 'user_banned', 'message' => '账号已被封禁或踢出'), JSON_UNESCAPED_UNICODE);
+                    exit;
+                }
+                if (!headers_sent()) {
+                    header('Location: /ban.php', true, 302);
+                }
+                exit;
+            }
             dg_log('auth', 'user_session_missing', array('uri' => isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : ''));
             if (dg_wants_json()) {
                 if (!headers_sent()) {
@@ -194,6 +216,14 @@ if (!function_exists('dg_b64url_enc')) {
     {
         $s = dg_user_session();
         if (!$s) {
+            if (isset($GLOBALS['dg_ban_info'])) {
+                if (!headers_sent()) {
+                    header('Content-Type: application/json; charset=utf-8');
+                    http_response_code(403);
+                }
+                echo json_encode(array('type' => 'error', 'code' => 'user_banned', 'message' => '账号已被封禁或踢出'), JSON_UNESCAPED_UNICODE);
+                exit;
+            }
             dg_log('auth', 'api_user_unauthorized', array('uri' => isset($_SERVER['REQUEST_URI']) ? $_SERVER['REQUEST_URI'] : ''));
             if (!headers_sent()) {
                 header('Content-Type: application/json; charset=utf-8');

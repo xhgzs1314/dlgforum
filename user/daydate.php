@@ -40,53 +40,91 @@ require('../cofd/safetp.php');
   <script src="/ast/layui/lunar.min.js"></script>
   <script src="/ast/layui/layui.js"></script>
   <script>
-    const constellations = [
-      "aries",
-      "taurus",
-      "gemini",
-      "cancer",
-      "leo",
-      "virgo",
-      "libra",
-      "scorpio",
-      "sagittarius",
-      "capricorn",
-      "aquarius",
-      "pisces"
-    ];
-    const randomIndex = Math.floor(Math.random() * constellations.length);
-    const randomConstellation = constellations[randomIndex];
     layui.use(['layer'], function() {
       var layer = layui.layer;
       layer.load(2);
     });
     var luckfx = document.getElementById('luckfx');
     var lucktitle = document.getElementById('lucktitle');
-    const url = 'https://api.suxun.site/api/constellation?type=' + randomConstellation + '&time=today';
-    const fortuneController = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-    const fortuneTimer = setTimeout(function () {
+    var fortuneInfo = document.getElementById('fortune-info');
+    var fortuneController = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var fortuneTimer = setTimeout(function () {
       if (fortuneController) fortuneController.abort();
-    }, 1200);
-    fetch(url, fortuneController ? { signal: fortuneController.signal } : {})
-      .then(response => {
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
-        }
+    }, 5000);
+
+    function fortuneEl(tag, cls, text) {
+      var node = document.createElement(tag);
+      if (cls) node.className = cls;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+    function fortuneRow(label, value, cls) {
+      var row = fortuneEl('div', 'fortune-row' + (cls ? ' ' + cls : ''));
+      row.appendChild(fortuneEl('span', 'fortune-k', label));
+      row.appendChild(fortuneEl('span', 'fortune-v', value));
+      return row;
+    }
+    function fortuneTags(label, items, type) {
+      var row = fortuneEl('div', 'fortune-row');
+      row.appendChild(fortuneEl('span', 'fortune-k', label));
+      var box = fortuneEl('div', 'fortune-tags ' + type);
+      (items || []).forEach(function (item) {
+        box.appendChild(fortuneEl('span', 'fortune-tag', item));
+      });
+      row.appendChild(box);
+      return row;
+    }
+    function renderFortune(data) {
+      lucktitle.textContent = '今日运势 · ' + data.lucky_star;
+      luckfx.textContent = data.ganzhi.text + ' · 日主' + data.element + ' · ' + data.zodiac + '年';
+      fortuneInfo.textContent = '';
+      fortuneInfo.appendChild(fortuneRow('综合', data.overall, 'fortune-overall'));
+      fortuneInfo.appendChild(fortuneTags('宜', data.yi, 'yi'));
+      fortuneInfo.appendChild(fortuneTags('忌', data.ji, 'ji'));
+      var grid = fortuneEl('div', 'fortune-grid');
+      var color = data.lucky_color || {};
+      var colorCell = fortuneEl('div', 'fortune-cell');
+      colorCell.appendChild(fortuneEl('span', 'fortune-k', '幸运色'));
+      var colorVal = fortuneEl('span', 'fortune-v fortune-color');
+      var dot = fortuneEl('i', 'fortune-color-dot');
+      if (/^#[0-9a-fA-F]{6}$/.test(color.hex || '')) dot.style.background = color.hex;
+      colorVal.appendChild(dot);
+      colorVal.appendChild(document.createTextNode(color.name || '—'));
+      colorCell.appendChild(colorVal);
+      grid.appendChild(colorCell);
+      var numberCell = fortuneEl('div', 'fortune-cell');
+      numberCell.appendChild(fortuneEl('span', 'fortune-k', '幸运数'));
+      numberCell.appendChild(fortuneEl('span', 'fortune-v', String(data.lucky_number)));
+      grid.appendChild(numberCell);
+      var directionCell = fortuneEl('div', 'fortune-cell');
+      directionCell.appendChild(fortuneEl('span', 'fortune-k', '喜用方位'));
+      directionCell.appendChild(fortuneEl('span', 'fortune-v', data.lucky_direction));
+      grid.appendChild(directionCell);
+      fortuneInfo.appendChild(grid);
+      var advice = fortuneEl('div', 'fortune-advice');
+      advice.appendChild(fortuneRow('感情', data.love));
+      advice.appendChild(fortuneRow('事业', data.work));
+      advice.appendChild(fortuneRow('财运', data.money));
+      fortuneInfo.appendChild(advice);
+    }
+
+    fetch('api_fortune.php', fortuneController ? { credentials: 'same-origin', signal: fortuneController.signal } : { credentials: 'same-origin' })
+      .then(function (response) {
+        if (!response.ok) throw new Error('HTTP ' + response.status);
         return response.json();
       })
-      .then(data => {
+      .then(function (result) {
         clearTimeout(fortuneTimer);
-        var day = data && data.data && data.data.day;
-        if (!day) throw new Error('Invalid fortune payload');
-        var ztmaek = day.all_text + '</br></br>感情上:' + day.love_text + '</br></br>工作上:' + day.work_text + '</br></br>物质上:' + day.money_text + '</br></br>我的幸运色:' + day.lucky_color + '</br>祝您生活快乐！每天幸福！';
-        luckfx.innerHTML = ztmaek;
-        lucktitle.textContent = '今日运势-' + day.lucky_star;
+        if (!result || result.type !== 'success' || !result.data || !result.data.ganzhi) {
+          throw new Error('Invalid fortune payload');
+        }
+        renderFortune(result.data);
         if (window.layui && layui.layer) layui.layer.closeAll('loading');
       })
-      .catch(error => {
+      .catch(function (error) {
         clearTimeout(fortuneTimer);
-        console.error('There has been a problem with your fetch operation:', error);
-        luckfx.textContent = '天机暂未传讯：今日宜静心修行，诸事顺遂，量力而行。';
+        console.error('本地运势接口暂不可用：', error);
+        luckfx.textContent = '今日宜静心修行，诸事顺遂，量力而行。';
         lucktitle.textContent = '今日运势';
         if (window.layui && layui.layer) layui.layer.closeAll('loading');
       });

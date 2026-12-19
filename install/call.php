@@ -74,7 +74,7 @@ function install_parse_sql_file($path)
     return array(true, $statements);
 }
 
-$sqlFiles = array(__DIR__ . '/inl.sql', __DIR__ . '/tables_ext.sql');
+$sqlFiles = array(__DIR__ . '/inl.sql', __DIR__ . '/tables_ext.sql', __DIR__ . '/tables_upload.sql');
 $statements = array();
 foreach ($sqlFiles as $sqlFile) {
     if (!is_file($sqlFile)) {

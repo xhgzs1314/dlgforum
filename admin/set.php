@@ -208,6 +208,7 @@ input[type="password"]::placeholder {
           <nav class="sidebar-main">
             <ul class="nav nav-drawer">
               <li class="nav-item"> <a href="index.php"><i class="mdi mdi-home"></i> 后台首页</a> </li>
+              <li class="nav-item"> <a href="stats.php"><i class="mdi mdi-chart-line"></i> 站点分析</a> </li>
               <li class="nav-item nav-item-has-subnav">
 			     <a href="javascript:void(0)"><i class="mdi mdi-palette"></i>数据管理</a>
 			   <ul class="nav nav-subnav">
@@ -232,11 +233,13 @@ input[type="password"]::placeholder {
                 <ul class="nav nav-subnav">
                   <li> <a href="rolelist.php">角色列表</a> </li>
                   <li> <a href="userrole.php">成员角色</a> </li>
+                  <li> <a href="members.php">成员管理</a> </li>
 				</ul>
               </li>
               <li class="nav-item nav-item-has-subnav">
                 <a href="javascript:void(0)"><i class="fas fa-shield-halved"></i>治理与安全</a>
                 <ul class="nav nav-subnav">
+                  <li> <a href="moderation.php">内容审核工作台</a> </li>
                   <li> <a href="verify.php">验证等级</a> </li>
                   <li> <a href="automod.php">自动审核</a> </li>
                   <li> <a href="auditlog.php">审计日志</a> </li>

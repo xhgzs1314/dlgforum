@@ -1,4 +1,3 @@
-# D-06 上传目录：禁止执行任何脚本，只允许静态资源
 Options -Indexes -ExecCGI
 SetHandler none
 php_flag engine off

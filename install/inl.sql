@@ -26,11 +26,17 @@ CREATE TABLE `comments` (
   `from` varchar(255) DEFAULT NULL,
   `cid` varchar(255) DEFAULT NULL,
   `parent_id` varchar(255) DEFAULT NULL,
+  `status` varchar(16) NOT NULL DEFAULT 'approved',
+  `deleted_at` datetime DEFAULT NULL,
+  `reviewed_at` datetime DEFAULT NULL,
+  `reviewed_by` varchar(255) DEFAULT NULL,
   KEY `idx_comments_post` (`post_id`),
   KEY `idx_comments_user` (`user_id`),
   KEY `idx_comments_cid` (`cid`),
   KEY `idx_comments_from` (`from`),
-  KEY `idx_comments_parent` (`post_id`, `parent_id`)
+  KEY `idx_comments_parent` (`post_id`, `parent_id`),
+  KEY `idx_comments_status` (`status`, `created_at`),
+  KEY `idx_comments_deleted` (`deleted_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- 卡密
@@ -89,11 +95,15 @@ CREATE TABLE `post` (
   `poot` int(11) DEFAULT '0',
   `timei` datetime DEFAULT NULL,
   `class` varchar(255) DEFAULT NULL,
+  `status` varchar(16) NOT NULL DEFAULT 'pending',
+  `reviewed_at` datetime DEFAULT NULL,
+  `reviewed_by` varchar(255) DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `idx_post_class_timei` (`class`, `timei`),
   KEY `idx_post_timei` (`timei`),
   KEY `idx_post_fromer` (`fromer`),
-  KEY `idx_post_zt` (`zt`)
+  KEY `idx_post_zt` (`zt`),
+  KEY `idx_post_status` (`status`, `timei`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- 板块（IA-01：type/parent_id/slug/position 支撑 分类→板块→帖子 三级容器）

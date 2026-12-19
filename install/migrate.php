@@ -61,11 +61,25 @@ if (migrate_column_exists($conn, 'post', 'timei')) {
     migrate_query($conn, "ALTER TABLE `post` MODIFY `timei` datetime NULL DEFAULT NULL");
     echo "post.timei -> datetime\n";
 }
+// L-02：审核状态字段（旧库幂等补齐；已通过的帖子回填 approved，待审保持 pending）
+$postReviewCols = array(
+    'status' => "ADD COLUMN `status` varchar(16) NOT NULL DEFAULT 'pending'",
+    'reviewed_at' => "ADD COLUMN `reviewed_at` datetime DEFAULT NULL",
+    'reviewed_by' => "ADD COLUMN `reviewed_by` varchar(255) DEFAULT NULL",
+);
+foreach ($postReviewCols as $col => $ddl) {
+    if (!migrate_column_exists($conn, 'post', $col)) {
+        migrate_query($conn, "ALTER TABLE `post` " . $ddl, false);
+        echo "added post.$col\n";
+    }
+}
+migrate_query($conn, "UPDATE `post` SET `status` = 'approved' WHERE `zt` = '1' AND (`status` IS NULL OR `status` = '' OR `status` = 'pending')", false);
 $postIndexes = array(
     'idx_post_class_timei' => "(`class`, `timei`)",
     'idx_post_timei' => "(`timei`)",
     'idx_post_fromer' => "(`fromer`)",
     'idx_post_zt' => "(`zt`)",
+    'idx_post_status' => "(`status`, `timei`)",
 );
 foreach ($postIndexes as $name => $cols) {
     if (!migrate_index_exists($conn, 'post', $name)) {
@@ -89,11 +103,26 @@ if (!migrate_column_exists($conn, 'user', 'created_at')) {
     migrate_query($conn, "ALTER TABLE `user` MODIFY `created_at` datetime DEFAULT CURRENT_TIMESTAMP");
     echo "added user.created_at\n";
 }
+// L-02：评论审核状态与软删字段（旧库存量评论默认已通过）
+$commentReviewCols = array(
+    'status' => "ADD COLUMN `status` varchar(16) NOT NULL DEFAULT 'approved'",
+    'deleted_at' => "ADD COLUMN `deleted_at` datetime DEFAULT NULL",
+    'reviewed_at' => "ADD COLUMN `reviewed_at` datetime DEFAULT NULL",
+    'reviewed_by' => "ADD COLUMN `reviewed_by` varchar(255) DEFAULT NULL",
+);
+foreach ($commentReviewCols as $col => $ddl) {
+    if (!migrate_column_exists($conn, 'comments', $col)) {
+        migrate_query($conn, "ALTER TABLE `comments` " . $ddl, false);
+        echo "added comments.$col\n";
+    }
+}
 $commentIndexes = array(
     'idx_comments_post' => "(`post_id`)",
     'idx_comments_user' => "(`user_id`)",
     'idx_comments_cid' => "(`cid`)",
     'idx_comments_from' => "(`from`)",
+    'idx_comments_status' => "(`status`, `created_at`)",
+    'idx_comments_deleted' => "(`deleted_at`)",
 );
 foreach ($commentIndexes as $name => $cols) {
     if (!migrate_index_exists($conn, 'comments', $name)) {
@@ -129,9 +158,12 @@ migrate_query($conn, "CREATE TABLE IF NOT EXISTS `dlgglist` (`id` int(11) NOT NU
 migrate_query($conn, "CREATE TABLE IF NOT EXISTS `hit` (`id` int(11) NOT NULL AUTO_INCREMENT, PRIMARY KEY (`id`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 migrate_query($conn, "CREATE TABLE IF NOT EXISTS `keybn` (`keyz` varchar(255) DEFAULT NULL, KEY `idx_keybn_keyz` (`keyz`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 
-// 阶段1 领域模型扩展表（role/permission/message/tag/reaction/mention/relationship/audit_log/unread）
-$extFile = __DIR__ . '/tables_ext.sql';
-if (is_file($extFile)) {
+// 阶段1 领域模型扩展表 + 阶段4 附件表（role/permission/…/report/user_ban/attachment）
+$ddlCount = 0;
+foreach (array(__DIR__ . '/tables_ext.sql', __DIR__ . '/tables_upload.sql') as $extFile) {
+    if (!is_file($extFile)) {
+        continue;
+    }
     $extRaw = file_get_contents($extFile);
     $stmts = array();
     $cur = '';
@@ -152,8 +184,9 @@ if (is_file($extFile)) {
     foreach ($stmts as $stmt) {
         migrate_query($conn, $stmt, false);
     }
-    echo "domain tables ensured (" . count($stmts) . " DDL)\n";
+    $ddlCount += count($stmts);
 }
+echo "domain tables ensured (" . $ddlCount . " DDL)\n";
 
 // 默认角色种子（如不存在）
 migrate_query($conn, "INSERT IGNORE INTO role (name, slug, color, position, is_default) VALUES ('成员', 'member', NULL, 0, 1), ('管理员', 'admin', '#5865F2', 100, 0)", false);

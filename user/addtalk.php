@@ -8,6 +8,13 @@ require_once __DIR__ . '/../cofd/common.php';
 
 $sess = dg_user_session();
 $me = (string)$sess['uid'];
+// G-03：禁言期间不允许新建私信会话（与 send2.php 文案一致）
+$muteErr = dg_mute_gate($conn, $me);
+if ($muteErr) {
+    http_response_code(403);
+    echo json_encode($muteErr, JSON_UNESCAPED_UNICODE);
+    exit;
+}
 $qqzid = isset($_GET['qqqzid']) ? trim((string)$_GET['qqqzid']) : '';
 $sqzid = isset($_GET['sqzid']) ? trim((string)$_GET['sqzid']) : '';
 if (!preg_match('/^[0-9A-Za-z_]{1,32}$/', $qqzid) || !preg_match('/^[0-9A-Za-z_]{1,32}$/', $sqzid)) {

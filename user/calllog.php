@@ -40,10 +40,20 @@ if ($row && dg_verify_password($pass, $row['password'])) {
         $up->close();
     }
 }
+// L-03：封禁/踢出账号拒绝登录（保留内容，不物理删除用户）
+if ($ok) {
+    $ban = dg_user_ban_status($conn, (string)$row['id']);
+    if ($ban) {
+        dg_log('auth', 'user_login_banned', array('uid' => (string)$row['id'], 'kind' => $ban['kind']));
+        echo "<script>alert('账号已被" . ($ban['kind'] === 'kick' ? '踢出' : '封禁') . "，请联系管理员');location='./lgreg.php';</script>";
+        $ok = false;
+    }
+}
 if ($ok) {
     $userId = (string)$row['id'];
     $userName = (string)$row['uname'];
     $tximg = (string)$row['tximg'];
+    $userColor = dg_role_color_for($conn, $userId);
     dg_login_user($userId);
     dg_log('auth', 'user_login_success', array('uid' => $userId));
     if (!headers_sent()) {
@@ -53,6 +63,7 @@ if ($ok) {
     echo "sessionStorage.setItem('user', " . dg_js($userId) . ");";
     echo "sessionStorage.setItem('user_nm', " . dg_js($userName) . ");";
     echo "sessionStorage.setItem('sspng', " . dg_js($tximg) . ");";
+    echo "sessionStorage.setItem('user_color', " . dg_js($userColor) . ");";
     echo "location='./index.php';";
     echo "</script>";
 } else {

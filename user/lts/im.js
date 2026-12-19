@@ -16,9 +16,10 @@ layui.use(['layer'], function(){
         data.forEach(item => {
             const contactItem = document.createElement('div');
             contactItem.classList.add('contact-item');
+            const roleColor = /^#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/.test(item.color || '') ? item.color : '';
             contactItem.innerHTML = `
                 <div class="avatar" style="background-image: url('${item.tximg}');"></div>
-                <div class="info">${item.uname}</div>
+                <div class="info dg-role-color"${roleColor ? ` style="--dg-role-color:${roleColor}"` : ''}>${item.uname}</div>
             `;
             contactItem.addEventListener('click', function() {
                 document.getElementById('chat-frame').src = 'message.php?lts_id=' + encodeURIComponent(item.home) + '&tszid=' + encodeURIComponent(item.tszid);

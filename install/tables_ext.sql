@@ -191,6 +191,34 @@ CREATE TABLE IF NOT EXISTS `rate_limit` (
   PRIMARY KEY (`scope`, `user_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- L-02：内容举报（target_type = post / comment / attachment）
+CREATE TABLE IF NOT EXISTS `report` (
+  `id` bigint(20) NOT NULL AUTO_INCREMENT,
+  `target_type` varchar(32) NOT NULL,
+  `target_id` varchar(255) NOT NULL,
+  `reporter_id` varchar(255) DEFAULT NULL,
+  `reason` varchar(500) NOT NULL DEFAULT '',
+  `status` varchar(16) NOT NULL DEFAULT 'pending',
+  `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
+  `handled_at` datetime DEFAULT NULL,
+  `handled_by` varchar(255) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_report_status_created` (`status`, `created_at`),
+  KEY `idx_report_target` (`target_type`, `target_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- L-03：用户封禁/踢出（until 为空表示永久；保留内容，仅阻断登录与发言）
+CREATE TABLE IF NOT EXISTS `user_ban` (
+  `user_id` varchar(255) NOT NULL,
+  `kind` varchar(16) NOT NULL DEFAULT 'ban',
+  `reason` varchar(255) DEFAULT NULL,
+  `until` datetime DEFAULT NULL,
+  `created_by` varchar(255) DEFAULT NULL,
+  `created_at` datetime DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`user_id`),
+  KEY `idx_user_ban_until` (`until`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- 默认角色种子
 INSERT IGNORE INTO `role` (`name`, `slug`, `color`, `position`, `is_default`) VALUES
   ('成员', 'member', NULL, 0, 1),

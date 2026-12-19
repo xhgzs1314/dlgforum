@@ -84,6 +84,10 @@ body.shell.dg-profile { padding: 0 !important; }
   margin: 0 0 10px !important;
   text-shadow: none !important;
 }
+/* B-02a：角色色优先于资料页默认字色 */
+.dg-profile .profile-info h1.dg-role-color {
+  color: var(--dg-role-color, var(--dg-text)) !important;
+}
 .dg-profile .stats-badge {
   display: flex;
   flex-wrap: wrap;

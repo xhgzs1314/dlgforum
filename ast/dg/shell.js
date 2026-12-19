@@ -868,7 +868,7 @@
   window.logout = function () {
     var run = function () {
       try { sessionStorage.removeItem('user'); } catch (e) {}
-      window.location.href = 'lgreg.php';
+      window.location.href = 'logout.php';
     };
     if (window.DG && DG.confirm) {
       DG.confirm({
@@ -888,14 +888,22 @@
   var nmEl = document.getElementById('userName');
   var avEl = document.getElementById('userAvatar');
   var avRail = document.getElementById('railAvatar');
-  var uid = '', nm = '', png = '';
+  var uid = '', nm = '', png = '', roleColor = '';
   try {
     uid = sessionStorage.getItem('user') || '';
     nm = sessionStorage.getItem('user_nm') || '';
     png = sessionStorage.getItem('sspng') || '';
+    roleColor = sessionStorage.getItem('user_color') || '';
   } catch (e) {}
+  if (!/^#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/.test(roleColor)) {
+    roleColor = typeof window.DG_ROLE_COLOR === 'string' ? window.DG_ROLE_COLOR : '';
+  }
+  if (!/^#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/.test(roleColor)) roleColor = '';
   var displayName = nm || '散修';
-  if (nmEl) nmEl.textContent = displayName;
+  if (nmEl) {
+    nmEl.textContent = displayName;
+    if (roleColor) nmEl.style.setProperty('--dg-role-color', roleColor);
+  }
   function looksLikeImage(s) {
     return /^(https?:\/\/|\/|\.\.?\/|data:image\/)/i.test(s) || /\.(png|jpe?g|webp|gif|svg)(\?.*)?$/i.test(s);
   }

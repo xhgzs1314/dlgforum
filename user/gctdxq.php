@@ -48,6 +48,7 @@ $stmt2->execute();
 $row2 = $stmt2->get_result()->fetch_assoc();
 $stmt2->close();
 $row2 = $row2 ?: array('tximg' => '', 'uname' => '未知用户', 'spkcin' => 0);
+$posterColor = dg_role_color_for($conn, $poster);
 $i_num_comment = 0;
 $list_op_waiting = [];
 if($row['encourage'] == null || $row['encourage'] == ''){
@@ -123,9 +124,16 @@ function dg_render_comment_branch($cid, $tree, $depth = 0)
         . ' data-parent-id="' . dg_e($parentKey) . '" id="' . dg_e((string)$node['user_id']) . '">';
     echo '<div class="comment-header">';
     echo '<img src="' . htmlspecialchars((string)$node['tximg']) . '" class="comment-avatar" alt="用户头像">';
-    echo '<span class="comment-author">' . htmlspecialchars((string)$node['uname']) . '</span>';
+    $colors = isset($GLOBALS['dg_comment_colors']) ? $GLOBALS['dg_comment_colors'] : array();
+    $uid = (string)$node['user_id'];
+    $authorColor = isset($colors[$uid]) ? $colors[$uid] : '';
+    $authorStyle = $authorColor !== '' ? ' style="--dg-role-color:' . dg_e($authorColor) . '"' : '';
+    echo '<span class="comment-author dg-role-color"' . $authorStyle . '>' . htmlspecialchars((string)$node['uname']) . '</span>';
     if ($replyName !== '') {
-        echo '<span class="comment-author2">(回复->' . htmlspecialchars($replyName) . ')</span>';
+        $parentUid = isset($tree['nodes'][$parentKey]) ? (string)$tree['nodes'][$parentKey]['user_id'] : '';
+        $replyColor = isset($colors[$parentUid]) ? $colors[$parentUid] : '';
+        $replyStyle = $replyColor !== '' ? ' style="--dg-role-color:' . dg_e($replyColor) . '"' : '';
+        echo '<span class="comment-author2 dg-role-color"' . $replyStyle . '>(回复->' . htmlspecialchars($replyName) . ')</span>';
     }
     if (count($node['children'])) {
         echo '<button type="button" class="comment-toggle" aria-expanded="true" title="折叠/展开回复">−</button>';
@@ -137,6 +145,7 @@ function dg_render_comment_branch($cid, $tree, $depth = 0)
     echo '<div class="comment-actions">';
     echo '<div id="comment-btn-coms" class="comment-commentlikes">' . dg_icon('comment') . ' 回复</div>';
     echo '<div class="comment-likes">' . dg_icon('like') . ' <span id="span_giveposterlikes">' . dg_e((string)$node['likes']) . '</span></div>';
+    echo '<button type="button" class="dg-report-btn" data-target-type="comment" data-target-id="' . dg_e((string)$node['cid']) . '">举报</button>';
     echo '</div></div>';
     if (count($node['children'])) {
         echo '<div class="comment-children">';
@@ -290,6 +299,12 @@ function dg_render_comment_branch($cid, $tree, $depth = 0)
             font-size: 1.1rem;
             margin-bottom: 4px;
             color: #2d3748;
+        }
+        /* B-02a：角色色优先于详情页默认字色 */
+        .dg-detail .author-name.dg-role-color,
+        .dg-detail .comment-author.dg-role-color,
+        .dg-detail .comment-author2.dg-role-color {
+            color: var(--dg-role-color, #2d3748) !important;
         }
 
         .author-id {
@@ -693,10 +708,11 @@ function dg_render_comment_branch($cid, $tree, $depth = 0)
                 <img onerror="this.src='https://cdn-icons-png.flaticon.com/512/3135/3135715.png'" src="<?php echo $safeAvatar; ?>" id="avatar-img-clickme" class="avatar">  
             </a>
             <div class="author-details">
-                <div class="author-name"><?php echo $safeAuthor; ?></div>
+                <div class="author-name dg-role-color"<?php if ($posterColor !== ''): ?> style="--dg-role-color:<?php echo dg_e($posterColor); ?>"<?php endif; ?>><?php echo $safeAuthor; ?></div>
                 <div class="author-id">ID：<?php echo $safePoster; ?></div>
             </div>
         </div>
+        <div class="dg-report-post"><button type="button" class="dg-report-btn" data-target-type="post" data-target-id="<?php echo dg_e($mn); ?>">举报此帖</button></div>
         
         <div class="post-title"><?php echo $safeTitle;?></div>
         <?php if (count($postTags)): ?>
@@ -720,6 +736,7 @@ function dg_render_comment_branch($cid, $tree, $depth = 0)
             }
             $i_num_comment = count($commentRows);
             if (count($commentRows)) {
+                $GLOBALS['dg_comment_colors'] = dg_role_color_map($conn, array_column($commentRows, 'user_id'));
                 $commentTree = dg_comment_tree($commentRows, 6);
                 foreach ($commentTree['roots'] as $rootCid) {
                     dg_render_comment_branch($rootCid, $commentTree, 0);
@@ -799,6 +816,85 @@ function dg_render_comment_branch($cid, $tree, $depth = 0)
         }
         ?>
     </div>
+<script>
+/* L-02：帖子/评论举报入口 —— 主题化弹窗，不使用原生 prompt/alert */
+(function () {
+  function toast(msg, type) {
+    if (window.DG && typeof window.DG.toast === 'function') window.DG.toast(msg, type || 'info');
+  }
+  function openReport(btn) {
+    var lastFocus = document.activeElement;
+    var backdrop = document.createElement('div');
+    backdrop.className = 'dg-modal-backdrop';
+    backdrop.innerHTML =
+      '<div class="dg-modal dg-report-modal" role="dialog" aria-modal="true" aria-labelledby="dg-report-title">' +
+      '<h3 id="dg-report-title">举报内容</h3>' +
+      '<p>请说明举报原因，便于管理员快速复核。</p>' +
+      '<textarea class="dg-report-modal__field" maxlength="500" placeholder="例如：包含人身攻击、广告灌水或无关内容……"></textarea>' +
+      '<div class="dg-report-modal__hint"><span>举报理由 2~500 字</span><span data-count>0/500</span></div>' +
+      '<div class="dg-modal__actions">' +
+      '<button type="button" class="dg-btn dg-btn--ghost dg-btn--sm" data-act="cancel">取消</button>' +
+      '<button type="button" class="dg-btn dg-btn--primary dg-btn--sm" data-act="submit">提交举报</button>' +
+      '</div></div>';
+    var field = backdrop.querySelector('.dg-report-modal__field');
+    var hint = backdrop.querySelector('.dg-report-modal__hint');
+    var hintDefault = hint.firstElementChild.textContent;
+    var counter = backdrop.querySelector('[data-count]');
+    var cancelBtn = backdrop.querySelector('[data-act="cancel"]');
+    var submitBtn = backdrop.querySelector('[data-act="submit"]');
+    function close() {
+      document.removeEventListener('keydown', onKey, true);
+      if (backdrop.parentNode) backdrop.parentNode.removeChild(backdrop);
+      try { if (lastFocus && lastFocus.focus) lastFocus.focus(); } catch (e) {}
+    }
+    function submit() {
+      var reason = field.value.trim();
+      if (reason.length < 2) {
+        hint.classList.add('is-error');
+        hint.firstElementChild.textContent = '请至少填写 2 个字';
+        field.focus();
+        return;
+      }
+      submitBtn.disabled = true;
+      var body = new URLSearchParams();
+      body.append('token', window.DG_TOKEN || '');
+      body.append('target_type', btn.getAttribute('data-target-type') || '');
+      body.append('target_id', btn.getAttribute('data-target-id') || '');
+      body.append('reason', reason);
+      fetch('/user/api_report.php', { method: 'POST', credentials: 'same-origin', body: body })
+        .then(function (r) { return r.json().catch(function () { return {}; }); })
+        .then(function (j) {
+          close();
+          toast(j.type === 'success' ? '举报已提交，感谢反馈' : (j.message || '举报提交失败'), j.type === 'success' ? 'success' : 'error');
+        })
+        .catch(function () { close(); toast('举报提交失败，请稍后重试', 'error'); });
+    }
+    function onKey(e) {
+      if (e.key === 'Escape') { e.preventDefault(); close(); }
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); submit(); }
+    }
+    field.addEventListener('input', function () {
+      counter.textContent = field.value.length + '/500';
+      if (field.value.trim().length >= 2) {
+        hint.classList.remove('is-error');
+        hint.firstElementChild.textContent = hintDefault;
+      }
+    });
+    cancelBtn.addEventListener('click', close);
+    submitBtn.addEventListener('click', submit);
+    backdrop.addEventListener('mousedown', function (e) { if (e.target === backdrop) close(); });
+    document.addEventListener('keydown', onKey, true);
+    document.body.appendChild(backdrop);
+    setTimeout(function () { field.focus(); }, 30);
+  }
+  document.addEventListener('click', function (ev) {
+    var btn = ev.target.closest('.dg-report-btn');
+    if (!btn) return;
+    ev.preventDefault();
+    openReport(btn);
+  });
+})();
+</script>
 </body>
 </html>
 <script src="/ast/localforage/localforage.js"></script>

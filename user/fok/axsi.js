@@ -261,10 +261,13 @@ function __json_about__notshowcomments() {
         node.setAttribute('data-cool', '');
         node.setAttribute('data-parent-id', parentCid);
         node.id = sessionStorage.getItem('user') || '';
+        let ownColor = sessionStorage.getItem('user_color') || '';
+        if (!/^#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{6})$/.test(ownColor)) ownColor = '';
+        const colorStyle = ownColor ? ` style="--dg-role-color:${ownColor}"` : '';
         node.innerHTML = `
             <div class="comment-header">
                 <img src="${escapeHtml(sessionStorage.getItem('sspng') || '/ast/photo/logo.png')}" class="comment-avatar" alt="用户头像">
-                <span class="comment-author">${escapeHtml(sessionStorage.getItem('user_nm') || '')}</span>
+                <span class="comment-author dg-role-color"${colorStyle}>${escapeHtml(sessionStorage.getItem('user_nm') || '')}</span>
                 <span class="comment-author2">(回复->${escapeHtml(replyName || '楼主')})</span>
             </div>
             <div class="comment-body">

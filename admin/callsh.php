@@ -19,8 +19,10 @@ if ($result->num_rows > 0) {
     $row = $result->fetch_assoc();
     $oldSnapshot = array('phead' => $row['phead'] ?? '', 'fromer' => $row['fromer'] ?? '', 'class' => $row['class'] ?? '', 'zt' => $row['zt'] ?? '');
     if ($chose == '1') {
-        $stmt = $conn->prepare("UPDATE post SET zt = '1' WHERE id = ?");
-        $stmt->bind_param('s', $dellkey);
+        // L-02：与审核工作台共用 status 语义，zt 仍为前台可见性开关
+        $reviewer = 'admin:' . (string)(dg_admin_session()['u'] ?? 'admin');
+        $stmt = $conn->prepare("UPDATE post SET zt = '1', status = 'approved', reviewed_at = NOW(), reviewed_by = ? WHERE id = ?");
+        $stmt->bind_param('ss', $reviewer, $dellkey);
         $stmt->execute();
         $stmt->close();
         $bdwz = "您的帖子：$title</br>审核通过，望再接再厉";

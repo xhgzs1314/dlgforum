@@ -1,149 +1,220 @@
-# 152 — 部署与运维文档
+# dgforum
 
-## 版本定位
+## 项目定义
 
-形成于 2026-06-05，在十个版本目录中排第 10，为当前序列的最后一个版本。目录 Readme 与 `setting.php` 均标识为 `V1.52`。本版本完成鉴权脚本重写、首页动态化、安装流程单页化，并新增用户签名字段。
+dgforum 是以原生 PHP 与 MySQLi 实现的轻量社区论坛，经以 RE-GEFS 为代号的十轮对标重构后定型。系统保留 PHP 多页面结构，前端以 History API 外壳统一承载跳转，已移除 iframe。内容按「分类—板块—帖子—线程」层级组织，配套角色权限矩阵、服务端治理、内容审核与运营看板。
 
-## 技术架构
+定型后的关键特征：
 
-**运行模型**：多页面 PHP 应用。根目录 `index.php`（约 23 KB 量级）为动态首页，在输出前查询数据库；数据库不可用时 `cofd/common.php` 先终止，示例数据不会生效。前台入口 `/user/`。
+- 分类与板块构成两级容器，板块具备 slug、排序、等级门槛与独立权限覆盖。
+- 权限采用 Discord 语义：自身角色覆盖优先于 @everyone，覆盖内拒绝优先于允许，最终回落全局授权。
+- 发帖、评论、聊天与私信统一经过服务端门禁，顺序为禁言、验证等级、AutoMod、慢模式。
+- 鉴权基于 HMAC 签名 Cookie 与服务端会话；封禁状态每次请求校验，已签发会话即时失效。
+- 前端外壳、Markdown 渲染、图表与今日运势均为本地实现，不依赖第三方接口。
 
-**配置层**：`config.php` 四字段，`setting.php` 版本字段 `V1.52`。`cofd/common.php` 的 PHP 7.2 检查、`shopspfllist` 探测与前版一致。`cofd/safetp.php` 有修复：`serverUserKey` 改为 `json_encode($currentUser)`，前端加 `try/catch` 空捕获；`cookie_checkuserinlist()` 逻辑本身未变。
+## 系统架构
 
-**数据库层**：`install/inl.sql` 13 张表，MyISAM/utf8/`ROW_FORMAT=DYNAMIC`。相对 1.45 的 7 行改动：
+### 运行模型
 
-1. 导出日期由 `27/09/2025 20:06:39` 改为 `05/06/2026 18:14:25`。
-2. `user.bars` 字段行末补逗号。
-3. 新增 `user.signature varchar(255)`，缺省 NULL。
-4. 种子 `user` 行整体替换：`tximg` 改为 `222`，`uname` 改为"熙鹤"，`spkcin` 由 1784 改为 1684，`bdmail` 改为 `1466416773@qq.com`，`bars` 新增 `xEqHnRj`，末列写入示例签名。
+入口分为三处：根目录 `index.php` 为未登录首页，`/user/` 为登录后应用外壳，`/admin/` 为管理后台。页面主体为 PHP 直接输出，交互通过 `fetch` 局部更新。
 
-`signature` 有实际使用：`user/update.php:41-43` 接收 `$_POST['signature']` 写库；`user/forme.php` 提供输入与 localStorage 缓存；`user/personnalinfo.php:370` 展示，缺省文案"帅哥从来不留签名"。
+`ast/dg/shell.js` 实现前端路由：拦截站内链接，以 `pushState` 更新地址，拉取目标页面片段注入 `#contentHost`，按序执行内联脚本并注入模块样式。切页时清理全局监听与定时器，脚本按 `loadedLibs` 去重。库级样式存放于常驻层 `#dgLibraryAssets`，不随切页清空，避免 layui.css 等被移除后弹层失样。
 
-**会话与鉴权**：前台登录写 `user_key_<id>`、`user_key` Cookie 与 `sessionStorage`；后台仍为 `sessionStorage.users`，`admin/call/calllog.php` 与 1.45 逐字节相同。`admin/login.php` 仅改界面，标题为"灵境·登仙台 | 后台登录"，表单仍提交 `./call/calllog.php`。
+### 配置与密钥
 
-`SilentValidator` 位于 `yhxplus/stable/authgame/auth1.1.js:6-215`，采集四类维度，每类封顶 30 分：
+- `config.php`：数据库主机、库名、用户名、密码四项。
+- `setting.php`：站点名称、管理员标识、联系方式。
+- `cofd/secrets.php`：集中定义 `DG_APP_TOKEN`、`DG_AES_KEY`、`DG_COOKIE_SECRET`、`DG_PAY_KEY`。优先读取环境变量或 `cofd/secrets.local.php`，首次使用时随机生成；`secrets.local.php` 由 `.gitignore` 与 `.htaccess` 双重排除。
+- `cofd/bootstrap.php`：公共引导，加载密钥、日志、会话、权限、角色色、站点设置、审计、审核、验证等级与 AutoMod，统一关闭页面错误显示、写入错误日志、注册异常处理器并输出安全响应头。
 
-| 维度 | 采集内容 | 计分 |
-|---|---|---|
-| 浏览器指纹 | UA、语言、平台、分辨率、色深、时区、DoNotTrack、localStorage/sessionStorage/Cookie、Canvas、WebGL、字体 | 前三项各 +10，Canvas +15，WebGL +15，封顶 30 |
-| 页面时序 | `performance.timing` 五项 | 加载耗时 100–10000ms +20，<5000ms 再 +10，封顶 30 |
-| 交互行为 | 500ms 内 mousemove/keypress/click | 各 +10，封顶 30 |
-| 环境检测 | `debugger` 耗时、iframe、console 方法 | 基础 20，DevTools 打开 -15，iframe -10，缺失 console 方法各 -5 |
+响应头包含 `X-Content-Type-Options: nosniff`、`X-Frame-Options: SAMEORIGIN`、`Referrer-Policy: strict-origin-when-cross-origin`、`Permissions-Policy` 与 `X-XSS-Protection`。
 
-阈值：level 1 → 50，level 3 → 80，默认 65。结果仅写入 `this.verified`、Promise 布尔值与 `console.log`，不发起服务端请求，不参与服务端会话校验。日志分母写死为 90/100，与实际满分 120 不一致。
+### 数据层
 
-兼容层：若 `window.auth_game` 未定义，注入 `auth_new(curlt, config)`，内部返回 `validator.verify(config === undefined ? 2 : config)`，即旧调用的第二参数被当作等级。静态检索到 16 处调用：`user/spcoins.php` 1 处、`user/lgreg.php` 2 处、`user/gctd.php` 1 处、`user/forme.php` 2 处、`user/other/j3.js` 1 处、`user/other/j4.js` 1 处、`user/fok/axsi.js` 8 处。
+全部表使用 InnoDB 与 utf8mb4。建表脚本分为三份：`install/inl.sql` 为基础表，`install/tables_ext.sql` 为扩展表，`install/tables_upload.sql` 为附件表；后两者使用 `CREATE TABLE IF NOT EXISTS`，供全新安装与旧库迁移共用。摘要如下：
 
-**动态首页查询**（`index.php:3-99`）：
+| 分组 | 表 |
+|---|---|
+| 内容与分类 | `post`、`post_class`、`comments`、`tag`、`post_tag`、`reaction`、`mention`、`unread` |
+| 用户与身份 | `user`、`users`、`role`、`permission`、`user_role`、`board_overwrite`、`keybn` |
+| 治理与审核 | `site_setting`、`automod_rule`、`user_mute`、`rate_limit`、`audit_log`、`report`、`user_ban` |
+| 消息与关系 | `message`、`messages`、`relationship` |
+| 商城与积分 | `shop`、`shopsp`、`shopspfllist`、`shopsplist`、`kami`、`mail`、`dlgglist`、`hit`、`bar` |
+| 附件与通知 | `attachment`、`notice_class` |
 
-- `post_class`：`SELECT id,names,describeion,levels FROM post_class ORDER BY levels ASC`，按板块名映射 Font Awesome 图标。
-- 板块帖子数：`SELECT COUNT(*) FROM post WHERE class = '$forum_id'`。
-- 最新帖：`SELECT id,phead,fromer,timei,poot,class FROM post ORDER BY timei DESC LIMIT 10`。
-- 成员数：`SELECT COUNT(*) FROM user`；帖子数：`SELECT COUNT(*) FROM post`。
-- 活跃率：`SELECT COUNT(DISTINCT fromer) FROM post WHERE timei >= DATE_SUB(NOW(), INTERVAL 7 DAY)`，与总用户数相除取整，缺省 98。
-- 兜底：`forums`、`posts` 为空时分别用 4 个示例板块、3 条示例帖填充，但不覆盖数据库故障。
+`post_class` 以 `type`（category/board）、`parent_id`、`slug`、`position` 表达两级容器；`comments` 以 `parent_id` 表达线程；`post` 与 `comments` 各带 `status`、`reviewed_at`、`reviewed_by`，评论另有 `deleted_at`。
 
-主题相对 1.45：删除 `:root` 变量声明，改用字面色值；栅格由 1200px 改为 1280px；结构改为 `.navbar`/`.nav-container`/`.hero-banner`/`.stats-row`/`.forums-grid`/`.posts-list` 等；滚动条由隐藏改为蓝色定制；标题追加"· 散修聚落"，版权年份 2026。
+`install/migrate.php` 提供幂等升级：补列、补索引、回填 slug、按 `zt='1'` 回填帖子审核状态、按旧 `from=cid` 回填评论父级，并升级口令哈希。`--reset-admin` 可重置为随机初始口令。
 
-**单页安装向导**（`install/index.php`，约 23 KB）：
+### 会话与鉴权
 
-1. `init()` → 步骤 1/3 欢迎页（进度 10%）。
-2. 点击"开始安装" → 步骤 2/3 数据库配置（进度 40%），四个字段 `dbHost/dbName/dbUsername/dbPassword`。
-3. 点击"完成安装" → 前端非空校验 → 唯一一次 XHR `POST call.php`，`Content-Type: application/x-www-form-urlencoded`。
-4. `call.php` 读 `inl.sql`、过滤注释、按分号执行并输出失败明细、覆写 `config.php`、输出 `success`。
-5. 响应含 `success` 后清除 `loginperson` cookie、写入 `installilon` cookie（有效期 2033-12-31，path=/）→ 步骤 3/3 完成页（进度 100%）。
+- 前台登录后签发 HMAC 签名 Cookie `dg_user`，后台签发 `dg_admin`；属性为 `HttpOnly`、`SameSite=Lax`，HTTPS 或本机回环时附加 `Secure`，有效期分别为 7 天与 12 小时。旧明文 `user_key_*` 停止签发。
+- `dg_user_session()` 每次请求先查 `user_ban`：命中即清除会话，页面跳转 `/ban.php`，接口返回 403 `user_banned`。该判断位于静态缓存命中之前，保证已签发 Cookie 即时失效。
+- JSON 接口以 AES-256-CBC 加密 token 校验；密钥来自外部配置，前端从 `window.DG_TOKEN` 与 `window.DG_AES_KEY` 取值。
+- `cofd/admin_guard.php` 与 `cofd/auth.php` 为后台可执行 PHP 统一守卫，仅登录入口、支付回调与数据文件免鉴权；`sessionStorage.users` 不再作为权限依据。
+- 安装时随机生成 16 位后台初始口令，bcrypt 入库并置 `must_change_pw=1`；首登强制改密，改密前其它后台页返回 302 或 403，改密后清除会话要求重新登录。
 
-`install/` 目录只剩 `call.php`、`index.php`、`inl.sql`，`install.php` 与 `iacp.php` 已删除。
+### 路由
 
-**文件存储**：`ast/phaser/` 8 个文件保留，但鉴权脚本已无任何 Phaser 引用，是本版唯一不使用 Phaser 的版本。聊天室 `user/send.php` → `lts.txt`；`send2.php`/`gavef2.php` → `$_COOKIE['address']`；`addtalk.php` → `api/message/<id>alx<id>.txt`。无上传落盘。IndexedDB 仍为点赞收藏状态载体。`user/other/j3.js`、`j4.js` 中的 `auth_game.auth_new(1,2)` 由兼容层接管。`.htaccess` 一行 `ErrorDocument 404 /404.php`，无 `nginx.htaccess`。
+语义路由由 `router.php`（PHP 内置服务器）、`.htaccess` 与 `nginx.htaccess` 共同提供：
 
-## 运行环境
+- `/user/`、`/user/feed`、`/user/channels`、`/user/search`、`/user/chat`、`/user/compose`、`/user/notices`、`/user/messages`、`/user/profile`、`/user/checkin`、`/user/shop`、`/user/me`、`/user/inbox`
+- `/user/t/<post>`、`/user/c/<slug>`
 
-- PHP 7.2 及以上。
-- MySQL 5.7 及以上，支持 MyISAM/utf8。
-- 可写目录：`user/`、`api/`、`api/message/`、`cofd/`、`admin/xuplwzxy/`。
-- 必须部署在站点根目录。安装向导的 `installilon`、`loginperson` cookie 限定 `path=/`，子目录部署会失配。
-- 外网可访问 Google Fonts（首页、安装页、后台登录、多个前台页）、jsDelivr、cdnjs select2、易支付、QQ SMTP。
+`.htaccess` 拒绝直接访问 `cofd/`、`docs/`、`vendor/`、`phpmailer/`、`api/message/`、`user/lts.txt`、`admin/lib/`、`admin/logs/`，并拒绝 `.env`、`*.sql`、`*.log`、`*.lock`、`secrets.local.php` 等敏感文件。
 
-## 功能模块
+### 前端外壳与主题
 
-- 静默验证：`SilentValidator` 四类采集、三档阈值，结果仅前端可见。
-- 兼容层：`auth_game.auth_new` 转发到静默验证，覆盖 16 处旧调用。
-- 动态首页：板块列表、帖子计数、最新帖、成员数、帖子数、活跃率。
-- 深色主题：首页改为"散修聚落"风格，1280px 栅格与蓝色定制滚动条。
-- 后台登录页：深色星空风格，标题"灵境·登仙台"，表单提交路径未变。
-- 用户签名：新增 `user.signature` 字段及前后台读写。
-- 单页安装向导：三步集中在一个页面，带进度提示。
-- `cofd/safetp.php` 的 `serverUserKey` 改为 JSON 输出并加 try/catch。
-- 继承帖子分版、勋谓、收藏点赞、评论、商城、签到、聊天室、私信、141 表情。
+`ast/dg/theme.js` 提供 `auto`、`light`、`dark` 三档主题，以 `localStorage` 键 `dg-theme` 持久化，`data-theme` 写入根元素并同步 `theme-color`。同时提供 `DG.toast`、`DG.confirm`、`DG.copy` 与内联 SVG 图标集。
+
+公共样式在 `ast/dg/tokens.css`，模块样式按域拆分：`shell.css`、`home.css`、`pages.css`、`post-detail.css`、`inbox.css`、`profile.css`、`results.css`、`shop.css`、`calendar.css`、`private.css`、`composer` 相关逻辑在 `composer.js`。模块页的 `body.dg-*` 内边距不得污染外壳，`shell.css` 以 `body.shell { padding:0 !important }` 固定外壳栅格；图标字体亦由外壳规则固定，防止模块 CSS 的通用选择器覆盖。
+
+## 安全体系
+
+- SQL 参数化：用户端接口与后台数据库调用全面改用 `prepare` 与绑定参数；安装脚本仅执行受信 SQL 文件；搜索对标题、正文与评论做参数化匹配。
+- 输出转义与净化：`dg_e` 处理 HTML 上下文，`dg_js` 处理脚本上下文并禁用 `</script>` 逃逸，富文本经 `dg_sanitize_html()` 白名单净化，移除脚本、内联事件与危险协议。
+- 密钥外部化：令牌、AES 密钥、Cookie 签名密钥与支付密钥不落仓库。
+- 后台守卫：后台可执行 PHP 统一校验会话与权限，低权限账号访问后台 URL 一律拒绝。
+- 日志：`cofd/logger.php` 写入 `cofd/logs/app-YYYY-MM-DD.log`（JSON Lines）与 `php-error.log`；登录、注册、发帖、评论、删帖、后台操作、守卫拒绝与安装均有记录。`cofd/audit.php` 另将结构化变更写入 `audit_log` 表，含操作者、IP、UA、目标与变更前后快照。
+- 安装事务化：InnoDB 事务逐条执行，失败回滚并校验核心表；`var_export` 原子写入配置；生成 `cofd/installed.lock` 阻止重复安装；`safe-keep/install.php` 需后台登录且仅接受 POST。
+
+## 功能
+
+### 内容与板块
+
+- 后台可建分类与板块两级树，支持 slug 生成与唯一校验、排序、等级门槛；分类含子板块时拒绝删除，删板块同步清理覆盖行。旧库无容器列时前台自动退化为平铺。
+- 侧栏按分类折叠，板块链接使用 slug；板块总览按分类分组，等级不足渲染为不可点锁卡并标注所需道行。
+- 权限强制贯穿服务端：详情、发帖、评论、搜索均按可见板块白名单过滤；被拒详情页返回等效 404，不泄露内容。
+- 标签为全链路能力：发帖 chips 多选（上限 5 个，按原始输入个数判定），板块列表按 `?tag=slug` 筛选且计数一致，详情展示并在返回时保留筛选；后台提供标签管理与帖子编辑同步。
+- 评论为树形结构：服务端递归渲染，支持折叠与深度类名，楼中楼校验同帖归属，最深 6 层；被拒回复不占用慢模式水位。
+
+### 编辑器与富媒体
+
+发布页提供富文本与 Markdown 双模式，切换时内容互迁。`ast/dg/md.js` 自研渲染，先全量转义再插标记，URL 仅放行 http、https 与相对路径，支持标题、引用、列表、围栏代码块、行内代码、图片、链接、粗斜删与分隔线，并附带 js、ts、php、python、go、java、c、sql、css、bash、json 十一种语言的高亮与复制按钮。
+
+`user/api_upload.php` 处理附件：双重鉴权、`$_FILES` 校验、扩展名与 finfo MIME 双白名单、SVG 脚本过滤、5 MB 上限、随机文件名与 `realpath` 前缀校验；元数据写入 `attachment` 表并记日志。`uploads/.htaccess` 关闭索引与脚本执行。
+
+### 通知与未读
+
+- `cofd/unread.php` 统一未读读写，全部静默容错。帖子未读以 `unread` 表为准，提及未读以 `mention.is_read=0` 为单一数据源，避免双记账。
+- `user/inbox.php` 聚合 @提及流与本人帖子新回复流，按时间倒序合并，按帖子粒度维护已读水位，支持 tab 筛选与一键已读；外壳提供徽章、30 秒轮询、`window.focus` 刷新与 `Ctrl+I` 快捷键。
+- @提及提取先去标签再匹配中英文用户名，上限 10 人并排除作者本人；`ast/dg/mention.js` 提供三态自动补全、键盘导航、文本节点高亮与 MutationObserver 兜底。浮层为 `position:fixed` 独立框，不挤压页面布局。
+
+### 搜索
+
+`user/api_search.php` 对标题、正文与评论做参数化 LIKE，转义通配符，限制 60 字，按时间倒序返回 8 条摘要，正文先去标签再截断。外壳级弹层由 `Ctrl/Cmd+K` 唤起，180 ms 防抖并以请求序号防竞态，结果仅用文本节点渲染并安全高亮，支持上下键选择、回车打开、Esc 关闭与查看全部。标题栏快捷搜索保持原有直达行为。
+
+### 身份与角色
+
+- `cofd/role_color.php` 校验 `#RGB` 与 `#RRGGBB` 色值，按 `uid[]` 批量取色，默认角色人人持有，多角色按 `position DESC, role.id ASC` 取色，旧库无角色表时静默回落。色值贯通外壳用户卡、首页作者、详情作者与树形评论、收件箱动作人、个人面板、聊天与私信联系人；详情页与资料页在样式表末尾追加覆盖，压过既有 `!important` 字色规则。后台改色前台即时跟随，非法色值回落默认字色。
+- 身份体系保留签名、勋谓与道行等级。`user.signature` 由 `user/update.php` 写入、`user/forme.php` 编辑、个人面板展示。
+
+### 治理
+
+- 验证等级五档：`0` 无限制，`1` 绑定邮箱，`2` 注册满 5 分钟，`3` 注册满 10 分钟且绑定邮箱，`4` 注册满 30 分钟、绑定邮箱且道行达标。后台设置页保存并写入审计，发言链路服务端强制。
+- AutoMod 支持关键词、正则与链接三类规则，作用域覆盖全站、帖子、评论、公共聊天与私信；动作包括拦截、替换、告警与禁言。替换仅改文本节点，不破坏 HTML。非法正则在保存时校验。
+- 慢模式按 `(scope, user_id)` 计时，返回 429 与 `retry_after`；状态更新置于 AutoMod 放行之后、内容落库之前，被拒内容不推进水位。`api/config.json[0]` 与 `site_setting.slowmode_chat` 双向同步。
+- 禁言写入 `user_mute`，在到期前拒绝全部发言；后台提供规则管理、慢模式设置与禁言名单。
+- 审计日志覆盖登录成败、改密、帖子编辑与删除、评论、角色与权限变更、成员角色分配、板块与覆盖变更、验证等级与 AutoMod 设置、以及自动审核动作；后台查询页支持按操作者、动作前缀、目标类型、目标 ID 与日期区间过滤，并展示变更前后快照。
+
+### 审核
+
+`cofd/moderation.php` 提供帖子、评论、举报、附件四个队列的分页查询与批量处置。帖子通过与 `zt` 双写，删除同步清理 `post_tag`、`mention` 与 `unread`；评论软删递归处理子树；举报成立联动目标下架；附件下架与恢复均记录快照。后台 `admin/moderation.php` 与 `admin/call/callmoderate.php` 以四个 tab 承接操作。
+
+`user/api_report.php` 要求登录与令牌双鉴权，校验目标类型与存在性，对同人同目标待审举报去重。详情页为帖子与每条评论提供主题化举报弹窗，含字数校验、统计与键盘关闭。
+
+### 成员管理
+
+`admin/members.php` 与五个处理器覆盖角色分配、限时禁言、解除禁言、封禁踢出与解除封禁。角色分配沿用默认角色忽略语义。封禁写入 `user_ban`，`until` 为空表示永久；踢出以 `kind=kick` 落库，保留内容不物理删除用户，避免外键孤儿。
+
+### 数据看板
+
+`admin/stats.php` 按 `DATE()` 聚合近 7 或 30 天的 DAU、新增成员、发帖、评论与举报，以本地 `ast/js/lay-module/echarts/echarts.js` 绘制折线图，并附五张汇总卡与逐日数据表。无脚本时表格仍可读，`?days=7|30` 切换区间。
+
+### 今日运势
+
+`cofd/fortune.php` 为本地运势引擎，无外部接口依赖。年干支按 `(年-3) mod 60` 计算，日干支按儒略日推算，月干支按节气近似；随机源为线性同余发生器，种子取 `date` 与用户 ID 的 SHA256，同一用户同一天结果确定。输出星级、宜忌、幸运色、幸运数、喜用方位与感情、事业、财运文案。
+
+`user/api_fortune.php` 要求登录，接受 `Y-m-d` 日期并校验合法性与前后 366 天范围。签到页 `user/daydate.php` 以 `AbortController` 加 5 秒超时拉取，使用 `textContent` 与 `createElement` 安全渲染，失败时展示兜底文案。
+
+### 继承能力
+
+保留帖子分版、勋谓、收藏与点赞、公告、积分商城、卡密订单、易支付、邮件 SMTP、签到加币、公共聊天室、私信与表情资源。点赞收藏状态仍存于客户端 IndexedDB。
 
 ## 目录结构
 
-| 目录 | 用途 | 运维关注 |
-|---|---|---|
-| `admin/` | 后台管理，86 个文件 | 登录页仅界面变化，认证后端未改 |
-| `ast/` | 前端资源 | 保留 `phaser/` 8 个文件，已无引用 |
-| `cofd/` | 公共连接与校验 | `safetp.php` 已修复 JSON 输出 |
-| `install/` | 单页安装向导，3 个文件 | 仅 `index.php`、`call.php`、`inl.sql` |
-| `pay/` | 易支付接口 | 与 1.45 一致 |
-| `safe-keep/` | 安装目录删除接口 | 装后删除 |
-| `user/` | 前台页面，64 个文件 | 签名读写与静默验证调用 |
-| `yhxplus/` | 静默验证与表情，148 个文件 | `auth1.1.js` 已重写 |
+| 目录 | 用途 |
+|---|---|
+| `admin/` | 后台页面与处理器，含角色、权限、成员、审核、看板、治理、标签与审计 |
+| `admin/call/` | 后台表单处理器 |
+| `api/` | 前端配置与聊天文件目录；敏感路径已被路由拒绝直访 |
+| `ast/dg/` | 前端外壳、主题、模块样式与脚本 |
+| `ast/js/` | jQuery、Bootstrap、layui、ECharts 等本地库 |
+| `cofd/` | 连接、鉴权、权限、审计、审核、治理与运势公共模块 |
+| `docs/` | 差距分析、重构执行记录与验证脚本、截图 |
+| `docs/verify/` | `e2e.mjs`、`capture.mjs`、`seed.php` 及各轮执行输出与截图 |
+| `install/` | 单页安装向导、SQL、迁移脚本 |
+| `pay/`、`phpmailer/` | 支付与邮件依赖 |
+| `safe-keep/` | 安装目录清理接口，部署后删除 |
+| `uploads/` | 附件落盘目录，禁止脚本执行 |
+| `user/` | 前台页面、接口与资源 |
+| `yhxplus/` | 静默验证脚本与表情资源 |
 
 ## 部署
 
-1. 部署到站点根目录。
-2. 创建数据库，填写 `config.php` 与 `setting.php`。
-3. 访问 `/install/`，按三步向导填写数据库信息。向导通过 XHR 调用 `call.php`，响应含 `success` 即进入完成页。
-4. 安装后核对 13 张表，确认 `user.signature` 列存在。
+### 环境要求
+
+- PHP 7.2 及以上，需 MySQLi 与 openssl 扩展。
+- MySQL 5.7 及以上，支持 InnoDB 与 utf8mb4。
+- 可写目录：`user/`、`api/`、`api/message/`、`cofd/`、`uploads/`、`admin/xuplwzxy/`。
+- 必须部署在站点根目录。安装向导的 Cookie 限定 `path=/`，子目录部署会失配。
+
+### 安装
+
+1. 将代码部署至站点根目录，创建数据库。
+2. 访问 `/install/`，按三步向导填写数据库信息。向导以 XHR 调用 `call.php`，解析 JSON 响应并展示一次性初始口令。
+3. 核对基础表、扩展表与附件表已建立，确认 `user.signature` 与审核状态列存在。
+4. 使用初始口令登录后台，按提示强制改密。
 5. 删除 `install/` 与 `safe-keep/` 目录。
-6. 修改 `users`、`user` 默认口令。
-7. 设置写权限：`user/`、`api/`、`api/message/`、`cofd/`、`admin/xuplwzxy/`。
-8. 验证：首页显示真实板块与统计；分别操作一次发帖、点赞、签名修改；触发静默验证，确认不抛 `ReferenceError`；检查浏览器控制台输出 `[SilentValidator]` 日志。
+6. 设置上述目录写权限，确认 `cofd/installed.lock` 已生成。
 
-## 版本变更
+### 旧库迁移
 
-相对 1.45，本版本变更为：
+执行 `php install/migrate.php` 完成幂等升级。脚本补齐容器列、slug 唯一索引、审核状态与索引、评论父级、注册时间，并回填历史数据。重复执行不产生副作用。
 
-1. 鉴权脚本由 Phaser 弹窗改为 `SilentValidator` 静默验证，保留 `auth_game.auth_new` 兼容层。
-2. 首页由静态页改为数据库驱动，含示例数据兜底。
-3. 首页主题改为深色风格，栅格由 1200px 改为 1280px。
-4. 后台登录页重做，认证后端未改。
-5. 安装流程改为单页向导，删除 `install/install.php` 与 `install/iacp.php`。
-6. 新增 `user.signature` 字段与签名功能。
-7. `cofd/safetp.php` 修复 `serverUserKey` 的 JSON 输出。
-8. `setting.php` 版本字段更新为 `V1.52`。
+### 验证
 
-## 运维注意事项
+- `php -l` 全量检查 PHP 文件，`node --check` 检查维护中的 JS 文件。
+- `php install/migrate.php` 幂等执行两次，确认无结构漂移。
+- `node docs/verify/e2e.mjs` 运行端到端套件。
+- `node docs/verify/capture.mjs light|dark|mobile` 采集三档截图。
 
-**备份范围**：数据库 13 张表（含 `user.signature`）；`config.php`、`setting.php`；`user/lts.txt`、`api/message/*.txt`；`yhxplus/stable/emoji/one/`。`localStorage` 中的 `user_signature_<id>` 属客户端数据，不在服务端备份范围。
+## 验证体系
 
-**静默验证误判**：500ms 内无鼠标、键盘、点击事件时交互分为 0；DevTools 打开触发 `debugger` 扣分；iframe 场景 -10；无头浏览器缺 Canvas/WebGL。这些情况会导致客户端操作被 `Qmsg.error('人机验证失败')` 拦截，但不影响服务端接口本身。`SilentValidator` 结果不上传服务端，无法在服务端定位或关闭误判。
+`docs/verify/seed.php` 提供确定性测试数据，覆盖板块树、角色与覆盖、帖子与评论、标签、未读与提及、标签筛选与审核队列。`docs/verify/e2e.mjs` 共 496 条断言，覆盖登录注册、发帖评论与标签、权限矩阵、治理门禁、审核处置、成员封禁、看板数据、角色色与移动端路由。各轮记录如下：
 
-**首页数据库依赖**：首页每请求至少 3+N 次查询（N 为板块数），数据库成为首页单点。`timei` 为字符串却参与 `ORDER BY` 与 `DATE_SUB` 比较，格式不规范会导致排序与活跃率失真。`require('cofd/common.php')` 先于兜底逻辑执行，数据库故障或 `shopspfllist` 缺表时示例数据不会生效。
+| 阶段 | 断言总数 | 结果 |
+|---|---|---|
+| 安全地基 | 140 | 140 PASS / 0 FAIL |
+| 收件箱与编辑器 | 182 | 182 PASS / 0 FAIL |
+| 附件上传 | 205 | 205 PASS / 0 FAIL |
+| 全局搜索 | 219 | 219 PASS / 0 FAIL |
+| 三级容器与权限矩阵 | 277 | 277 PASS / 0 FAIL |
+| 验证等级与治理 | 399 | 399 PASS / 0 FAIL |
+| 标签与树形评论 | 441 | 441 PASS / 0 FAIL |
+| 角色色、审核、成员与看板 | 496 | 496 PASS / 0 FAIL |
 
-**安装判据**：XHR 以响应文本包含 `success` 为唯一成功判据，而 `call.php` 在部分 SQL 执行失败时仍会输出 `success`。安装后必须人工核对表结构，不能仅凭完成页判断。
-
-**故障排查**：
-
-- 操作被"人机验证失败"拦截：检查是否在 500ms 内产生交互、是否打开 DevTools、是否处于 iframe。
-- 首页统计失真：检查 `post.timei` 格式是否为可比较的日期字符串。
-- 首页报错：数据库连不上或 `shopspfllist` 缺表，兜底数据不覆盖此类故障。
-- IndexedDB 被禁用：点赞收藏按钮高亮与计数错乱，服务端计数不受影响。
-- 安装目录警告：`install/` 未删会持续触发 `safebe.php` 页面。
-
-**安全事项**：`error_reporting(0)`、`die` 回显、无自建日志文件等问题延续。静默验证只影响客户端交互，服务端接口仅校验 AES token，不接收验证结果。
+第十轮加入本地运势后断言总数仍为 496。最后一次完整执行记录为 495 PASS / 1 FAIL，唯一失败项为遗留后台页 `admin/keylist.php` 的 Bootstrap tooltip 依赖 Popper.js，与十轮新增功能无关。`docs/verify/capture.mjs` 以 light、dark、mobile 三档采集，记录均无未预期控制台错误。
 
 ## 已知限制
 
-- 静默验证结果不参与服务端校验，仅客户端拦截。
-- 兼容层沿用旧参数顺序，第二参数被解释为验证等级。
-- `ast/phaser/` 保留 8 个文件但无引用。
-- 后台登录仅界面重做，认证后端未变。
-- 首页示例数据兜底不覆盖数据库故障。
-- 聊天室仍为轮询，支付仍仅易支付。
-- 安装成功判据不可靠。
+- `admin/keylist.php` 的 Bootstrap tooltip 依赖 Popper.js，本地资源未提供该依赖，触发运行时错误。该页为改造前遗留页面。
+- 公共聊天室仍为 3 秒轮询，未引入长连接。
+- 静默验证脚本仅作客户端采集，结果不上传服务端，不参与服务端会话校验。
+- 点赞与收藏状态存于客户端 IndexedDB，禁用后按钮高亮与计数异常，服务端计数不受影响。
+- 支付通道仅易支付，邮件 SMTP 使用 QQ 邮箱配置。
+- 首页示例数据兜底不覆盖数据库故障：数据库连接失败或核心表缺失时，公共引导先行终止，兜底数据不生效。
 
 ## 许可
 
-本项目采用 MIT 许可证，详见 `LICENSE`。第三方组件保留各自许可文件。
+采用 MIT 许可证，详见 `LICENSE`。第三方组件保留各自许可文件。

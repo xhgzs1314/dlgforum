@@ -13,12 +13,16 @@ if (!file_exists($chat_file)) {
     exit;
 }
 $chat_lines = file($chat_file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
-$chat_messages_html = '';
+$chat_rows = array();
 foreach ($chat_lines as $line) {
-    $chat_data = json_decode($line, true);
-    if (!$chat_data || !isset($chat_data['id'], $chat_data['name'], $chat_data['msg'])) {
-        continue;
+    $data = json_decode($line, true);
+    if ($data && isset($data['id'], $data['name'], $data['msg'])) {
+        $chat_rows[] = $data;
     }
+}
+$chat_colors = dg_role_color_map(dg_perm_conn(), array_column($chat_rows, 'id'));
+$chat_messages_html = '';
+foreach ($chat_rows as $chat_data) {
     $avatar_url = isset($chat_data['png']) ? (string)$chat_data['png'] : 'default_avatar.jpg';
     $is_own_message = ((string)$chat_data['id'] === $user_id);
     $class = $is_own_message ? 'message right' : 'message left';
@@ -30,7 +34,9 @@ foreach ($chat_lines as $line) {
         $chat_messages_html .= "<div class='avatar'><img src='" . $safeAvatar . "' alt='" . $safeName . "'></div>\n";
     }
     $chat_messages_html .= "<div class='message-content'>\n";
-    $chat_messages_html .= "<span class='user-name'>" . $safeName . "</span>\n";
+    $mid = (string)$chat_data['id'];
+    $roleStyle = isset($chat_colors[$mid]) ? " style='--dg-role-color:" . $chat_colors[$mid] . "'" : '';
+    $chat_messages_html .= "<span class='user-name dg-role-color'" . $roleStyle . ">" . $safeName . "</span>\n";
     $chat_messages_html .= "<div class='text'>" . $safeMsg . "</div>\n";
     $chat_messages_html .= "</div>\n";
     if ($is_own_message) {

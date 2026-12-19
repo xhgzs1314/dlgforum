@@ -3,7 +3,6 @@ require('setting.php');
 require('cofd/common.php');
 $forums = [];
 $forumNames = [];
-// IA-01：只展示板块（排除分类容器）；旧库无 type 列时全部视为板块
 $sql_forums = "SELECT * FROM post_class";
 $result_forums = $conn->query($sql_forums);
 $forumRows = [];
@@ -67,6 +66,8 @@ if ($result_posts && $result_posts->num_rows > 0) {
             'id' => $row['id'],
             'title' => $row['phead'] ?: '无标题',
             'author' => $row['uname'] ?: ($row['fromer'] ?: '匿名散修'),
+            'author_id' => (string)$row['fromer'],
+            'color' => '',
             'replies' => (int)($row['poot'] ?: 0),
             'time' => $displayTime,
             'class' => $row['class'],
@@ -101,6 +102,11 @@ if ($total_users > 0) {
 }
 $display_users = $total_users > 1000 ? round($total_users / 1000, 1) . 'k' : $total_users;
 $display_posts = $total_posts > 1000 ? round($total_posts / 1000, 1) . 'k' : $total_posts;
+// B-02a：作者角色色批量解析（连接关闭前完成）
+$authorColors = dg_role_color_map($conn, array_column($posts, 'author_id'));
+foreach ($posts as $pk => $pv) {
+    $posts[$pk]['color'] = isset($authorColors[$pv['author_id']]) ? $authorColors[$pv['author_id']] : '';
+}
 $spotlight = $posts[0] ?? null;
 $conn->close();
 ?>
@@ -187,7 +193,7 @@ $conn->close();
                 <div class="panel__issue"><?php echo dg_e($spotlight['title']); ?></div>
                 <div class="panel__meta" style="margin-top:10px;">
                     <?php if ($spotlight['board']): ?><span class="dg-tag"><?php echo dg_e($spotlight['board']); ?></span><?php endif; ?>
-                    <span><?php echo dg_e($spotlight['author']); ?></span>
+                    <span class="dg-role-color"<?php if ($spotlight['color']): ?> style="--dg-role-color:<?php echo dg_e($spotlight['color']); ?>"<?php endif; ?>><?php echo dg_e($spotlight['author']); ?></span>
                     <span>·</span>
                     <span><?php echo dg_e($spotlight['time']); ?></span>
                 </div>
@@ -260,7 +266,7 @@ $conn->close();
                             <div class="thread__meta">
                                 <span class="thread__author">
                                     <span class="thread__avatar" aria-hidden="true"><?php echo dg_e(mb_substr($post['author'], 0, 1)); ?></span>
-                                    <?php echo dg_e($post['author']); ?>
+                                    <span class="dg-role-color"<?php if ($post['color']): ?> style="--dg-role-color:<?php echo dg_e($post['color']); ?>"<?php endif; ?>><?php echo dg_e($post['author']); ?></span>
                                 </span>
                                 <span><i class="far fa-clock" aria-hidden="true" style="margin-right:4px;opacity:.7;"></i><?php echo dg_e($post['time']); ?></span>
                             </div>

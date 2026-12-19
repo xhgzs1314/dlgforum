@@ -230,6 +230,78 @@ body.dg-calendar {
   line-height: 1.8;
   color: var(--dg-text-3);
 }
+.dg-calendar .fortune-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 9px;
+}
+.dg-calendar .fortune-k {
+  flex: 0 0 42px;
+  font-weight: 600;
+  color: var(--dg-gold);
+  white-space: nowrap;
+}
+.dg-calendar .fortune-v {
+  flex: 1;
+  min-width: 0;
+  color: var(--dg-text-2);
+}
+.dg-calendar .fortune-overall .fortune-v { color: var(--dg-text); }
+.dg-calendar .fortune-tags {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.dg-calendar .fortune-tag {
+  padding: 1px 8px;
+  border: 1px solid var(--dg-border);
+  border-radius: 99px;
+  background: var(--dg-surface-2);
+  color: var(--dg-text-2);
+  font-size: 11.5px;
+  line-height: 1.7;
+}
+.dg-calendar .fortune-tags.yi .fortune-tag {
+  border-color: var(--dg-accent-line);
+  background: var(--dg-accent-soft);
+  color: var(--dg-accent);
+}
+.dg-calendar .fortune-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+  padding: 11px 0;
+  border-top: 1px dashed var(--dg-border);
+  border-bottom: 1px dashed var(--dg-border);
+}
+.dg-calendar .fortune-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.dg-calendar .fortune-cell .fortune-k { flex: none; }
+.dg-calendar .fortune-color {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.dg-calendar .fortune-color-dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--dg-border);
+  border-radius: 50%;
+}
+.dg-calendar .fortune-advice {
+  margin-top: 11px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--dg-border);
+}
+.dg-calendar .fortune-advice .fortune-row { margin-bottom: 6px; }
 .dg-calendar .text-container {
   display: flex;
   align-items: center;

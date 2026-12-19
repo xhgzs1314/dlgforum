@@ -32,6 +32,7 @@ if (!function_exists('dg_safetp_boot')) {
                 echo 'window.DG_TOKEN=' . dg_js(DG_APP_TOKEN) . ';';
                 echo 'window.DG_AES_KEY=' . dg_js(DG_AES_KEY) . ';';
                 echo 'window.DG_UID=' . dg_js($uid) . ';';
+                echo 'window.DG_ROLE_COLOR=' . dg_js(dg_role_color_for(dg_perm_conn(), $uid)) . ';';
                 echo 'var serverUserKey=' . dg_js(array($uid)) . ';';
                 echo 'try{var u=sessionStorage.getItem("user");if(u===null||u===""){u=' . dg_js($uid) . ';sessionStorage.setItem("user",u);}';
                 echo '}catch(e){}';

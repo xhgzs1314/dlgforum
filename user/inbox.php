@@ -82,6 +82,7 @@ if ($stmt) {
             'key' => 'm' . $r['id'],
             'unread' => ((int)$r['is_read']) === 0,
             'actor' => $r['actor_name'] ?: '某位散修',
+            'actor_id' => (string)$r['actor_id'],
             'actor_img' => (string)$r['actor_img'],
             'verb' => '在讨论中提到了你',
             'snippet' => inbox_trim_text($text) ?: '@' . $meName,
@@ -115,6 +116,7 @@ if ($stmt2) {
             'key' => 'r' . $r['cid'],
             'unread' => true,
             'actor' => (string)$r['uname'] ?: '某位散修',
+            'actor_id' => (string)$r['user_id'],
             'actor_img' => (string)$r['tximg'],
             'verb' => '评论了你的帖子',
             'snippet' => inbox_trim_text($r['comment']) ?: '（表情或图片回复）',
@@ -136,6 +138,7 @@ foreach ($items as $it) {
         $unreadShown++;
     }
 }
+$inboxColors = dg_role_color_map($conn, array_column($items, 'actor_id'));
 $conn->close();
 ?>
 <!DOCTYPE html>
@@ -196,7 +199,7 @@ $conn->close();
           </span>
           <span class="inbox-row__body">
             <span class="inbox-row__line">
-              <strong><?php echo dg_e($it['actor']); ?></strong>
+              <strong class="dg-role-color"<?php if (isset($inboxColors[$it['actor_id']])): ?> style="--dg-role-color:<?php echo dg_e($inboxColors[$it['actor_id']]); ?>"<?php endif; ?>><?php echo dg_e($it['actor']); ?></strong>
               <span class="inbox-row__verb"><?php echo dg_e($it['verb']); ?></span>
               <?php if ($it['unread']): ?><span class="inbox-row__dot" aria-label="未读"></span><?php endif; ?>
             </span>
