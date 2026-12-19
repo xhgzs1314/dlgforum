@@ -211,7 +211,8 @@ echo '<style>
         font-size: 0.75rem;
     }
 }
-</style>';
+</style><link rel="stylesheet" href="/ast/dg/tokens.css"><link rel="stylesheet" href="/ast/dg/results.css"><script src="/ast/dg/theme.js"></script>';
+echo '<body class="dg-page dg-results">';
 if ($result->num_rows > 0) {
     echo '<div class="post-list">';
     while ($row = $result->fetch_assoc()) {

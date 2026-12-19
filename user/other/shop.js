@@ -52,6 +52,11 @@ document.addEventListener('DOMContentLoaded', function() {
       var selectedFlid = this.value;
       fetchProducts(selectedFlid);
   });
+  // Auto-load the first available category so the shop is not blank on entry
+  if (categorySelect && categorySelect.options.length > 1) {
+    categorySelect.selectedIndex = 1;
+    fetchProducts(categorySelect.value);
+  }
 });
 
   function purchaseProduct(productId, price,sname,param) {

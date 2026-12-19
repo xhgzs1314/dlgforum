@@ -1,0 +1,256 @@
+/* ============================================================
+   散修聚落 · 个人面板 (personnalinfo.php) 视觉覆盖
+   File: /ast/dg/profile.css  (loaded after inline style)
+   ============================================================ */
+
+body.dg-profile {
+  background-color: var(--dg-bg) !important;
+  background-image: var(--dg-ink-wash) !important;
+  background-attachment: fixed;
+  color: var(--dg-text) !important;
+  font-family: var(--dg-font-sans) !important;
+  min-height: 100vh;
+  padding: 26px 20px 46px;
+}
+body.dg-profile::before,
+body.dg-profile::after { display: none !important; }
+
+.dg-profile .dashboard {
+  max-width: 980px !important;
+  margin: 0 auto;
+  padding: 0 !important;
+}
+
+.dg-profile .hero-card {
+  position: relative;
+  padding: 24px 26px !important;
+  margin-bottom: 16px;
+  border-radius: var(--dg-r-xl) !important;
+  border: 1px solid var(--dg-border);
+  background: var(--dg-card-bg) !important;
+  box-shadow: var(--dg-shadow-2), inset 0 1px 0 var(--dg-card-highlight) !important;
+  overflow: hidden;
+  transform: none !important;
+}
+.dg-profile .hero-card::before {
+  content: "灵";
+  position: absolute;
+  right: 16px;
+  top: -22px;
+  font-family: var(--dg-font-display);
+  font-size: 140px;
+  line-height: 1;
+  color: var(--dg-text);
+  opacity: .04;
+  pointer-events: none;
+}
+.dg-profile .hero-card:hover { transform: none !important; box-shadow: var(--dg-shadow-2), inset 0 1px 0 var(--dg-card-highlight) !important; }
+.dg-profile .profile-row {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-direction: row !important;
+  text-align: left !important;
+}
+.dg-profile .avatar-3d {
+  position: relative;
+  width: 78px !important;
+  height: 78px !important;
+  flex: 0 0 auto;
+  margin: 0 !important;
+}
+.dg-profile .avatar-3d img {
+  position: relative;
+  z-index: 1;
+  width: 78px !important;
+  height: 78px !important;
+  border-radius: 50% !important;
+  border: 2px solid var(--dg-border-strong) !important;
+  object-fit: cover;
+  background: var(--dg-surface-2);
+  box-shadow: var(--dg-shadow-2) !important;
+}
+.dg-profile .avatar-3d:hover img { transform: none !important; }
+.dg-profile .glow-ring {
+  display: none !important;
+}
+.dg-profile .profile-info h1 {
+  font-family: var(--dg-font-display);
+  font-size: clamp(23px, 2.6vw, 30px) !important;
+  font-weight: 700;
+  letter-spacing: .05em;
+  color: var(--dg-text) !important;
+  margin: 0 0 10px !important;
+  text-shadow: none !important;
+}
+.dg-profile .stats-badge {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start !important;
+  gap: 8px !important;
+}
+.dg-profile .stat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 11px;
+  border-radius: var(--dg-r-pill);
+  border: 1px solid var(--dg-border);
+  background: color-mix(in srgb, var(--dg-surface-2) 68%, transparent) !important;
+  color: var(--dg-text-2) !important;
+  font-size: 12px;
+  box-shadow: none !important;
+}
+.dg-profile .stat-chip i { color: var(--dg-accent); }
+
+.dg-profile .grid-modules {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 14px !important;
+}
+.dg-profile .glass-card {
+  position: relative;
+  padding: 20px 22px !important;
+  border-radius: var(--dg-r-lg) !important;
+  border: 1px solid var(--dg-border) !important;
+  background: var(--dg-card-bg) !important;
+  box-shadow: var(--dg-shadow-2), inset 0 1px 0 var(--dg-card-highlight) !important;
+  backdrop-filter: none !important;
+  transform: none !important;
+  transition: border-color var(--dg-dur-2) var(--dg-ease), transform var(--dg-dur-2) var(--dg-ease);
+}
+.dg-profile .glass-card:hover {
+  border-color: var(--dg-accent-line) !important;
+  transform: translateY(-2px) !important;
+  box-shadow: var(--dg-shadow-3) !important;
+}
+.dg-profile .card-header {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 14px !important;
+  padding-bottom: 12px;
+  border-bottom: 1px dashed var(--dg-border);
+}
+.dg-profile .card-header i {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: var(--dg-accent-soft);
+  color: var(--dg-accent) !important;
+  font-size: 12px !important;
+}
+.dg-profile .card-header h3 {
+  font-size: 13px !important;
+  font-weight: 600;
+  letter-spacing: .06em;
+  color: var(--dg-text-2) !important;
+  margin: 0 !important;
+}
+.dg-profile .value-large {
+  font-family: var(--dg-font-display);
+  font-size: 32px !important;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--dg-text) !important;
+  text-shadow: none !important;
+  font-variant-numeric: tabular-nums;
+}
+.dg-profile .coin-glow { color: var(--dg-gold) !important; text-shadow: none !important; }
+.dg-profile .glass-card > div[style] {
+  color: var(--dg-text-3) !important;
+  opacity: 1 !important;
+}
+.dg-profile .glass-card > div[style] i { color: var(--dg-accent); }
+
+.dg-profile .email-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--dg-r-sm);
+  border: 1px solid var(--dg-border);
+  background: color-mix(in srgb, var(--dg-surface-2) 55%, transparent);
+  color: var(--dg-text) !important;
+  font-family: var(--dg-font-mono);
+  font-size: 12.5px;
+  word-break: break-all;
+}
+.dg-profile .email-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  padding: 4px 10px;
+  border-radius: var(--dg-r-pill);
+  border: 1px solid var(--dg-border-strong);
+  background: transparent !important;
+  color: var(--dg-text-2) !important;
+  font-family: var(--dg-font-sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--dg-dur-1) var(--dg-ease);
+}
+.dg-profile .email-copy:hover {
+  background: var(--dg-accent) !important;
+  border-color: transparent !important;
+  color: var(--dg-on-accent) !important;
+  box-shadow: none !important;
+}
+
+.dg-profile .badge-3d-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)) !important;
+  gap: 10px !important;
+}
+.dg-profile .badge-3d {
+  padding: 12px 14px !important;
+  border-radius: var(--dg-r-md) !important;
+  border: 1px solid var(--dg-border) !important;
+  background: color-mix(in srgb, var(--dg-surface-2) 60%, transparent) !important;
+  cursor: pointer;
+  transform: none !important;
+  box-shadow: none !important;
+  transition: all var(--dg-dur-2) var(--dg-ease) !important;
+}
+.dg-profile .badge-3d:hover {
+  border-color: var(--dg-accent-line) !important;
+  background: var(--dg-accent-soft) !important;
+  transform: translateY(-2px) !important;
+}
+.dg-profile .badge-title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--dg-text) !important;
+  margin-bottom: 8px;
+}
+.dg-profile .badge-title i { color: var(--dg-gold) !important; }
+.dg-profile .badge-level {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11.5px;
+  color: var(--dg-text-3) !important;
+}
+.dg-profile .star-rating { color: var(--dg-gold); letter-spacing: 1px; }
+.dg-profile .glass-card div[style*="text-align:center"] {
+  color: var(--dg-text-3) !important;
+  font-size: 12.5px;
+}
+
+@media (max-width: 720px) {
+  body.dg-profile { padding: 16px 12px 34px; }
+  .dg-profile .profile-row { flex-direction: column !important; text-align: center !important; }
+  .dg-profile .stats-badge { justify-content: center !important; }
+  .dg-profile .grid-modules { grid-template-columns: 1fr !important; }
+  .dg-profile .hero-card { padding: 20px 18px !important; }
+  .dg-profile .glass-card { padding: 16px 16px !important; }
+}

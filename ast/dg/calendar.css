@@ -1,0 +1,260 @@
+/* ============================================================
+   散修聚落 · 个人签到 / 今日运势 (daydate.php)
+   File: /ast/dg/calendar.css  (loaded after other/day.css)
+   ============================================================ */
+
+body.dg-calendar {
+  background-color: var(--dg-bg) !important;
+  background-image: var(--dg-ink-wash) !important;
+  background-attachment: fixed;
+  color: var(--dg-text) !important;
+  font-family: var(--dg-font-sans) !important;
+  min-height: 100vh;
+  padding: 26px 20px 46px;
+}
+
+.dg-calendar .container {
+  position: relative;
+  max-width: 980px !important;
+  margin: 0 auto !important;
+  padding: 24px !important;
+  border-radius: var(--dg-r-xl);
+  border: 1px solid var(--dg-border);
+  background: var(--dg-card-bg) !important;
+  box-shadow: var(--dg-shadow-2), inset 0 1px 0 var(--dg-card-highlight) !important;
+  backdrop-filter: none !important;
+}
+.dg-calendar .date-fortune-wrapper {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr);
+  gap: 24px;
+  align-items: start;
+}
+.dg-calendar .date-container {
+  flex: none !important;
+  width: 100% !important;
+  min-width: 0;
+}
+
+/* Layui laydate reskin */
+.dg-calendar .layui-laydate {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  color: var(--dg-text) !important;
+  margin: 0 !important;
+  width: 100% !important;
+}
+.dg-calendar .layui-laydate-main {
+  width: 100% !important;
+  background: transparent !important;
+}
+.dg-calendar .layui-laydate-content {
+  padding: 0 !important;
+}
+.dg-calendar .layui-laydate-content table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0 2px;
+}
+.dg-calendar .layui-laydate-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-bottom: 10px;
+  padding: 0 8px;
+  border-bottom: 1px dashed var(--dg-border);
+  border-radius: 0 !important;
+}
+.dg-calendar .layui-laydate-header i,
+.dg-calendar .layui-laydate-header .laydate-set-ym {
+  color: var(--dg-text-2) !important;
+}
+.dg-calendar .layui-laydate-header .laydate-set-ym span {
+  font-family: var(--dg-font-display);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  color: var(--dg-text) !important;
+}
+.dg-calendar .layui-laydate-header i:hover,
+.dg-calendar .layui-laydate-header .laydate-set-ym:hover span {
+  color: var(--dg-accent) !important;
+}
+.dg-calendar .layui-laydate-content th {
+  height: 32px;
+  padding: 0 !important;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--dg-text-3) !important;
+}
+.dg-calendar .layui-laydate-content td {
+  padding: 2px !important;
+  color: var(--dg-text-2) !important;
+  text-align: center;
+}
+.dg-calendar .layui-laydate-content td > div,
+.dg-calendar .laydate-theme-lunar .date-cell-inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100% !important;
+  height: 46px !important;
+  padding: 4px 2px !important;
+  border-radius: 10px !important;
+  color: var(--dg-text) !important;
+  transition: background var(--dg-dur-1) var(--dg-ease);
+}
+.dg-calendar .layui-laydate-content td:hover > div,
+.dg-calendar .laydate-theme-lunar .date-cell-inner:hover {
+  background: var(--dg-surface-2) !important;
+}
+.dg-calendar .laydate-theme-lunar .date-cell-inner b {
+  height: 18px;
+  font-family: var(--dg-font-sans);
+  font-size: 13.5px !important;
+  font-weight: 600;
+  line-height: 18px;
+}
+.dg-calendar .laydate-theme-lunar .date-cell-inner i {
+  font-size: 9.5px !important;
+  line-height: 1.2;
+  color: var(--dg-text-3) !important;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.dg-calendar .laydate-theme-lunar .hightlight i { color: var(--dg-accent) !important; }
+.dg-calendar .layui-laydate-content td.layui-this > div,
+.dg-calendar .layui-laydate-content td.layui-this .date-cell-inner {
+  background: var(--dg-accent) !important;
+  color: var(--dg-on-accent) !important;
+  box-shadow: var(--dg-glow);
+}
+.dg-calendar .laydate-theme-lunar .layui-this .hightlight i,
+.dg-calendar .laydate-theme-lunar .layui-this b,
+.dg-calendar .layui-laydate-content td.layui-this i {
+  color: var(--dg-on-accent) !important;
+  opacity: .86;
+}
+.dg-calendar .laydate-theme-lunar .date-cell-inner .badge {
+  top: 2px !important;
+  right: 2px !important;
+  padding: 0 3px !important;
+  font-size: 9px !important;
+  line-height: 13px !important;
+  border-radius: 4px !important;
+}
+.dg-calendar .layui-laydate-footer {
+  border-top: 1px dashed var(--dg-border) !important;
+  background: color-mix(in srgb, var(--dg-surface-2) 62%, transparent) !important;
+  color: var(--dg-text-2) !important;
+  padding: 8px 10px !important;
+  border-radius: 10px !important;
+  margin-top: 8px;
+}
+.dg-calendar .layui-laydate-footer,
+.dg-calendar .layui-laydate-footer *,
+.dg-calendar .layui-laydate-footer .laydate-footer-text {
+  color: var(--dg-text-2) !important;
+  text-shadow: none !important;
+  background-color: transparent !important;
+}
+.dg-calendar .layui-laydate-footer .laydate-footer-btns span,
+.dg-calendar .layui-laydate-footer span[lay-type] {
+  background: var(--dg-surface-2) !important;
+  border: 1px solid var(--dg-border) !important;
+  color: var(--dg-text-2) !important;
+  border-radius: 99px !important;
+}
+.dg-calendar .layui-laydate-footer .laydate-footer-btns span:hover,
+.dg-calendar .layui-laydate-footer span[lay-type]:hover {
+  color: var(--dg-accent) !important;
+  border-color: var(--dg-accent-line) !important;
+}
+.dg-calendar .laydate-theme-lunar .laydate-month-list,
+.dg-calendar .laydate-theme-lunar .laydate-year-list {
+  background: var(--dg-surface) !important;
+}
+.dg-calendar .laydate-theme-lunar .laydate-month-list > li,
+.dg-calendar .laydate-theme-lunar .laydate-year-list > li {
+  color: var(--dg-text-2) !important;
+}
+.dg-calendar .laydate-theme-lunar .laydate-month-list > li:hover,
+.dg-calendar .laydate-theme-lunar .laydate-year-list > li:hover {
+  color: var(--dg-accent) !important;
+}
+
+/* Fortune side */
+.dg-calendar .fortune-container {
+  flex: none !important;
+  padding: 20px !important;
+  border-radius: var(--dg-r-lg);
+  border: 1px solid var(--dg-border);
+  background: color-mix(in srgb, var(--dg-surface-2) 46%, transparent);
+  min-height: 100%;
+}
+.dg-calendar .fortune-container h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 12px;
+  font-family: var(--dg-font-display);
+  font-size: 20px !important;
+  font-weight: 700;
+  letter-spacing: .05em;
+  color: var(--dg-text) !important;
+}
+.dg-calendar .fortune-container h2::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--dg-gold);
+  box-shadow: 0 0 0 4px var(--dg-gold-soft);
+}
+.dg-calendar .fortune-container h3 {
+  font-size: 13px !important;
+  font-weight: 500;
+  line-height: 1.9;
+  color: var(--dg-text-2) !important;
+}
+.dg-calendar #fortune-info {
+  margin-top: 10px;
+  font-size: 12.5px;
+  line-height: 1.8;
+  color: var(--dg-text-3);
+}
+.dg-calendar .text-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 20px !important;
+  padding: 16px 20px;
+  border-radius: var(--dg-r-lg);
+  border: 1px solid var(--dg-accent-line);
+  background: var(--dg-accent-soft);
+}
+.dg-calendar .text-container h4 {
+  font-family: var(--dg-font-display);
+  font-size: 18px;
+  letter-spacing: .05em;
+  color: var(--dg-text);
+}
+.dg-calendar .text-container p {
+  font-size: 13px;
+  color: var(--dg-text-2);
+}
+
+@media (max-width: 820px) {
+  body.dg-calendar { padding: 16px 12px 36px; }
+  .dg-calendar .container { padding: 16px !important; }
+  .dg-calendar .date-fortune-wrapper { grid-template-columns: 1fr; gap: 16px; }
+}

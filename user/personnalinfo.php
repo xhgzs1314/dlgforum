@@ -353,8 +353,11 @@ $conn->close();
             .grid-modules { grid-template-columns: 1fr; }
         }
     </style>
+    <script src="/ast/dg/theme.js"></script>
+    <link rel="stylesheet" href="/ast/dg/tokens.css">
+    <link rel="stylesheet" href="/ast/dg/profile.css">
 </head>
-<body>
+<body class="dg-page dg-profile">
 <div class="dashboard">
     <div class="hero-card">
         <div class="profile-row">
@@ -452,7 +455,9 @@ $conn->close();
         item.addEventListener('click', function(e) {
             e.stopPropagation();
             const info = item.getAttribute('data-info');
-            if (info && window.parent && window.parent.layer) {
+            if (info && window.parent && window.parent.DG && window.parent.DG.toast) {
+                window.parent.DG.toast(item.querySelector('.badge-title').textContent.trim() + '：' + info, 'info', 3400);
+            } else if (info && window.parent && window.parent.layer) {
                 window.parent.layer.alert(info, {
                     title: '✨ 勋章·天机 ✨',
                     icon: 1,
@@ -468,9 +473,11 @@ $conn->close();
         const email = "<?php echo addslashes($result_personal['bdmail']); ?>";
         if(navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(email).then(() => {
-                if(window.parent.layer) window.parent.layer.msg('✉️ 仙府邮箱已复制', {icon:1, time:1500});
-                else alert("邮箱已复制: " + email);
-            }).catch(() => alert("复制失败, 手动复制"));
+                if(window.parent.DG && window.parent.DG.toast) window.parent.DG.toast('仙府邮箱已复制', 'success', 1800);
+                else if(window.parent.layer) window.parent.layer.msg('仙府邮箱已复制', {icon:1, time:1500});
+            }).catch(() => {
+                if(window.parent.DG && window.parent.DG.toast) window.parent.DG.toast('复制失败，请手动复制', 'error');
+            });
         } else {
             const textarea = document.createElement('textarea');
             textarea.value = email;
@@ -478,8 +485,8 @@ $conn->close();
             textarea.select();
             document.execCommand('copy');
             document.body.removeChild(textarea);
-            if(window.parent.layer) window.parent.layer.msg('邮箱已复制', {icon:1});
-            else alert("复制成功");
+            if(window.parent.DG && window.parent.DG.toast) window.parent.DG.toast('仙府邮箱已复制', 'success', 1800);
+            else if(window.parent.layer) window.parent.layer.msg('邮箱已复制', {icon:1});
         }
     }
     const avatarImg = document.getElementById('personnal_img');

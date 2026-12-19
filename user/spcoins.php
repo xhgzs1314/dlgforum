@@ -33,6 +33,9 @@ echo "<script>sessionStorage.setItem('moneycut', '" . $retum2 . "');</script>";
   <link href="./other/shop.css" rel="stylesheet">
   <link rel="stylesheet" href="/yhxplus/stable/authgame/auth1.1.css">
   <script src="/yhxplus/stable/authgame/auth1.1.js"></script>
+  <script src="/ast/dg/theme.js"></script>
+  <link rel="stylesheet" href="/ast/dg/tokens.css">
+  <link rel="stylesheet" href="/ast/dg/shop.css">
 </head>
 <style>
   @font-face {
@@ -45,7 +48,7 @@ echo "<script>sessionStorage.setItem('moneycut', '" . $retum2 . "');</script>";
   }
 </style>
 
-<body>
+<body class="dg-page dg-shop">
   <div class="header">
     <h1>论坛商城</h1>
     <p>穗币：<span id="money2"><?php echo $spcoins; ?>(<?php echo $spcoins / 1000 ?>元)</span></p>
@@ -75,7 +78,7 @@ echo "<script>sessionStorage.setItem('moneycut', '" . $retum2 . "');</script>";
 
 </html>
 <script src="/ast/layui/layui.js"></script>
-<script src="/ast/jquery-3.5.1.min.js"></script>
+<script src="/ast/js/jquery.min.js"></script>
 <script src="./other/shop.js"></script>
 <script>
   if (window === window.top) {

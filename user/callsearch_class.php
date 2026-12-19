@@ -301,7 +301,8 @@ echo '<style>
         font-size: 0.75rem;
     }
 }
-</style>';
+</style><link rel="stylesheet" href="/ast/dg/tokens.css"><link rel="stylesheet" href="/ast/dg/results.css"><script src="/ast/dg/theme.js"></script>';
+echo '<body class="dg-page dg-results">';
 
 echo '<div class="notification-bar">
     <div class="notification-title"><i class="fas fa-bullhorn"></i> 公告栏</div>

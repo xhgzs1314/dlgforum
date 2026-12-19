@@ -109,17 +109,21 @@ sendButton.addEventListener('click', () => {
   if (!message) return;
 
   if (!canSendMessage()) {
-    alert(`等待 ${Math.ceil((messageInterval - (new Date().getTime() - lastMessageTime)) / 1000)} 秒后再发言`);
+    var waitText = `等待 ${Math.ceil((messageInterval - (new Date().getTime() - lastMessageTime)) / 1000)} 秒后再发言`;
+    if (window.DG && DG.toast) DG.toast(waitText, 'warn');
+    else alert(waitText);
     return;
   }
 
   fetch('send2.php', {
       method: 'POST',
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: 'message=' + message +'&username=' + sessionStorageUser+'&userid=' + sessionStorageUserid+'&png=' + sessionpng,
+      body: 'message=' + encodeURIComponent(message) + '&username=' + encodeURIComponent(sessionStorageUser || '') + '&userid=' + encodeURIComponent(sessionStorageUserid || '') + '&png=' + encodeURIComponent(sessionpng || ''),
     }).then(() => {
       messageInput.value = '';
       loadChat();
+    }).catch(() => {
+      if (window.DG && DG.toast) DG.toast('发送失败，请稍后重试', 'error');
     });
   isOwnMessage = true;
   lastMessageTime = new Date().getTime();

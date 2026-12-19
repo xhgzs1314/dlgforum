@@ -588,8 +588,11 @@ if(floor((int)$nowspkcin / 1000) < (int)$gogfu_level){
             color: #cbd5e0;
         }
     </style>
+    <script src="/ast/dg/theme.js"></script>
+    <link rel="stylesheet" href="/ast/dg/tokens.css">
+    <link rel="stylesheet" href="/ast/dg/post-detail.css">
 </head>
-<body>
+<body class="dg-page dg-detail">
     <div class="gradient-bg"></div>
     
     <div class="top-bar">

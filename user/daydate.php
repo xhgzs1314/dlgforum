@@ -11,13 +11,14 @@ require('../cofd/safetp.php');
   <title>签到</title>
   <link href="/ast/layui/css/layui.css" rel="stylesheet">
   <link href="./other/day.css" rel="stylesheet">
-  <style>
-
-
-  </style>
+  <script src="/ast/dg/theme.js"></script>
+  <link rel="stylesheet" href="/ast/dg/tokens.css">
+  <link rel="stylesheet" href="/ast/dg/calendar.css">
+  <link rel="stylesheet" href="/ast/fontawe/css/all.min.css">
 </head>
 
-<body>
+<body class="dg-page dg-calendar">
+<div class="dg-grain" aria-hidden="true"></div>
   <div class="container">
     <div class="date-fortune-wrapper">
       <div class="date-container" id="ID-laydate-cell-render"></div>
@@ -62,7 +63,11 @@ require('../cofd/safetp.php');
     var luckfx = document.getElementById('luckfx');
     var lucktitle = document.getElementById('lucktitle');
     const url = 'https://api.suxun.site/api/constellation?type=' + randomConstellation + '&time=today';
-    fetch(url)
+    const fortuneController = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    const fortuneTimer = setTimeout(function () {
+      if (fortuneController) fortuneController.abort();
+    }, 1200);
+    fetch(url, fortuneController ? { signal: fortuneController.signal } : {})
       .then(response => {
         if (!response.ok) {
           throw new Error(`HTTP error! status: ${response.status}`);
@@ -70,13 +75,20 @@ require('../cofd/safetp.php');
         return response.json();
       })
       .then(data => {
-        var ztmaek = data.data.day.all_text + '</br></br>感情上:' + data.data.day.love_text + '</br></br>工作上:' + data.data.day.work_text + '</br></br>物质上:' + data.data.day.money_text + '</br></br>我的幸运色:' + data.data.day.lucky_color + '</br>祝您生活快乐！每天幸福！';
+        clearTimeout(fortuneTimer);
+        var day = data && data.data && data.data.day;
+        if (!day) throw new Error('Invalid fortune payload');
+        var ztmaek = day.all_text + '</br></br>感情上:' + day.love_text + '</br></br>工作上:' + day.work_text + '</br></br>物质上:' + day.money_text + '</br></br>我的幸运色:' + day.lucky_color + '</br>祝您生活快乐！每天幸福！';
         luckfx.innerHTML = ztmaek;
-        lucktitle.textContent = '今日运势-' + data.data.day.lucky_star;
-        layer.closeAll('loading');
+        lucktitle.textContent = '今日运势-' + day.lucky_star;
+        if (window.layui && layui.layer) layui.layer.closeAll('loading');
       })
       .catch(error => {
+        clearTimeout(fortuneTimer);
         console.error('There has been a problem with your fetch operation:', error);
+        luckfx.textContent = '天机暂未传讯：今日宜静心修行，诸事顺遂，量力而行。';
+        lucktitle.textContent = '今日运势';
+        if (window.layui && layui.layer) layui.layer.closeAll('loading');
       });
   </script>
   <script>

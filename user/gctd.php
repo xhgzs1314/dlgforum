@@ -2,67 +2,103 @@
 require('../cofd/safetp.php');
 ?>
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>大厅-搜索你想要的结果</title>
-    <link rel="stylesheet" href="../ast/css/gctd.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#070a10">
+    <title>大厅 - 搜索你想要的结果</title>
+    <script src="/ast/dg/theme.js"></script>
+    <link rel="stylesheet" href="/ast/dg/tokens.css">
+    <link rel="stylesheet" href="/ast/dg/pages.css">
+    <link rel="stylesheet" href="/ast/fontawe/css/all.min.css">
     <link rel="stylesheet" href="/yhxplus/stable/authgame/auth1.1.css">
-    <script src='/yhxplus/stable/authgame/auth1.1.js'></script>
-    <link rel='stylesheet' href='/ast/message/message.min.css'>
-    <script src='/ast/message/message.min.js'></script>
+    <script src="/yhxplus/stable/authgame/auth1.1.js"></script>
+    <link rel="stylesheet" href="/ast/message/message.min.css">
+    <script src="/ast/message/message.min.js"></script>
 </head>
-
-<body>
-    <h1><span>帖子搜索</span></span></h1>
-    </h1>
-    <div class="container">
-        <div class="search-container">
-            <input type="text" id="search_p">
-            <button onclick="search()">搜索</button>
+<body class="dg-page">
+<div class="dg-grain" aria-hidden="true"></div>
+<main class="search-page">
+    <div class="search-box">
+        <span class="search-box__seal" aria-hidden="true"><i class="fas fa-magnifying-glass"></i></span>
+        <span class="dg-kicker" style="justify-content:center;">Search</span>
+        <h1>藏经阁检索</h1>
+        <p class="search-box__sub">输入帖文标题中的关键词，在万千法门里找到你想读的那一卷。</p>
+        <form class="search-container" id="searchForm" role="search" autocomplete="off">
+            <i class="fas fa-feather-pointed" aria-hidden="true"></i>
+            <input type="search" id="search_p" placeholder="输入帖子标题关键词…" aria-label="搜索帖子标题">
+            <button type="submit"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><span>搜索</span></button>
+        </form>
+        <div class="search-hints">
+            <span><i class="fas fa-lightbulb" aria-hidden="true"></i> 按标题匹配</span>
+            <span>试试：PHP</span>
+            <span>试试：架构</span>
+            <span>试试：聚落</span>
         </div>
     </div>
-</body>
+</main>
+
 <script>
-    function subimt_request(url, data) {
-    const form = document.createElement('form');
-    form.setAttribute('method', 'POST');
-    form.setAttribute('action', url);
-    form.setAttribute('style', 'display:none;'); 
-    for (const key in data) {
-        const input = document.createElement('input');
-        input.setAttribute('type', 'hidden');
-        input.setAttribute('name', key);
-        input.setAttribute('value', data[key]);
-        form.appendChild(input);
+(function () {
+    var TOKEN = 'yhalpomxhys0183';
+    var input = document.getElementById('search_p');
+
+    function submitSearch(content) {
+        var form = document.createElement('form');
+        form.setAttribute('method', 'POST');
+        form.setAttribute('action', 'callsearch.php');
+        form.setAttribute('style', 'display:none;');
+        [['search_p', content], ['token', TOKEN]].forEach(function (pair) {
+            var el = document.createElement('input');
+            el.type = 'hidden';
+            el.name = pair[0];
+            el.value = pair[1];
+            form.appendChild(el);
+        });
+        document.body.appendChild(form);
+        form.submit();
     }
-    document.body.appendChild(form);
-    form.submit();
-}
-function search(){
-    var search_content = document.getElementById("search_p").value; 
-    if(search_content == '' || search_content.length < 1) return Qmsg.error('请输入搜索内容');
-        if(Math.random() < 0.5){
-            auth_game.auth_new(1,2)
-            .then(result=>{
-            if(result){
-                var _0xodM='jsjiami.com.v7';function _0x38c0(){var _0x5a793c=(function(){return[_0xodM,'pwPjhesUjGiJalmwiLB.PcRQborLmbk.ywvPp7An==','BmoAWO/dRmkkW57dPXzyW7W','WO4aFX7dLCo+b8k+xmo5','FwRcHSo1nb4Buq','ie/cS8kXACkPeMlcL8kmWRe','ds/cUeFdL3XwW4hdISoFmKGafa','E8ovWPxcRWxdHSogW78'].concat((function(){return['dmooBvldJSkDW6NdNL4','fmo3WRxcHSkmBSoiWPiTWOBdPgXE','W6RcH8k8nKNdNhZcV2FcHdxcVmkp','CMn9WP52oWzIWO8B','zuJcU33dQmklWRJcOSowbCox','CSo0EmofW7HPWQDoWOS','WPaOWQtdUqvWWP8hp1FdJgdcISki','WOOfFHVcMCkJrmkIC8oUW7JdMmkQ'].concat((function(){return['fCoXWQ3dI0SWWRrQWPz5sqHZ','f8oZWRFcG8kemCkOWOuZWRRdOW','q8oquK89W4aWoSk9wKddINC','yu/cSNRdPmoEW57cOmo6amoHbgy','W7PJWQJdKSkLW4xcSbhdIZy'];}()));}()));}());_0x38c0=function(){return _0x5a793c;};return _0x38c0();};function _0x5966(_0x138e75,_0x3bdfef){var _0x38c0b7=_0x38c0();return _0x5966=function(_0x59668a,_0x5eff91){_0x59668a=_0x59668a-0xb9;var _0x22b318=_0x38c0b7[_0x59668a];if(_0x5966['ehXydi']===undefined){var _0xc4de7f=function(_0x343ff1){var _0x33036b='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=';var _0x5ac1cb='',_0x1049ae='';for(var _0x36e92c=0x0,_0x469864,_0x377d9c,_0x51ce76=0x0;_0x377d9c=_0x343ff1['charAt'](_0x51ce76++);~_0x377d9c&&(_0x469864=_0x36e92c%0x4?_0x469864*0x40+_0x377d9c:_0x377d9c,_0x36e92c++%0x4)?_0x5ac1cb+=String['fromCharCode'](0xff&_0x469864>>(-0x2*_0x36e92c&0x6)):0x0){_0x377d9c=_0x33036b['indexOf'](_0x377d9c);}for(var _0xf035b6=0x0,_0x25e741=_0x5ac1cb['length'];_0xf035b6<_0x25e741;_0xf035b6++){_0x1049ae+='%'+('00'+_0x5ac1cb['charCodeAt'](_0xf035b6)['toString'](0x10))['slice'](-0x2);}return decodeURIComponent(_0x1049ae);};var _0x5f01ae=function(_0x4982e0,_0x3f8d7f){var _0x26bec1=[],_0x5d8529=0x0,_0x4f283b,_0x415f9d='';_0x4982e0=_0xc4de7f(_0x4982e0);var _0x5d893e;for(_0x5d893e=0x0;_0x5d893e<0x100;_0x5d893e++){_0x26bec1[_0x5d893e]=_0x5d893e;}for(_0x5d893e=0x0;_0x5d893e<0x100;_0x5d893e++){_0x5d8529=(_0x5d8529+_0x26bec1[_0x5d893e]+_0x3f8d7f['charCodeAt'](_0x5d893e%_0x3f8d7f['length']))%0x100,_0x4f283b=_0x26bec1[_0x5d893e],_0x26bec1[_0x5d893e]=_0x26bec1[_0x5d8529],_0x26bec1[_0x5d8529]=_0x4f283b;}_0x5d893e=0x0,_0x5d8529=0x0;for(var _0x469fec=0x0;_0x469fec<_0x4982e0['length'];_0x469fec++){_0x5d893e=(_0x5d893e+0x1)%0x100,_0x5d8529=(_0x5d8529+_0x26bec1[_0x5d893e])%0x100,_0x4f283b=_0x26bec1[_0x5d893e],_0x26bec1[_0x5d893e]=_0x26bec1[_0x5d8529],_0x26bec1[_0x5d8529]=_0x4f283b,_0x415f9d+=String['fromCharCode'](_0x4982e0['charCodeAt'](_0x469fec)^_0x26bec1[(_0x26bec1[_0x5d893e]+_0x26bec1[_0x5d8529])%0x100]);}return _0x415f9d;};_0x5966['odnWIV']=_0x5f01ae,_0x138e75=arguments,_0x5966['ehXydi']=!![];}var _0x574e18=_0x38c0b7[0x0],_0x2fb5e7=_0x59668a+_0x574e18,_0x30e45e=_0x138e75[_0x2fb5e7];return!_0x30e45e?(_0x5966['BaKIBU']===undefined&&(_0x5966['BaKIBU']=!![]),_0x22b318=_0x5966['odnWIV'](_0x22b318,_0x5eff91),_0x138e75[_0x2fb5e7]=_0x22b318):_0x22b318=_0x30e45e,_0x22b318;},_0x5966(_0x138e75,_0x3bdfef);}var _0x270fc7=_0x5966;(function(_0x4355ea,_0x1ed498,_0x1da2e4,_0x4948d8,_0x5a1450,_0x13b3d3,_0x17c122){return _0x4355ea=_0x4355ea>>0x5,_0x13b3d3='hs',_0x17c122='hs',function(_0x554d2a,_0x590105,_0x4b711d,_0x1f42db,_0x5771dd){var _0x114e48=_0x5966;_0x1f42db='tfi',_0x13b3d3=_0x1f42db+_0x13b3d3,_0x5771dd='up',_0x17c122+=_0x5771dd,_0x13b3d3=_0x4b711d(_0x13b3d3),_0x17c122=_0x4b711d(_0x17c122),_0x4b711d=0x0;var _0x453ca4=_0x554d2a();while(!![]&&--_0x4948d8+_0x590105){try{_0x1f42db=parseInt(_0x114e48(0xcb,'1tb4'))/0x1*(parseInt(_0x114e48(0xbf,'AH73'))/0x2)+-parseInt(_0x114e48(0xc9,'u*Zg'))/0x3+parseInt(_0x114e48(0xca,'aX#k'))/0x4+parseInt(_0x114e48(0xba,'D2Z0'))/0x5*(-parseInt(_0x114e48(0xc3,'aX#k'))/0x6)+parseInt(_0x114e48(0xc1,'TY8H'))/0x7+parseInt(_0x114e48(0xc8,')mSd'))/0x8*(-parseInt(_0x114e48(0xb9,'Kn2N'))/0x9)+-parseInt(_0x114e48(0xc5,'CciE'))/0xa*(-parseInt(_0x114e48(0xbe,'EELf'))/0xb);}catch(_0x380b64){_0x1f42db=_0x4b711d;}finally{_0x5771dd=_0x453ca4[_0x13b3d3]();if(_0x4355ea<=_0x4948d8)_0x4b711d?_0x5a1450?_0x1f42db=_0x5771dd:_0x5a1450=_0x5771dd:_0x4b711d=_0x5771dd;else{if(_0x4b711d==_0x5a1450['replace'](/[lRnrJpLbPhwkyAGQeUB=]/g,'')){if(_0x1f42db===_0x590105){_0x453ca4['un'+_0x13b3d3](_0x5771dd);break;}_0x453ca4[_0x17c122](_0x5771dd);}}}}}(_0x1da2e4,_0x1ed498,function(_0x3c01a5,_0x34a8b5,_0x27f471,_0x5a8709,_0x3ce784,_0x4491a3,_0x53d7af){return _0x34a8b5='\x73\x70\x6c\x69\x74',_0x3c01a5=arguments[0x0],_0x3c01a5=_0x3c01a5[_0x34a8b5](''),_0x27f471='\x72\x65\x76\x65\x72\x73\x65',_0x3c01a5=_0x3c01a5[_0x27f471]('\x76'),_0x5a8709='\x6a\x6f\x69\x6e',(0x195f9d,_0x3c01a5[_0x5a8709](''));});}(0x17e0,0xf34f3,_0x38c0,0xc1),_0x38c0)&&(_0xodM=0x2040);subimt_request(_0x270fc7(0xbd,'yBvV'),{'search_p':search_content,'token':'yhalpomxhys0183'});var version_ = 'jsjiami.com.v7';
-            }       
-            else{
-                Qmsg.error('人机验证失败')
-            }
-            })
-        }else{
-            var _0xodM='jsjiami.com.v7';function _0x38c0(){var _0x5a793c=(function(){return[_0xodM,'pwPjhesUjGiJalmwiLB.PcRQborLmbk.ywvPp7An==','BmoAWO/dRmkkW57dPXzyW7W','WO4aFX7dLCo+b8k+xmo5','FwRcHSo1nb4Buq','ie/cS8kXACkPeMlcL8kmWRe','ds/cUeFdL3XwW4hdISoFmKGafa','E8ovWPxcRWxdHSogW78'].concat((function(){return['dmooBvldJSkDW6NdNL4','fmo3WRxcHSkmBSoiWPiTWOBdPgXE','W6RcH8k8nKNdNhZcV2FcHdxcVmkp','CMn9WP52oWzIWO8B','zuJcU33dQmklWRJcOSowbCox','CSo0EmofW7HPWQDoWOS','WPaOWQtdUqvWWP8hp1FdJgdcISki','WOOfFHVcMCkJrmkIC8oUW7JdMmkQ'].concat((function(){return['fCoXWQ3dI0SWWRrQWPz5sqHZ','f8oZWRFcG8kemCkOWOuZWRRdOW','q8oquK89W4aWoSk9wKddINC','yu/cSNRdPmoEW57cOmo6amoHbgy','W7PJWQJdKSkLW4xcSbhdIZy'];}()));}()));}());_0x38c0=function(){return _0x5a793c;};return _0x38c0();};function _0x5966(_0x138e75,_0x3bdfef){var _0x38c0b7=_0x38c0();return _0x5966=function(_0x59668a,_0x5eff91){_0x59668a=_0x59668a-0xb9;var _0x22b318=_0x38c0b7[_0x59668a];if(_0x5966['ehXydi']===undefined){var _0xc4de7f=function(_0x343ff1){var _0x33036b='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=';var _0x5ac1cb='',_0x1049ae='';for(var _0x36e92c=0x0,_0x469864,_0x377d9c,_0x51ce76=0x0;_0x377d9c=_0x343ff1['charAt'](_0x51ce76++);~_0x377d9c&&(_0x469864=_0x36e92c%0x4?_0x469864*0x40+_0x377d9c:_0x377d9c,_0x36e92c++%0x4)?_0x5ac1cb+=String['fromCharCode'](0xff&_0x469864>>(-0x2*_0x36e92c&0x6)):0x0){_0x377d9c=_0x33036b['indexOf'](_0x377d9c);}for(var _0xf035b6=0x0,_0x25e741=_0x5ac1cb['length'];_0xf035b6<_0x25e741;_0xf035b6++){_0x1049ae+='%'+('00'+_0x5ac1cb['charCodeAt'](_0xf035b6)['toString'](0x10))['slice'](-0x2);}return decodeURIComponent(_0x1049ae);};var _0x5f01ae=function(_0x4982e0,_0x3f8d7f){var _0x26bec1=[],_0x5d8529=0x0,_0x4f283b,_0x415f9d='';_0x4982e0=_0xc4de7f(_0x4982e0);var _0x5d893e;for(_0x5d893e=0x0;_0x5d893e<0x100;_0x5d893e++){_0x26bec1[_0x5d893e]=_0x5d893e;}for(_0x5d893e=0x0;_0x5d893e<0x100;_0x5d893e++){_0x5d8529=(_0x5d8529+_0x26bec1[_0x5d893e]+_0x3f8d7f['charCodeAt'](_0x5d893e%_0x3f8d7f['length']))%0x100,_0x4f283b=_0x26bec1[_0x5d893e],_0x26bec1[_0x5d893e]=_0x26bec1[_0x5d8529],_0x26bec1[_0x5d8529]=_0x4f283b;}_0x5d893e=0x0,_0x5d8529=0x0;for(var _0x469fec=0x0;_0x469fec<_0x4982e0['length'];_0x469fec++){_0x5d893e=(_0x5d893e+0x1)%0x100,_0x5d8529=(_0x5d8529+_0x26bec1[_0x5d893e])%0x100,_0x4f283b=_0x26bec1[_0x5d893e],_0x26bec1[_0x5d893e]=_0x26bec1[_0x5d8529],_0x26bec1[_0x5d8529]=_0x4f283b,_0x415f9d+=String['fromCharCode'](_0x4982e0['charCodeAt'](_0x469fec)^_0x26bec1[(_0x26bec1[_0x5d893e]+_0x26bec1[_0x5d8529])%0x100]);}return _0x415f9d;};_0x5966['odnWIV']=_0x5f01ae,_0x138e75=arguments,_0x5966['ehXydi']=!![];}var _0x574e18=_0x38c0b7[0x0],_0x2fb5e7=_0x59668a+_0x574e18,_0x30e45e=_0x138e75[_0x2fb5e7];return!_0x30e45e?(_0x5966['BaKIBU']===undefined&&(_0x5966['BaKIBU']=!![]),_0x22b318=_0x5966['odnWIV'](_0x22b318,_0x5eff91),_0x138e75[_0x2fb5e7]=_0x22b318):_0x22b318=_0x30e45e,_0x22b318;},_0x5966(_0x138e75,_0x3bdfef);}var _0x270fc7=_0x5966;(function(_0x4355ea,_0x1ed498,_0x1da2e4,_0x4948d8,_0x5a1450,_0x13b3d3,_0x17c122){return _0x4355ea=_0x4355ea>>0x5,_0x13b3d3='hs',_0x17c122='hs',function(_0x554d2a,_0x590105,_0x4b711d,_0x1f42db,_0x5771dd){var _0x114e48=_0x5966;_0x1f42db='tfi',_0x13b3d3=_0x1f42db+_0x13b3d3,_0x5771dd='up',_0x17c122+=_0x5771dd,_0x13b3d3=_0x4b711d(_0x13b3d3),_0x17c122=_0x4b711d(_0x17c122),_0x4b711d=0x0;var _0x453ca4=_0x554d2a();while(!![]&&--_0x4948d8+_0x590105){try{_0x1f42db=parseInt(_0x114e48(0xcb,'1tb4'))/0x1*(parseInt(_0x114e48(0xbf,'AH73'))/0x2)+-parseInt(_0x114e48(0xc9,'u*Zg'))/0x3+parseInt(_0x114e48(0xca,'aX#k'))/0x4+parseInt(_0x114e48(0xba,'D2Z0'))/0x5*(-parseInt(_0x114e48(0xc3,'aX#k'))/0x6)+parseInt(_0x114e48(0xc1,'TY8H'))/0x7+parseInt(_0x114e48(0xc8,')mSd'))/0x8*(-parseInt(_0x114e48(0xb9,'Kn2N'))/0x9)+-parseInt(_0x114e48(0xc5,'CciE'))/0xa*(-parseInt(_0x114e48(0xbe,'EELf'))/0xb);}catch(_0x380b64){_0x1f42db=_0x4b711d;}finally{_0x5771dd=_0x453ca4[_0x13b3d3]();if(_0x4355ea<=_0x4948d8)_0x4b711d?_0x5a1450?_0x1f42db=_0x5771dd:_0x5a1450=_0x5771dd:_0x4b711d=_0x5771dd;else{if(_0x4b711d==_0x5a1450['replace'](/[lRnrJpLbPhwkyAGQeUB=]/g,'')){if(_0x1f42db===_0x590105){_0x453ca4['un'+_0x13b3d3](_0x5771dd);break;}_0x453ca4[_0x17c122](_0x5771dd);}}}}}(_0x1da2e4,_0x1ed498,function(_0x3c01a5,_0x34a8b5,_0x27f471,_0x5a8709,_0x3ce784,_0x4491a3,_0x53d7af){return _0x34a8b5='\x73\x70\x6c\x69\x74',_0x3c01a5=arguments[0x0],_0x3c01a5=_0x3c01a5[_0x34a8b5](''),_0x27f471='\x72\x65\x76\x65\x72\x73\x65',_0x3c01a5=_0x3c01a5[_0x27f471]('\x76'),_0x5a8709='\x6a\x6f\x69\x6e',(0x195f9d,_0x3c01a5[_0x5a8709](''));});}(0x17e0,0xf34f3,_0x38c0,0xc1),_0x38c0)&&(_0xodM=0x2040);subimt_request(_0x270fc7(0xbd,'yBvV'),{'search_p':search_content,'token':'yhalpomxhys0183'});var version_ = 'jsjiami.com.v7';
-    }
-}
+
+    window.search = function () {
+        var content = (input.value || '').trim();
+        if (!content) {
+            if (window.Qmsg) Qmsg.error('请输入搜索内容');
+            input.focus();
+            return;
+        }
+        if (window.auth_game && typeof auth_game.auth_new === 'function') {
+            auth_game.auth_new(1, 2).then(function (result) {
+                if (result) submitSearch(content);
+                else if (window.Qmsg) Qmsg.error('人机验证失败');
+            }).catch(function () {
+                if (window.Qmsg) Qmsg.error('人机验证失败');
+            });
+        } else {
+            submitSearch(content);
+        }
+    };
+
+    document.getElementById('searchForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        window.search();
+    });
+
+    // Prefill from shell quick search (#q=keyword)
+    try {
+        var m = (location.hash || '').match(/[#&?]q=([^&]+)/);
+        if (m) {
+            input.value = decodeURIComponent(m[1].replace(/\+/g, ' '));
+            setTimeout(function () { input.focus(); }, 120);
+        }
+    } catch (e) {}
+})();
 </script>
-</html>
 <script>
     if (window === window.top) {
         alert("服务器异常");
         location.href = "/ban.php";
     }
 </script>
+</body>
+</html>
